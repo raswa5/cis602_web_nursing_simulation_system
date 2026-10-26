@@ -68,7 +68,7 @@ async function waitForSuperTokens({ retries = 30, delayMs = 2000 } = {}) {
       console.log('✅ SuperTokens core reachable');
       return;
     } catch (err) {
-      if (attempt === retries) {
+      if (attempt === retries || /not compatible/i.test(err.message)) {
         console.error(`❌ SuperTokens unavailable at ${process.env.SUPERTOKENS_CONNECTION_URI}: ${err.message}`);
         console.error('   Check that the core is running and SUPERTOKENS_API_KEY matches its API_KEYS.');
         process.exit(1);
