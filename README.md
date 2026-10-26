@@ -61,13 +61,9 @@ Then browse to http://localhost:3000.
 
 ### 5. Sign in
 
-With `SEED_DEMO_USERS=true` (the default), seeded users sign in with `DEMO_USER_PASSWORD` (default `DemoPass123`):
-
-| Role    | Email |
-|---------|-------|
-| Admin   | admin@example.edu |
-| Faculty | faculty1@example.edu, faculty2@example.edu, faculty3@example.edu |
-| Student | student1@example.edu, student2@example.edu, student3@example.edu |
+With `SEED_DEMO_USERS=true` (the default), the demo admin signs in as `admin@example.edu` with
+`DEMO_USER_PASSWORD` (default `DemoPass123`). The seed data also includes rooms and session templates;
+there are no other users or scheduled sessions.
 
 To create a real admin (admins cannot self-register):
 
