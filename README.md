@@ -59,13 +59,10 @@ ssh -L 3000:localhost:3000 -L 4000:localhost:4000 <user>@<server>
 
 Then browse to http://localhost:3000.
 
-### 5. Sign in
+### 5. Create the first admin and sign in
 
-With `SEED_DEMO_USERS=true` (the default), the demo admin signs in as `admin@example.edu` with
-`DEMO_USER_PASSWORD` (default `DemoPass123`). The seed data also includes rooms and session templates;
-there are no other users or scheduled sessions.
-
-To create a real admin (admins cannot self-register):
+The seed data contains rooms and session templates only; there are no users. Admins cannot
+self-register, so create one:
 
 ```bash
 make admin         # prompts for email, name and a hidden password
@@ -100,7 +97,7 @@ change the version, test, commit, deploy.
 
 ## Production checklist
 
-1. In `.env`: `SEED_DEMO_USERS=false`, and set `API_DOMAIN`, `WEBSITE_DOMAIN` and `CLIENT_ORIGIN` to the public HTTPS URLs.
+1. In `.env`: set `API_DOMAIN`, `WEBSITE_DOMAIN` and `CLIENT_ORIGIN` to the public HTTPS URLs.
 2. Put a reverse proxy with TLS (nginx, Caddy, or university IT's load balancer) in front of ports 3000 and 4000.
 3. Create the first admin with `make admin`.
 4. Back up the Docker volumes `cis602_web_nursing_simulation_system_mysql-data` and `cis602_web_nursing_simulation_system_supertokens-data`.
@@ -114,7 +111,6 @@ change the version, test, commit, deploy.
 | `npm ci` fails: lockfile out of sync | Regenerate in a test environment with `make lock`, test, commit |
 | Backend logs `SuperTokens core version is not compatible` | `supertokens-node` and the core image in `docker-compose.yml` don't match; check the [compatibility table](https://supertokens.com/docs/community/compatibility) |
 | Backend logs `Waiting for MySQL` | Normal on first start while seed data loads |
-| Demo logins don't work | Check `SEED_DEMO_USERS=true` and `Demo login ready` in backend logs; otherwise `make reset` |
 | Port already in use | Something else is on 3000, 3307, 3567 or 4000; stop it |
 | Frontend calls an old API URL | `API_DOMAIN` is baked in at build time; run `make up` again |
 | Changed `database/*.sql` but nothing changed | SQL runs only on an empty volume; `make reset` |

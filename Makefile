@@ -1,5 +1,6 @@
 .PHONY: help setup up down logs ps infra reset lock admin
 
+SHELL := /bin/bash
 COMPOSE := docker compose
 
 help:
@@ -34,8 +35,15 @@ down:
 logs:
 	$(COMPOSE) logs -f
 
+# Password goes to the container via env pass-through, never on a command line.
 admin:
-	$(COMPOSE) exec backend node scripts/createAdmin.js
+	@read -rp "Admin email: " email; \
+	read -rp "Full name: " name; \
+	read -rsp "Password (min 8 chars, letters and numbers): " pw; echo; \
+	read -rsp "Confirm password: " pw2; echo; \
+	[ "$$pw" = "$$pw2" ] || { echo "Passwords do not match"; exit 1; }; \
+	ADMIN_PASSWORD="$$pw" $(COMPOSE) exec -T -e ADMIN_PASSWORD backend \
+		node scripts/createAdmin.js --email "$$email" --name "$$name"
 
 ps:
 	$(COMPOSE) ps
