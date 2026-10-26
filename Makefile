@@ -10,7 +10,7 @@ help:
 	@echo "make ps      Show container status"
 	@echo "make infra   Start only MySQL + SuperTokens (for local npm dev)"
 	@echo "make reset   DELETE all data and re-seed from database/*.sql"
-	@echo "make lock    Regenerate package-lock.json files using Node 22 in Docker"
+	@echo "make lock    Regenerate package-lock.json files (test environment only, never in production)"
 	@echo "make admin   Create an application admin account (prompts for details)"
 
 setup: .env
