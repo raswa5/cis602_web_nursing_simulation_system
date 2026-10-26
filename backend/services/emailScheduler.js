@@ -1,7 +1,4 @@
-/**
- * Maverick Nursing Center - Email Scheduler Service
- * Handles scheduling and sending of reminder emails for sessions
- */
+// Session reminder emails for students and instructors.
 
 const { sendEmail } = require('../config/email');
 const {
@@ -9,38 +6,25 @@ const {
   get1HourReminderTemplate,
 } = require('../config/emailTemplates');
 
-/**
- * Schedule reminder emails for a session enrollment
- * @param {Object} enrollmentData - Enrollment information
- * @param {number} enrollmentData.enrollment_id - Enrollment ID
- * @param {string} enrollmentData.student_email - Student email
- * @param {string} enrollmentData.student_name - Student name
- * @param {string} enrollmentData.session_title - Session title
- * @param {Date} enrollmentData.session_start - Session start time
- * @param {string} enrollmentData.room_name - Room name
- * @param {string} enrollmentData.instructor_name - Instructor name
- * @param {string} enrollmentData.instructor_email - Instructor email
- */
+const APP_NAME = process.env.APP_NAME || 'Nursing_simulation_system';
+
+// Timers are in-memory only; pending reminders are lost if the server restarts.
 const scheduleReminderEmails = (enrollmentData) => {
   const sessionStart = new Date(enrollmentData.session_start);
 
-  // Calculate reminder times
   const twentyFourHoursBefore = new Date(sessionStart.getTime() - (24 * 60 * 60 * 1000));
   const oneHourBefore = new Date(sessionStart.getTime() - (60 * 60 * 1000));
 
   const now = new Date();
 
-  // Schedule 24-hour reminder for student
   if (twentyFourHoursBefore > now) {
     const delay24h = twentyFourHoursBefore.getTime() - now.getTime();
 
     setTimeout(async () => {
       try {
-        // Send to student
         await send24HourReminder(enrollmentData);
         console.log(`📧 24-hour student reminder sent for enrollment ${enrollmentData.enrollment_id}`);
 
-        // Send to instructor if email available
         if (enrollmentData.instructor_email) {
           await sendInstructor24HourReminder(enrollmentData);
           console.log(`📧 24-hour instructor reminder sent for session ${enrollmentData.session_title}`);
@@ -51,17 +35,14 @@ const scheduleReminderEmails = (enrollmentData) => {
     }, delay24h);
   }
 
-  // Schedule 1-hour reminder for student
   if (oneHourBefore > now) {
     const delay1h = oneHourBefore.getTime() - now.getTime();
 
     setTimeout(async () => {
       try {
-        // Send to student
         await send1HourReminder(enrollmentData);
         console.log(`📧 1-hour student reminder sent for enrollment ${enrollmentData.enrollment_id}`);
 
-        // Send to instructor if email available
         if (enrollmentData.instructor_email) {
           await sendInstructor1HourReminder(enrollmentData);
           console.log(`📧 1-hour instructor reminder sent for session ${enrollmentData.session_title}`);
@@ -73,10 +54,6 @@ const scheduleReminderEmails = (enrollmentData) => {
   }
 };
 
-/**
- * Send 24-hour reminder email
- * @param {Object} enrollmentData - Enrollment data
- */
 const send24HourReminder = async (enrollmentData) => {
   const templateData = {
     studentName: enrollmentData.student_name,
@@ -96,10 +73,6 @@ const send24HourReminder = async (enrollmentData) => {
   });
 };
 
-/**
- * Send 1-hour reminder email
- * @param {Object} enrollmentData - Enrollment data
- */
 const send1HourReminder = async (enrollmentData) => {
   const templateData = {
     studentName: enrollmentData.student_name,
@@ -119,10 +92,7 @@ const send1HourReminder = async (enrollmentData) => {
   });
 };
 
-/**
- * Send instructor notification (when student enrolls)
- * @param {Object} enrollmentData - Enrollment data
- */
+// Sent immediately when a student enrolls.
 const sendInstructorNotification = async (enrollmentData) => {
   try {
   const subject = `👥 New Student Enrollment: ${enrollmentData.session_title}`;
@@ -165,11 +135,11 @@ const sendInstructorNotification = async (enrollmentData) => {
 
           <p>The student will receive automated reminder emails at 24 hours and 1 hour before the session.</p>
 
-          <p>Best regards,<br>Maverick Nursing Center System</p>
+          <p>Best regards,<br>${APP_NAME} System</p>
         </div>
 
         <div class="footer">
-          <p>Maverick Nursing Center - Healthcare Simulation Excellence</p>
+          <p>${APP_NAME} - Healthcare Simulation Excellence</p>
         </div>
       </div>
     </body>
@@ -186,10 +156,6 @@ const sendInstructorNotification = async (enrollmentData) => {
   }
 };
 
-/**
- * Send 24-hour reminder email to instructor
- * @param {Object} enrollmentData - Enrollment data
- */
 const sendInstructor24HourReminder = async (enrollmentData) => {
   const subject = `⏰ 24-Hour Reminder: ${enrollmentData.session_title} Tomorrow`;
 
@@ -246,7 +212,7 @@ const sendInstructor24HourReminder = async (enrollmentData) => {
         </div>
 
         <div class="footer">
-          <p>Maverick Nursing Center - Healthcare Simulation Excellence</p>
+          <p>${APP_NAME} - Healthcare Simulation Excellence</p>
         </div>
       </div>
     </body>
@@ -260,10 +226,6 @@ const sendInstructor24HourReminder = async (enrollmentData) => {
   });
 };
 
-/**
- * Send 1-hour reminder email to instructor
- * @param {Object} enrollmentData - Enrollment data
- */
 const sendInstructor1HourReminder = async (enrollmentData) => {
   const subject = `🚨 Final Reminder: ${enrollmentData.session_title} in 1 Hour!`;
 
@@ -325,7 +287,7 @@ const sendInstructor1HourReminder = async (enrollmentData) => {
         </div>
 
         <div class="footer">
-          <p>Maverick Nursing Center - Healthcare Simulation Excellence</p>
+          <p>${APP_NAME} - Healthcare Simulation Excellence</p>
         </div>
       </div>
     </body>

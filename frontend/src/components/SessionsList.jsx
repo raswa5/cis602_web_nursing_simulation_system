@@ -1,7 +1,4 @@
-/**
- * Maverick Nursing Center - Sessions List Component
- * Simple sessions list with enrollment functionality (test/demo component)
- */
+// Demo component; not mounted by any route.
 
 import React, { useEffect, useState } from 'react';
 import { getSessions, enrollInSession } from '../services/api';

@@ -1,6 +1,8 @@
-// User management and authentication routes
+// User profile and admin user management. Self sign-up is handled by the
+// signUpPOST override in config/supertokens.js, not here.
 
 const express = require('express');
+const crypto = require('crypto');
 const router = express.Router();
 const db = require('../config/db');
 const supertokens = require('supertokens-node');
@@ -8,21 +10,11 @@ const EmailPassword = require('supertokens-node/recipe/emailpassword');
 const { authenticateUser, requireRole } = require('../middleware/auth');
 const { generateUserId } = require('../config/supertokens');
 
-// Admin-only access: verify session, then require admin role
 const requireAdmin = [authenticateUser, requireRole('admin')];
 
-// Admin or Faculty access: verify session, then require one of the roles
 const requireAdminOrFaculty = [authenticateUser, requireRole('admin', 'faculty')];
 
-// NOTE: user registration is now handled by SuperTokens' /auth/signup route
-// (see the signUpPOST override in backend/config/supertokens.js), which
-// creates both the SuperTokens identity and the local `users` row.
-
-/**
- * GET /api/users
- * Get all users (for admin dashboard and user lists)
- */
-router.get('/', async (req, res) => {
+router.get('/', authenticateUser, async (req, res) => {
   try {
     const users = await db.query(
       'SELECT user_id, name, email, role, department, created_at FROM users ORDER BY created_at DESC'
@@ -34,40 +26,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-/**
- * GET /api/users/profile
- * Get current user's profile from the verified SuperTokens session
- */
 router.get('/profile', authenticateUser, async (req, res) => {
   res.json(req.user);
 });
 
-/**
- * GET /api/users/my-sessions/:user_id
- * Get all sessions a user is enrolled in
- */
-router.get('/my-sessions/:user_id', async (req, res) => {
-  try {
-    const { user_id } = req.params;
-    
-    const sessions = await db.query(
-      `SELECT s.session_id, s.title, s.session_date, s.start_time, s.end_time, s.status, r.room_name
-       FROM sessions s
-       INNER JOIN session_enrollments e ON s.session_id = e.session_id
-       LEFT JOIN rooms r ON s.room_id = r.room_id
-       WHERE e.user_id = ?
-       ORDER BY s.session_date ASC, s.start_time ASC`,
-      [user_id]
-    );
-    
-    res.json(sessions || []);
-  } catch (error) {
-    console.error('❌ Failed to fetch user sessions:', error);
-    res.status(500).json({ error: 'Failed to fetch sessions' });
-  }
-});
-
-// Get all users (admin only)
 router.get('/admin/users', requireAdmin, async (req, res) => {
   try {
     const users = await db.query(
@@ -81,7 +43,6 @@ router.get('/admin/users', requireAdmin, async (req, res) => {
   }
 });
 
-// Get all faculty members (admin only)
 router.get('/admin/faculty', requireAdmin, async (req, res) => {
   try {
     const faculty = await db.query(
@@ -95,10 +56,8 @@ router.get('/admin/faculty', requireAdmin, async (req, res) => {
   }
 });
 
-// Get students with statistics (admin & faculty)
 router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res) => {
   try {
-    // First, get all students
     const allStudents = await db.query(`
       SELECT 
         user_id,
@@ -116,10 +75,8 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
       return res.json([]);
     }
 
-    // Get statistics for each student
     const studentsWithStats = await Promise.all(
       allStudents.map(async (student) => {
-        // Get enrollment statistics
         const enrollmentStats = await db.query(`
           SELECT 
             COUNT(*) as total_enrollments,
@@ -139,7 +96,6 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
         const presentCount = parseInt(stats.present_count) || 0;
         const feedbackCount = parseInt(stats.feedback_count) || 0;
         
-        // Calculate attendance rate
         const attendanceRate = totalEnrollments > 0 
           ? Math.round((presentCount / totalEnrollments) * 100)
           : 0;
@@ -169,11 +125,6 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
   }
 });
 
-/**
- * DELETE /api/users/admin/users/:user_id
- * Delete user and their enrollments (admin only)
- * Uses transaction to ensure data consistency
- */
 router.delete('/admin/users/:user_id', requireAdmin, async (req, res) => {
   const { user_id } = req.params;
   
@@ -182,7 +133,6 @@ router.delete('/admin/users/:user_id', requireAdmin, async (req, res) => {
   }
 
   try {
-    // First, get user data including the SuperTokens auth_user_id
     const userData = await db.query(
       'SELECT * FROM users WHERE user_id = ?',
       [user_id]
@@ -194,70 +144,45 @@ router.delete('/admin/users/:user_id', requireAdmin, async (req, res) => {
 
     const user = userData[0];
 
-    // Prevent admin from deleting themselves
     if (user_id === req.user.user_id) {
       return res.status(400).json({ error: 'Cannot delete your own account' });
     }
 
-    // Remove the SuperTokens identity (credentials + sessions) as well
-    await supertokens.deleteUser(user.auth_user_id);
-
-    // Start database transaction
-    await db.query('START TRANSACTION');
-
-    // Update sessions where this user is the instructor (set instructor to NULL)
-    await db.query('UPDATE sessions SET user_id = NULL WHERE user_id = ?', [user_id]);
-
-    // Delete user's enrollments first
-    await db.query('DELETE FROM session_enrollments WHERE user_id = ?', [user_id]);
-
-    // Delete user record
-    const result = await db.query('DELETE FROM users WHERE user_id = ?', [user_id]);
-
-    // Check if user was actually deleted
-    const affected = Array.isArray(result) 
-      ? result[0]?.affectedRows ?? result.affectedRows 
-      : result?.affectedRows;
-
-    if (!affected) {
-      await db.query('ROLLBACK');
-      return res.status(404).json({ error: 'User not found' });
+    // session_details.user_id is NOT NULL, so instructors must be reassigned first.
+    const taught = await db.query('SELECT COUNT(*) AS n FROM session_details WHERE user_id = ?', [user_id]);
+    if (taught[0].n > 0) {
+      return res.status(409).json({
+        error: 'User is assigned to sessions',
+        message: `Reassign or delete this user's ${taught[0].n} scheduled session(s) first`
+      });
     }
 
-    // Commit transaction
-    await db.query('COMMIT');
+    const tx = await db.beginTransaction();
+    try {
+      await tx.query('DELETE FROM session_enrollments WHERE user_id = ?', [user_id]);
+      await tx.query('DELETE FROM users WHERE user_id = ?', [user_id]);
+      await tx.commit();
+    } catch (err) {
+      await tx.rollback();
+      throw err;
+    }
+
+    // Remove the SuperTokens identity only after the local delete succeeds.
+    await supertokens.deleteUser(user.auth_user_id);
     
     console.log('✅ User deleted from database:', user_id);
     res.json({ message: 'User deleted successfully from database', user_id });
     
   } catch (error) {
     console.error('❌ Delete user failed:', error);
-    
-    // Rollback transaction on error
-    try { 
-      await db.query('ROLLBACK'); 
-    } catch (rollbackError) {
-      console.error('❌ Rollback failed:', rollbackError);
-    }
-    
-    res.status(500).json({
-      error: 'Failed to delete user',
-      message: error.message
-    });
+    res.status(500).json({ error: 'Failed to delete user' });
   }
 });
 
-// ==================== CREATE USER (ADMIN ONLY) ====================
-/**
- * POST /api/users/admin/users
- * Create a new user account (Admin only)
- * Creates the account via SuperTokens EmailPassword sign-up
- */
 router.post('/admin/users', requireAdmin, async (req, res) => {
   try {
     const { name, email, role, department } = req.body;
 
-    // Validate required fields
     if (!name || !email || !role) {
       return res.status(400).json({
         error: 'Missing required fields',
@@ -265,7 +190,6 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
       });
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return res.status(400).json({
@@ -274,7 +198,6 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
       });
     }
 
-    // Validate role
     const validRoles = ['student', 'faculty', 'admin'];
     if (!validRoles.includes(role)) {
       return res.status(400).json({
@@ -283,7 +206,6 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
       });
     }
 
-    // Check if email already exists
     const existing = await db.query(
       'SELECT user_id FROM users WHERE email = ?',
       [email.toLowerCase()]
@@ -296,9 +218,9 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
       });
     }
 
-    // Create the SuperTokens identity with a random temporary password;
-    // the user resets it via the "forgot password" flow on first login
-    const tempPassword = `${Math.random().toString(36).slice(2)}Aa1!`;
+    // Random temporary password; the user sets their own via "forgot password".
+    // The suffix guarantees SuperTokens' letter+digit password rule is met.
+    const tempPassword = `${crypto.randomBytes(18).toString('base64url')}Aa1!`;
     const signUpResult = await EmailPassword.signUp('public', email.toLowerCase().trim(), tempPassword);
 
     if (signUpResult.status !== 'OK') {
@@ -310,7 +232,6 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
 
     const user_id = generateUserId(role);
 
-    // Create local app-level user record linked to the SuperTokens identity
     await db.query(
       'INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES (?, ?, ?, ?, ?, ?)',
       [user_id, signUpResult.user.id, name.trim(), email.toLowerCase().trim(), role, department || 'Nursing']
@@ -335,18 +256,12 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
   }
 });
 
-// ==================== UPDATE USER (ADMIN ONLY) ====================
-/**
- * PUT /api/users/admin/users/:user_id
- * Update user information (Admin only)
- * Cannot change email address
- */
+// Email is immutable here because it is the SuperTokens login identifier.
 router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
   try {
     const { user_id } = req.params;
     const { name, role, department } = req.body;
 
-    // Check if user exists
     const user = await db.query(
       'SELECT * FROM users WHERE user_id = ?',
       [user_id]
@@ -356,7 +271,6 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Validate role if provided
     if (role) {
       const validRoles = ['student', 'faculty', 'admin'];
       if (!validRoles.includes(role)) {
@@ -367,7 +281,6 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
       }
     }
 
-    // Build update query dynamically
     const updates = [];
     const values = [];
 
@@ -391,8 +304,7 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
       });
     }
 
-    // Execute update
-    values.push(user_id); // Add user_id for WHERE clause
+    values.push(user_id);
     await db.query(
       `UPDATE users SET ${updates.join(', ')} WHERE user_id = ?`,
       values
@@ -411,7 +323,6 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
   }
 });
 
-// Logout endpoint - revokes the current SuperTokens session
 router.post('/logout', authenticateUser, async (req, res) => {
   try {
     await req.session.revokeSession();

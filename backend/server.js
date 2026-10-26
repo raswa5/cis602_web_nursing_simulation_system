@@ -1,71 +1,90 @@
-// Main server file for the nursing center application
-
+const path = require('path');
+// backend/.env wins; the repo-root .env (shared with docker compose) fills any gaps.
 require('dotenv').config();
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const supertokens = require('supertokens-node');
 const { middleware: supertokensMiddleware, errorHandler: supertokensErrorHandler } = require('supertokens-node/framework/express');
 const { initSuperTokens } = require('./config/supertokens');
 
-// Initialize SuperTokens (EmailPassword + Session recipes) before anything else
+const isProduction = process.env.NODE_ENV === 'production';
+
+const requiredEnv = ['DB_PASSWORD', 'SUPERTOKENS_API_KEY'];
+if (isProduction) requiredEnv.push('API_DOMAIN', 'WEBSITE_DOMAIN', 'CLIENT_ORIGIN');
+const missingEnv = requiredEnv.filter((k) => !process.env[k]);
+if (missingEnv.length > 0) {
+  console.error(`❌ Missing required environment variables: ${missingEnv.join(', ')} (see .env.example)`);
+  process.exit(1);
+}
+
+// Must run before any supertokens-node middleware or API call.
 initSuperTokens();
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// ==================== MIDDLEWARE CONFIGURATION ====================
-// These must be configured before routes to work properly
+app.use(helmet());
 
-// Enable Cross-Origin Resource Sharing for frontend communication
 app.use(cors({
   origin: process.env.CLIENT_ORIGIN || 'http://localhost:3000',
   allowedHeaders: ['content-type', ...supertokens.getAllCORSHeaders()],
   credentials: true
 }));
 
-// Mount SuperTokens auth routes (/auth/signup, /auth/signin, /auth/session/refresh, etc.)
+// Serves /auth/* (signup, signin, session refresh); must precede the routes below.
 app.use(supertokensMiddleware());
 
-// Parse incoming JSON data from requests
 app.use(express.json());
 
-// Parse URL-encoded data from forms
 app.use(express.urlencoded({ extended: true }));
 
 
-// ==================== API ROUTES ====================
-// Import and register all route handlers
+app.use('/api/users', require('./routes/users'));
+app.use('/api/rooms', require('./routes/rooms'));
+app.use('/api/enrollments', require('./routes/enrollments'));
 
-app.use('/api/users', require('./routes/users'));           // User management
-app.use('/api/rooms', require('./routes/rooms'));           // Room management
-app.use('/api/enrollments', require('./routes/enrollments')); // Student enrollments
-
-// Session and feedback routes
 const sessionsRouter = require('./routes/sessions');
 const sessionTemplatesRouter = require('./routes/sessionTemplates');
 const sessionDetailsRouter = require('./routes/sessionDetails');
 const feedbackRouter = require('./routes/feedback');
 
 app.use('/api/feedback', feedbackRouter);
-app.use('/api/sessions', sessionsRouter); // Legacy - will be replaced
-app.use('/api/session-templates', sessionTemplatesRouter); // Session templates (from sessions table)
-app.use('/api/session-details', sessionDetailsRouter); // Scheduled session instances
+app.use('/api/sessions', sessionsRouter);
+app.use('/api/session-templates', sessionTemplatesRouter); // templates (sessions table)
+app.use('/api/session-details', sessionDetailsRouter); // scheduled instances (session_details table)
 
 
-// ==================== DATABASE CONNECTION ====================
-// Initialize MySQL connection (handled in config/db.js)
-require('./config/db');
+const db = require('./config/db');
+const { waitForDb } = db;
+const { seedDemoUsers } = require('./scripts/seedDemoUsers');
 
-// ==================== EMAIL SERVICE ====================
-// Initialize and verify email service
+// getUserCount needs a reachable core AND a valid API key, so it checks both.
+async function waitForSuperTokens({ retries = 30, delayMs = 2000 } = {}) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      await supertokens.getUserCount();
+      console.log('✅ SuperTokens core reachable');
+      return;
+    } catch (err) {
+      if (attempt === retries) {
+        console.error(`❌ SuperTokens unavailable at ${process.env.SUPERTOKENS_CONNECTION_URI}: ${err.message}`);
+        console.error('   Check that the core is running and SUPERTOKENS_API_KEY matches its API_KEYS.');
+        process.exit(1);
+      }
+      console.log(`⏳ Waiting for SuperTokens (${attempt}/${retries})`);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
 const { verifyEmailConfig } = require('./config/email');
 verifyEmailConfig();
 
-// ==================== ROOT ENDPOINT ====================
-// Health check and API information
 app.get('/', (req, res) => {
   res.json({ 
-    name: 'Maverick Nursing Center API',
+    name: 'Nursing_simulation_system API',
     description: 'Healthcare Simulation Scheduling Platform',
     status: 'running',
     version: '1.0.0',
@@ -73,11 +92,20 @@ app.get('/', (req, res) => {
   });
 });
 
-// ==================== ERROR HANDLING ====================
-// SuperTokens error handler must come after all routes, before other error handlers
+// Readiness probe used by the Docker healthcheck and monitoring.
+app.get('/health', async (req, res) => {
+  try {
+    await db.query('SELECT 1');
+    await supertokens.getUserCount();
+    res.json({ status: 'ok' });
+  } catch {
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
+
+// SuperTokens error handler must come after all routes and before other error handlers.
 app.use(supertokensErrorHandler());
 
-// Catch-all for undefined routes
 app.use((req, res) => {
   res.status(404).json({ 
     error: 'Route not found',
@@ -85,19 +113,32 @@ app.use((req, res) => {
   });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
   console.error('❌ Server error:', err);
   res.status(500).json({ 
     error: 'Internal server error',
-    message: err.message 
+    ...(isProduction ? {} : { message: err.message })
   });
 });
 
-// ==================== START SERVER ====================
-app.listen(PORT, () => {
-  console.log('✨ Maverick Nursing Center - Backend Server');
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-  console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log('━'.repeat(50));
-});
+async function start() {
+  await waitForDb();
+  await waitForSuperTokens();
+
+  if (process.env.SEED_DEMO_USERS === 'true') {
+    try {
+      await seedDemoUsers();
+    } catch (err) {
+      console.error('❌ Demo user seeding failed:', err.message);
+    }
+  }
+
+  app.listen(PORT, () => {
+    console.log('✨ Nursing_simulation_system - Backend Server');
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log('━'.repeat(50));
+  });
+}
+
+start();

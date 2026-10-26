@@ -17,9 +17,8 @@ function HomePage() {
 
   return (
     <div className="home-page">
-      {/* Navigation Bar */}
       <nav className="home-nav">
-        <div className="nav-brand"><img src="/favicon.ico" alt="Maverick Nursing Center" style={{width: '20px', height: '20px', marginRight: '6px'}} /> Maverick Nursing Center</div>
+        <div className="nav-brand"><img src="/favicon.ico" alt="Nursing_simulation_system" style={{width: '20px', height: '20px', marginRight: '6px'}} /> Nursing_simulation_system</div>
         <div className="nav-links">
           {isAuthenticated ? (
             <button onClick={() => navigate('/dashboard')} className="btn-nav-primary">
@@ -38,16 +37,15 @@ function HomePage() {
         </div>
       </nav>
 
-      {/* Hero Section */}
       <div className="hero-section">
         <div className="hero-content">
-          <h1>Welcome to Maverick Nursing Center</h1>
+          <h1>Welcome to Nursing_simulation_system</h1>
           <p className="hero-subtitle">
             Healthcare Simulation Scheduling Platform for Nursing Students
           </p>
           <p className="hero-description">
             A comprehensive platform for nursing students and faculty to manage simulation sessions,
-            track enrollments, and coordinate lab activities at Maverick Nursing Center.
+            track enrollments, and coordinate lab activities.
           </p>
           <div className="hero-buttons">
             {isAuthenticated ? (
@@ -67,7 +65,6 @@ function HomePage() {
           </div>
         </div>
 
-        {/* Feature Cards */}
         <div className="features-grid">
           <div className="feature-card">
             <div className="feature-icon">📝</div>
@@ -87,9 +84,8 @@ function HomePage() {
         </div>
       </div>
 
-      {/* Footer */}
       <footer className="home-footer">
-        <p>Maverick Nursing Center - Healthcare Simulation Scheduling Platform for Nursing Students</p>
+        <p>Nursing_simulation_system - Healthcare Simulation Scheduling Platform for Nursing Students</p>
         <p>CIS 583 Final Project - Minnesota State University, Mankato</p>
       </footer>
     </div>

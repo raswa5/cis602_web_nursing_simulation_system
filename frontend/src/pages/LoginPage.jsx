@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom'; // Import Link
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './LoginPage.css';
 
@@ -83,7 +83,7 @@ function LoginPage() {
     <div className="login-page">
       <div className="login-container">
         <div className="login-header">
-          <h1><img src="/favicon.ico" alt="Maverick Nursing Center" className="header-icon" /> Maverick Nursing Center</h1>
+          <h1><img src="/favicon.ico" alt="Nursing_simulation_system" className="header-icon" /> Nursing_simulation_system</h1>
           <p>Healthcare Simulation Scheduling Platform</p>
           <Link to="/" className="back-to-home-link">Back to Home</Link>
         </div>

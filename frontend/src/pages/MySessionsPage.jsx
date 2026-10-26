@@ -1,13 +1,8 @@
-/**
- * Maverick Nursing Center - My Sessions Page
- * View and manage enrolled simulation sessions
- */
-
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { getMySessions, unenrollFromSession, getMyTeachingSessions } from '../services/api';
+import { API_BASE_URL, getMySessions, unenrollFromSession, getMyTeachingSessions } from '../services/api';
 import FeedbackForm from '../components/FeedbackForm';
 import LoadingSpinner from '../components/LoadingSpinner';
 import './MySessionsPage.css';
@@ -17,11 +12,11 @@ function MySessionsPage() {
   const [createdSessions, setCreatedSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [unenrolling, setUnenrolling] = useState(null);
-  const [feedbackModal, setFeedbackModal] = useState(null); // { enrollmentId, sessionTitle }
+  const [feedbackModal, setFeedbackModal] = useState(null);
   const [sessionType, setSessionType] = useState('enrolled'); // 'enrolled' or 'created'
   const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'scheduled', 'in-progress', 'completed', 'cancelled'
-  const [facultyFilter, setFacultyFilter] = useState('all'); // For admin to filter by faculty
-  const [allFaculty, setAllFaculty] = useState([]); // List of all faculty members
+  const [facultyFilter, setFacultyFilter] = useState('all');
+  const [allFaculty, setAllFaculty] = useState([]);
   const { userProfile, currentUser } = useAuth();
   const navigate = useNavigate();
 
@@ -30,9 +25,8 @@ function MySessionsPage() {
         setLoading(true);
         const token = await currentUser.getIdToken();
 
-        // Load faculty list if admin
         if (userProfile?.role === 'admin') {
-          const facultyResponse = await fetch('http://localhost:4000/api/users/admin/users', {
+          const facultyResponse = await fetch(`${API_BASE_URL}/users/admin/users`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           if (facultyResponse.ok) {
@@ -73,7 +67,7 @@ function MySessionsPage() {
       await unenrollFromSession(sessionDetailId, token);
 
       toast.success('Successfully unenrolled!');
-      await fetchMySessions(); // Refresh list
+      await fetchMySessions();
     } catch (error) {
       console.error('Error unenrolling:', error);
       toast.error('Failed to unenroll from session');
@@ -83,13 +77,11 @@ function MySessionsPage() {
   };
 
   const handleFeedbackSubmit = () => {
-    // Close modal and refresh sessions
     setFeedbackModal(null);
     fetchMySessions();
   };
 
   const handleSubmitFeedback = (enrollmentId, session) => {
-    // Use session_date directly instead of parsing start_time
     setFeedbackModal({
       enrollmentId,
       sessionTitle: session.session_name,
@@ -135,7 +127,6 @@ function MySessionsPage() {
   };
 
   const getUpcomingSessions = () => {
-    // Only show scheduled sessions in "upcoming" tab, sorted by nearest date first
     return sessions
       .filter(session => session.status === 'scheduled')
       .sort((a, b) => {
@@ -146,46 +137,37 @@ function MySessionsPage() {
   };
 
   const getInProgressSessions = () => {
-    // Only show in-progress sessions
     return sessions.filter(session => session.status === 'in-progress');
   };
 
   const getCompletedSessions = () => {
-    // Only show sessions that faculty explicitly marked as completed
     return sessions.filter(session => session.status === 'completed');
   };
 
   const getCancelledSessions = () => {
-    // Get cancelled sessions the student enrolled in
     return sessions.filter(session => session.status === 'cancelled');
   };
 
   const getCreatedCompletedSessions = () => {
-    // Get completed sessions that the student created
     return createdSessions.filter(session => session.status === 'completed');
   };
 
   const getCreatedCancelledSessions = () => {
-    // Get cancelled sessions that the student created
     return createdSessions.filter(session => session.status === 'cancelled');
   };
 
   const getCreatedScheduledSessions = () => {
-    // Get scheduled sessions that the student created
     return createdSessions.filter(session => session.status === 'scheduled');
   };
 
   const getCreatedInProgressSessions = () => {
-    // Get in-progress sessions that the student created
     return createdSessions.filter(session => session.status === 'in-progress');
   };
 
   const filterByFaculty = (sessionsArray) => {
-    // If not admin or faculty filter is 'all', return all sessions
     if (userProfile?.role !== 'admin' || facultyFilter === 'all') {
       return sessionsArray;
     }
-    // Filter by instructor name
     return sessionsArray.filter(session => session.instructor_name === facultyFilter);
   };
 
@@ -208,17 +190,14 @@ function MySessionsPage() {
 
   return (
     <div className="page-container">
-      {/* Page Header */}
       <header className="page-header">
         <h1>🎓 My Enrolled Sessions</h1>
         <p>View and manage your simulation session enrollments</p>
       </header>
 
-      {/* Tab Navigation - Three Row Filter Layout */}
       <nav className="filters-box" role="tablist" aria-label="Session status tabs">
         <div className="filters-wrapper">
           <div className="filters-content">
-            {/* Admin Faculty Filter Row */}
             {userProfile?.role === 'admin' && allFaculty.length > 0 && (
               <div className="filter-row" style={{ marginBottom: '12px' }}>
                 <button
@@ -239,7 +218,6 @@ function MySessionsPage() {
               </div>
             )}
 
-            {/* First Row: Enrollment vs Created Sessions */}
             <div className="filter-row">
               <button
                 className={`filter-btn ${sessionType === 'enrolled' ? 'active' : ''}`}
@@ -265,7 +243,6 @@ function MySessionsPage() {
               </button>
             </div>
 
-            {/* Second Row: Status Filters */}
             {sessionType === 'enrolled' && (
               <div className="filter-row">
                 <button
@@ -733,7 +710,6 @@ function MySessionsPage() {
         </div>
       )}
 
-      {/* Feedback Modal */}
       {feedbackModal && (
         <FeedbackForm
           enrollmentId={feedbackModal.enrollmentId}

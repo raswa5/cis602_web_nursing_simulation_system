@@ -1,9 +1,12 @@
 {
-  "name": "maverick-nursing-center-frontend",
+  "name": "cis602_web_nursing_simulation_system-frontend",
   "version": "1.0.0",
   "description": "Healthcare Simulation Scheduling Platform - Frontend Application",
   "private": true,
   "author": "CIS 583 Team - Minnesota State University, Mankato",
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "@fullcalendar/daygrid": "^6.1.19",
     "@fullcalendar/interaction": "^6.1.19",

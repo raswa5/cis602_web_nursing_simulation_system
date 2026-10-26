@@ -1,7 +1,4 @@
-/**
- * Maverick Nursing Center - Session Test Component
- * Testing component to verify backend connection
- */
+// Backend connectivity check; not mounted by any route.
 
 import React, { useState, useEffect } from 'react';
 import { getSessions, getRooms } from '../services/api';

@@ -1,8 +1,4 @@
-/**
- * Maverick Nursing Center - Session Form Component
- * Form for creating and editing simulation sessions
- * Faculty workflow: Select template → Sim Lab (required) → Conditional rooms (Debrief → Med → Control)
- */
+// Rooms are chained: Sim Lab (required) -> Debrief -> Med -> Control; each optional room requires the previous one.
 
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
@@ -71,17 +67,14 @@ function SessionForm({ session, onSuccess, onCancel }) {
     }
   }, [currentUser]);
 
-  // Load data on component mount
   useEffect(() => {
     loadSessionTemplates();
     loadRooms();
     loadFaculty();
   }, [loadSessionTemplates, loadRooms, loadFaculty]);
 
-  // Initialize form data when session or userProfile changes
   useEffect(() => {
     if (session) {
-      // Editing existing session
       setFormData({
         session_id: session.session_id || '',
         session_date: session.session_date?.split('T')[0] || '',
@@ -92,7 +85,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
         status: session.status || 'scheduled'
       });
 
-      // Load existing rooms if editing
       if (session.rooms && Array.isArray(session.rooms)) {
         const roomsByPurpose = {};
         session.rooms.forEach(room => {
@@ -100,7 +92,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
         });
         setSelectedRooms(roomsByPurpose);
         
-        // Set room selection flags
         setRoomSelection({
           needDebrief: !!roomsByPurpose.debrief_room,
           needMed: !!roomsByPurpose.med_room,
@@ -108,7 +99,7 @@ function SessionForm({ session, onSuccess, onCancel }) {
         });
       }
     } else {
-      // Creating new session - auto-assign current user as instructor if faculty
+      // Faculty creating a session are assigned as its instructor.
       const currentInstructor = userProfile?.role === 'faculty' ? userProfile.name : '';
       setFormData({
         session_id: '',
@@ -153,7 +144,7 @@ function SessionForm({ session, onSuccess, onCancel }) {
     
     setSelectedTemplate(template);
     
-    // Calculate typical end time
+    // Prefill end time from the template's typical duration (minutes).
     if (formData.start_time && template?.typical_duration) {
       const [hours, minutes] = formData.start_time.split(':').map(Number);
       const durationMinutes = template.typical_duration;
@@ -176,7 +167,7 @@ function SessionForm({ session, onSuccess, onCancel }) {
       [type]: value
     }));
     
-    // Reset dependent selections when turning off
+    // Unchecking a room also clears every room that depends on it.
     if (!value) {
       if (type === 'needDebrief') {
         setRoomSelection(prev => ({ ...prev, needMed: false, needControl: false }));
@@ -202,7 +193,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
     try {
       const token = await currentUser.getIdToken();
 
-      // Validate required fields
       if (!formData.session_id) {
         setError('Please select a session template');
         setLoading(false);
@@ -215,7 +205,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
         return;
       }
 
-      // Validate date is not in the past (only for new sessions)
       if (!session) {
         const selectedDate = new Date(formData.session_date + 'T00:00:00');
         const today = new Date();
@@ -228,21 +217,18 @@ function SessionForm({ session, onSuccess, onCancel }) {
         }
       }
 
-      // Validate times
       if (formData.end_time <= formData.start_time) {
         setError('End time must be after start time');
         setLoading(false);
         return;
       }
 
-      // Validate max students
       if (formData.max_students < 1 || formData.max_students > 50) {
         setError('Max students must be between 1 and 50');
         setLoading(false);
         return;
       }
 
-      // Validate rooms
       if (!selectedRooms.sim_lab) {
         setError('Sim Lab room is required');
         setLoading(false);
@@ -267,7 +253,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
         return;
       }
 
-      // Build rooms array
       const roomsArray = [
         { room_id: parseInt(selectedRooms.sim_lab), room_purpose: 'sim_lab' }
       ];
@@ -284,7 +269,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
         roomsArray.push({ room_id: parseInt(selectedRooms.control_room), room_purpose: 'control_room' });
       }
 
-      // Prepare submission data
       const submissionData = {
         ...formData,
         session_id: parseInt(formData.session_id),
@@ -303,7 +287,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
     } catch (err) {
       console.error('Error saving session:', err);
       
-      // Handle conflict errors specially
       if (err.status === 409) {
         const errorData = err.data || {};
         setError(errorData.message || errorData.error || 'Scheduling conflict detected');
@@ -328,7 +311,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
         <form onSubmit={handleSubmit} className="form-content">
           {error && <div className="error-message">{error}</div>}
 
-          {/* Session Template Selection */}
           <div className="form-group">
             <label htmlFor="session_id">Session Template *</label>
             <select
@@ -392,7 +374,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
             </div>
           </div>
 
-          {/* Room Selection - Conditional Workflow */}
           <div className="form-group">
             <label htmlFor="sim_lab">Simulation Lab * (Required)</label>
             <select
@@ -411,7 +392,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
             </select>
           </div>
 
-          {/* Conditional: Debrief Room */}
           <div className="form-group">
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <span>Does this session need a Debrief Room?</span>
@@ -437,7 +417,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
             )}
           </div>
 
-          {/* Conditional: Med Room (only if Debrief is selected) */}
           {roomSelection.needDebrief && (
             <div className="form-group">
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
@@ -465,7 +444,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
             </div>
           )}
 
-          {/* Conditional: Control Room (only if Med is selected) */}
           {roomSelection.needMed && (
             <div className="form-group">
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
@@ -493,11 +471,9 @@ function SessionForm({ session, onSuccess, onCancel }) {
             </div>
           )}
 
-          {/* Instructor Selection */}
           <div className="form-row">
 
             {userProfile?.role === 'faculty' ? (
-              // Faculty see their name as read-only
               <div className="form-group">
                 <label htmlFor="instructor_name">Instructor</label>
                 <input
@@ -511,7 +487,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
                 />
               </div>
             ) : (
-              // Admins can select any faculty
               <div className="form-group">
                 <label htmlFor="instructor_name">Instructor/Faculty</label>
                 <select

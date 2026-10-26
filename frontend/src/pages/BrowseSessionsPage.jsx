@@ -1,13 +1,8 @@
-/**
- * Maverick Nursing Center - Browse Sessions Page
- * View and enroll in available simulation sessions
- */
-
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
+import { API_BASE_URL, getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
 import './BrowseSessionsPage.css';
 
 function BrowseSessionsPage() {
@@ -38,7 +33,6 @@ function BrowseSessionsPage() {
     try {
       const token = await currentUser.getIdToken();
       const data = await getSessionTemplates(token);
-      // Filter for student-schedulable templates only
       const schedulableTemplates = data.filter(t => t.student_schedulable);
       setTemplates(schedulableTemplates);
     } catch (error) {
@@ -66,7 +60,7 @@ function BrowseSessionsPage() {
       }
       
       const token = await currentUser.getIdToken();
-      const response = await fetch('http://localhost:4000/api/enrollments/available', {
+      const response = await fetch(`${API_BASE_URL}/enrollments/available`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -101,7 +95,7 @@ function BrowseSessionsPage() {
       setEnrolling(sessionDetailId);
       const token = await currentUser.getIdToken();
       
-      const response = await fetch('http://localhost:4000/api/enrollments', {
+      const response = await fetch(`${API_BASE_URL}/enrollments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -118,7 +112,7 @@ function BrowseSessionsPage() {
       }
       
       toast.success('Successfully enrolled!');
-      fetchAvailableSessions(); // Refresh list
+      fetchAvailableSessions();
     } catch (error) {
       console.error('Error enrolling:', error);
       toast.error(error.message || 'Failed to enroll');
@@ -148,7 +142,7 @@ function BrowseSessionsPage() {
   const formatTime = (timeString) => {
     try {
       if (!timeString) return 'No time';
-      // Handle time-only format (HH:MM:SS) from database
+      // MySQL TIME columns arrive as 'HH:MM[:SS]' strings, not datetimes.
       if (typeof timeString === 'string' && timeString.match(/^\d{2}:\d{2}(:\d{2})?$/)) {
         const [hours, minutes] = timeString.split(':');
         const date = new Date();
@@ -158,7 +152,6 @@ function BrowseSessionsPage() {
           minute: '2-digit'
         });
       }
-      // Handle full datetime format
       const date = new Date(timeString);
       if (isNaN(date.getTime())) return 'Invalid time';
       
@@ -191,7 +184,7 @@ function BrowseSessionsPage() {
     try {
       const token = await currentUser.getIdToken();
       
-      // Create session with student as instructor
+      // No instructor_name is sent, so the backend assigns the creating student as instructor.
       const sessionData = {
         session_id: parseInt(formData.session_id),
         session_date: formData.session_date,
@@ -207,7 +200,6 @@ function BrowseSessionsPage() {
       await createSessionDetail(sessionData, token);
       toast.success('Session scheduled successfully! Check your Dashboard to start it.');
       
-      // Reset form and close modal
       setFormData({
         session_id: '',
         session_date: '',
@@ -218,7 +210,6 @@ function BrowseSessionsPage() {
       });
       setShowCreateModal(false);
       
-      // Refresh available sessions
       fetchAvailableSessions();
     } catch (error) {
       console.error('Error creating session:', error);
@@ -252,13 +243,11 @@ function BrowseSessionsPage() {
 
   return (
     <div className="page-container">
-      {/* Page Header */}
       <header className="page-header">
         <h1>📚 Browse Sessions</h1>
         <p>Find and enroll in available simulation sessions</p>
       </header>
 
-      {/* Student Self-Scheduling Section */}
       {templates.length > 0 && (
         <div className="create-session-section">
           <div className="section-header">
@@ -320,7 +309,6 @@ function BrowseSessionsPage() {
         </section>
       )}
 
-      {/* Create Session Modal */}
       {showCreateModal && (
         <div className="modal-overlay" onClick={handleCloseCreateModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>

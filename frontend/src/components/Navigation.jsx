@@ -1,8 +1,3 @@
-/**
- * Maverick Nursing Center - Navigation Component
- * Main navigation bar with role-based menu items
- */
-
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -30,7 +25,7 @@ function Navigation() {
     <nav className="navigation">
       <div className="nav-container">
         <Link to="/dashboard" className="nav-brand">
-          <img src="/favicon.ico" alt="Maverick Nursing Center" style={{width: '20px', height: '20px', marginRight: '6px'}} /> Maverick Nursing Center
+          <img src="/favicon.ico" alt="Nursing_simulation_system" style={{width: '20px', height: '20px', marginRight: '6px'}} /> Nursing_simulation_system
         </Link>
 
         <div className="nav-menu">

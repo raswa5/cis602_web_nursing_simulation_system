@@ -1,9 +1,3 @@
-/**
- * Maverick Nursing Center - Registration Success Page
- * Shows confirmation message after successful signup
- * User must wait for admin approval before accessing the portal
- */
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -29,7 +23,7 @@ function RegistrationSuccess() {
         
         <div className="page-header">
           <h1>Registration Successful!</h1>
-          <p>Thank you for signing up for the Maverick Nursing Center</p>
+          <p>Thank you for signing up for Nursing_simulation_system</p>
         </div>
         
         <div className="success-content">
@@ -65,7 +59,7 @@ function RegistrationSuccess() {
         </div>
 
         <div className="footer-note">
-          <p><strong>Welcome to Maverick Nursing Center!</strong> </p>
+          <p><strong>Welcome to Nursing_simulation_system!</strong> </p>
           <p>You can now access all the features of our simulation training portal.</p>
         </div>
       </div>

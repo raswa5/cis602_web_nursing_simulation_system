@@ -1,8 +1,3 @@
-/**
- * Maverick Nursing Center - Loading Spinner Component
- * Reusable loading indicator for async operations
- */
-
 import React from 'react';
 import './LoadingSpinner.css';
 

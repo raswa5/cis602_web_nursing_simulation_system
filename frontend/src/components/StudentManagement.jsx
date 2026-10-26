@@ -1,11 +1,7 @@
-/**
- * Maverick Nursing Center - Student Management Component
- * Admin interface for monitoring student enrollments, attendance, and feedback
- */
-
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from '../services/api';
 import './StudentManagement.css';
 
 function StudentManagement() {
@@ -30,7 +26,7 @@ function StudentManagement() {
       }
 
       const token = await currentUser.getIdToken();
-      const response = await fetch('http://localhost:4000/api/users/admin/students/statistics', {
+      const response = await fetch(`${API_BASE_URL}/users/admin/students/statistics`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -58,11 +54,9 @@ function StudentManagement() {
     loadStudents();
   }, [loadStudents]);
 
-  // Filter and sort students
   useEffect(() => {
     let filtered = [...students];
 
-    // Apply search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(student => 
@@ -72,14 +66,12 @@ function StudentManagement() {
       );
     }
 
-    // Apply status filter
     if (statusFilter === 'active') {
       filtered = filtered.filter(student => student.total_enrollments > 0);
     } else if (statusFilter === 'inactive') {
       filtered = filtered.filter(student => student.total_enrollments === 0);
     }
 
-    // Apply sorting
     filtered.sort((a, b) => {
       let aVal, bVal;
       switch(sortBy) {
@@ -192,7 +184,6 @@ function StudentManagement() {
 
   return (
     <div className="student-management">
-      {/* Header Section */}
       <div className="student-header">
         <div className="header-content">
           <h1>🏛️ Student Management</h1>
@@ -200,7 +191,6 @@ function StudentManagement() {
         </div>
       </div>
 
-      {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-icon">👥</div>
@@ -218,7 +208,6 @@ function StudentManagement() {
         </div>
       </div>
 
-      {/* Student Filters Section */}
       <div className="filters-card">
         <div className="filters-header">
           <h2>Student Filters</h2>
@@ -254,7 +243,6 @@ function StudentManagement() {
         </div>
       </div>
 
-      {/* Student List - Table View */}
       <div className="table-card">
         <table className="students-table">
             <thead>

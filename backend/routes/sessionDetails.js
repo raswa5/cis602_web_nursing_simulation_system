@@ -1,11 +1,14 @@
-// Handle session details API requests (scheduled instances from session_details table)
+// Scheduled session instances (session_details) and their room assignments.
 
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const { authenticateUser } = require('../middleware/auth');
 
-// Get all session details (scheduled instances) with rooms
+// Faculty/admin can manage any session; others only sessions they instruct/created.
+const canManage = (user, sessionDetail) =>
+  user.role === 'admin' || user.role === 'faculty' || sessionDetail.user_id === user.user_id;
+
 router.get('/', authenticateUser, async (req, res) => {
   try {
     const { date_from, date_to } = req.query;
@@ -44,7 +47,6 @@ router.get('/', authenticateUser, async (req, res) => {
 
     const sessionDetails = await db.query(sql, params);
 
-    // Get rooms for each session detail
     for (const sd of sessionDetails) {
       const rooms = await db.query(`
         SELECT
@@ -77,7 +79,6 @@ router.get('/', authenticateUser, async (req, res) => {
   }
 });
 
-// Get one session detail by id
 router.get('/:id', authenticateUser, async (req, res) => {
   try {
     const { id } = req.params;
@@ -112,7 +113,6 @@ router.get('/:id', authenticateUser, async (req, res) => {
 
     const sessionDetail = rows[0];
 
-    // Get rooms
     const rooms = await db.query(`
       SELECT
         sdr.room_id,
@@ -143,7 +143,6 @@ router.get('/:id', authenticateUser, async (req, res) => {
   }
 });
 
-// Create session detail (scheduled instance)
 router.post('/', authenticateUser, async (req, res) => {
   try {
     console.log('🔵 POST /api/session-details - Creating new session detail:', req.body);
@@ -161,7 +160,6 @@ router.post('/', authenticateUser, async (req, res) => {
 
     const creator_user_id = req.user?.user_id;
 
-    // Validation
     if (!session_id || !session_date || !start_time || !end_time) {
       return res.status(400).json({ error: 'Missing required fields: session_id, session_date, start_time, end_time' });
     }
@@ -170,7 +168,7 @@ router.post('/', authenticateUser, async (req, res) => {
       return res.status(400).json({ error: 'At least one room is required' });
     }
 
-    // Determine instructor user_id
+    // Defaults to the creator unless a faculty instructor is named.
     let session_user_id = creator_user_id;
     if (instructor_name) {
       const instructorResult = await db.query(
@@ -182,10 +180,9 @@ router.post('/', authenticateUser, async (req, res) => {
       }
     }
 
-    // ==================== CONFLICT DETECTION ====================
+    // Reject overlaps with any non-cancelled session on the same date, per room and per instructor.
     console.log('🔍 Checking conflicts for rooms:', rooms);
 
-    // Check each room for conflicts
     for (const room of rooms) {
       const { room_id, room_purpose } = room;
 
@@ -226,7 +223,6 @@ router.post('/', authenticateUser, async (req, res) => {
     }
     console.log('✅ No room conflicts - proceeding');
 
-    // Check instructor conflicts
     if (session_user_id) {
       const instructorConflicts = await db.query(`
         SELECT
@@ -259,12 +255,10 @@ router.post('/', authenticateUser, async (req, res) => {
     }
     console.log('✅ No instructor conflicts - proceeding');
 
-    // Start transaction
-    await db.query('START TRANSACTION');
+    const tx = await db.beginTransaction();
 
     try {
-      // Insert session detail
-      const result = await db.query(
+      const result = await tx.query(
         `
         INSERT INTO session_details (session_id, session_date, start_time, end_time, user_id, max_students, status)
         VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -274,17 +268,15 @@ router.post('/', authenticateUser, async (req, res) => {
 
       const insertedId = result.insertId ?? (Array.isArray(result) ? result[0]?.insertId : undefined);
 
-      // Insert room assignments
       for (const room of rooms) {
-        await db.query(
+        await tx.query(
           `INSERT INTO session_detail_rooms (session_detail_id, room_id, room_purpose) VALUES (?, ?, ?)`,
           [insertedId, room.room_id, room.room_purpose]
         );
       }
 
-      await db.query('COMMIT');
+      await tx.commit();
 
-      // Fetch the created session detail with all data
       const created = await db.query(`
         SELECT
           sd.session_detail_id,
@@ -308,7 +300,6 @@ router.post('/', authenticateUser, async (req, res) => {
 
       const createdDetail = created[0];
 
-      // Get rooms
       const createdRooms = await db.query(`
         SELECT
           sdr.room_id,
@@ -324,7 +315,7 @@ router.post('/', authenticateUser, async (req, res) => {
 
       res.status(201).json(createdDetail);
     } catch (err) {
-      await db.query('ROLLBACK');
+      await tx.rollback();
       throw err;
     }
   } catch (error) {
@@ -333,7 +324,6 @@ router.post('/', authenticateUser, async (req, res) => {
   }
 });
 
-// Update session detail
 router.put('/:id', authenticateUser, async (req, res) => {
   try {
     const { id } = req.params;
@@ -347,19 +337,20 @@ router.put('/:id', authenticateUser, async (req, res) => {
       rooms // Optional: array of {room_id, room_purpose}
     } = req.body;
 
-    // Get current session data
     const currentSession = await db.query('SELECT * FROM session_details WHERE session_detail_id = ?', [id]);
     if (!currentSession || currentSession.length === 0) {
       return res.status(404).json({ error: 'Session detail not found' });
     }
 
     const current = currentSession[0];
+    if (!canManage(req.user, current)) {
+      return res.status(403).json({ error: 'You can only modify sessions you created or instruct' });
+    }
     const newDate = session_date || current.session_date;
     const newStartTime = start_time || current.start_time;
     const newEndTime = end_time || current.end_time;
     const newStatus = status || current.status;
 
-    // Determine new instructor user_id
     let newUserId = current.user_id;
     if (instructor_name !== undefined) {
       const instructorResult = await db.query(
@@ -371,11 +362,9 @@ router.put('/:id', authenticateUser, async (req, res) => {
       }
     }
 
-    // ==================== CONFLICT DETECTION ====================
-    // Only check if schedule/rooms/instructor is changing and not cancelled
+    // Re-check conflicts only when schedule, rooms, or instructor change on a non-cancelled session.
     if ((session_date || start_time || end_time || instructor_name !== undefined || rooms) && newStatus !== 'cancelled') {
       
-      // If rooms are being updated, check conflicts for new rooms
       const roomsToCheck = rooms || await db.query(
         'SELECT room_id, room_purpose FROM session_detail_rooms WHERE session_detail_id = ?',
         [id]
@@ -414,7 +403,6 @@ router.put('/:id', authenticateUser, async (req, res) => {
         }
       }
 
-      // Check instructor conflicts
       if (newUserId) {
         const instructorConflicts = await db.query(`
           SELECT
@@ -447,11 +435,9 @@ router.put('/:id', authenticateUser, async (req, res) => {
       }
     }
 
-    // Start transaction
-    await db.query('START TRANSACTION');
+    const tx = await db.beginTransaction();
 
     try {
-      // Build dynamic update for session_details
       const updates = [];
       const values = [];
 
@@ -464,29 +450,26 @@ router.put('/:id', authenticateUser, async (req, res) => {
 
       if (updates.length > 0) {
         values.push(id);
-        await db.query(
+        await tx.query(
           `UPDATE session_details SET ${updates.join(', ')} WHERE session_detail_id = ?`,
           values
         );
       }
 
-      // Update rooms if provided
+      // Replace room assignments wholesale when a rooms array is provided.
       if (rooms && Array.isArray(rooms)) {
-        // Delete existing room assignments
-        await db.query('DELETE FROM session_detail_rooms WHERE session_detail_id = ?', [id]);
+        await tx.query('DELETE FROM session_detail_rooms WHERE session_detail_id = ?', [id]);
 
-        // Insert new room assignments
         for (const room of rooms) {
-          await db.query(
+          await tx.query(
             `INSERT INTO session_detail_rooms (session_detail_id, room_id, room_purpose) VALUES (?, ?, ?)`,
             [id, room.room_id, room.room_purpose]
           );
         }
       }
 
-      await db.query('COMMIT');
+      await tx.commit();
 
-      // Fetch updated session detail
       const updated = await db.query(`
         SELECT
           sd.session_detail_id,
@@ -510,7 +493,6 @@ router.put('/:id', authenticateUser, async (req, res) => {
 
       const updatedDetail = updated[0];
 
-      // Get rooms
       const updatedRooms = await db.query(`
         SELECT
           sdr.room_id,
@@ -524,14 +506,13 @@ router.put('/:id', authenticateUser, async (req, res) => {
 
       updatedDetail.rooms = updatedRooms || [];
 
-      // Log status change if it occurred
       if (newStatus !== current.status) {
         console.log(`✅ Session status updated: ${id} (${current.status} → ${newStatus}) by ${req.user.user_id}`);
       }
 
       res.json(updatedDetail);
     } catch (err) {
-      await db.query('ROLLBACK');
+      await tx.rollback();
       throw err;
     }
   } catch (error) {
@@ -540,34 +521,39 @@ router.put('/:id', authenticateUser, async (req, res) => {
   }
 });
 
-// Delete session detail
 router.delete('/:id', authenticateUser, async (req, res) => {
   try {
     const { id } = req.params;
 
-    await db.query('START TRANSACTION');
+    const rows = await db.query('SELECT user_id FROM session_details WHERE session_detail_id = ?', [id]);
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({ error: 'Session detail not found' });
+    }
+    if (!canManage(req.user, rows[0])) {
+      return res.status(403).json({ error: 'You can only delete sessions you created or instruct' });
+    }
+
+    const tx = await db.beginTransaction();
 
     try {
-      // Delete enrollments first
-      await db.query('DELETE FROM session_enrollments WHERE session_detail_id = ?', [id]);
+      // Enrollments reference the session detail, so remove them first.
+      await tx.query('DELETE FROM session_enrollments WHERE session_detail_id = ?', [id]);
 
-      // Delete room assignments (will cascade but being explicit)
-      await db.query('DELETE FROM session_detail_rooms WHERE session_detail_id = ?', [id]);
+      await tx.query('DELETE FROM session_detail_rooms WHERE session_detail_id = ?', [id]);
 
-      // Delete session detail
-      const result = await db.query('DELETE FROM session_details WHERE session_detail_id = ?', [id]);
+      const result = await tx.query('DELETE FROM session_details WHERE session_detail_id = ?', [id]);
       const affected = result.affectedRows ?? (Array.isArray(result) ? result[0]?.affectedRows : undefined);
 
       if (!affected) {
-        await db.query('ROLLBACK');
+        await tx.rollback();
         return res.status(404).json({ error: 'Session detail not found' });
       }
 
-      await db.query('COMMIT');
+      await tx.commit();
       console.log(`✅ Session detail deleted: ${id} by ${req.user.user_id}`);
       res.json({ message: 'Session detail deleted successfully', session_detail_id: id });
     } catch (err) {
-      await db.query('ROLLBACK');
+      await tx.rollback();
       throw err;
     }
   } catch (error) {
@@ -576,10 +562,17 @@ router.delete('/:id', authenticateUser, async (req, res) => {
   }
 });
 
-// Get enrollments for a session detail
 router.get('/:id/enrollments', authenticateUser, async (req, res) => {
   try {
     const { id } = req.params;
+
+    const rows = await db.query('SELECT user_id FROM session_details WHERE session_detail_id = ?', [id]);
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({ error: 'Session detail not found' });
+    }
+    if (!canManage(req.user, rows[0])) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
 
     const enrollments = await db.query(`
       SELECT 
@@ -603,15 +596,14 @@ router.get('/:id/enrollments', authenticateUser, async (req, res) => {
   }
 });
 
-// Mark session as complete (for students who created their own sessions)
+// Any enrolled participant may mark the session completed (used for student-run sessions).
 router.patch('/:id/complete', authenticateUser, async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user?.user_id;
 
-    // Verify the user is enrolled in this session
     const enrollment = await db.query(
-      `SELECT e.enrollment_id FROM enrollments e
+      `SELECT e.enrollment_id FROM session_enrollments e
        WHERE e.session_detail_id = ? AND e.user_id = ?`,
       [id, userId]
     );
@@ -620,7 +612,6 @@ router.patch('/:id/complete', authenticateUser, async (req, res) => {
       return res.status(403).json({ error: 'You are not enrolled in this session' });
     }
 
-    // Update session status to completed
     await db.query(
       `UPDATE session_details SET status = 'completed' WHERE session_detail_id = ?`,
       [id]

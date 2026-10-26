@@ -1,33 +1,19 @@
-/**
- * Maverick Nursing Center - Email Configuration
- * Handles all email sending functionality using Gmail SMTP
- *
- * Setup Instructions:
- * 1. Enable 2-Factor Authentication on your Gmail account
- * 2. Generate an App Password: https://support.google.com/accounts/answer/185833
- * 3. Add EMAIL_USER and EMAIL_PASS to your .env file
- */
+// SMTP email sending. With Gmail, EMAIL_PASS must be an App Password (requires 2FA).
 
 const nodemailer = require('nodemailer');
 
-// Create reusable transporter object using Gmail SMTP
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST || 'smtp.gmail.com',
   port: parseInt(process.env.EMAIL_PORT) || 587,
   secure: process.env.EMAIL_SECURE === 'true', // true for 465, false for other ports
   auth: {
     user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS, // App-specific password, not regular password
+    pass: process.env.EMAIL_PASS,
   },
 });
 
-/**
- * Verify email configuration
- * @returns {Promise<boolean>} True if configuration is valid
- */
 const verifyEmailConfig = async () => {
   try {
-    // Check if email credentials are configured
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
       console.log('📧 Email service not configured (missing credentials)');
       return false;
@@ -43,18 +29,9 @@ const verifyEmailConfig = async () => {
   }
 };
 
-/**
- * Send an email
- * @param {Object} options - Email options
- * @param {string} options.to - Recipient email
- * @param {string} options.subject - Email subject
- * @param {string} options.html - HTML content
- * @param {string} options.text - Plain text content (optional)
- * @returns {Promise<Object>} Send result
- */
+// Never throws; returns { success, ... } so callers can treat email as best-effort.
 const sendEmail = async ({ to, subject, html, text }) => {
   try {
-    // Check if email is configured
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
       console.log('📧 Email not sent - service not configured');
       return { success: false, reason: 'not_configured' };

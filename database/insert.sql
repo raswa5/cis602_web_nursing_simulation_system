@@ -1,14 +1,14 @@
--- Insert users
--- NOTE: auth_user_id values below are placeholders; real rows are created
--- automatically by the SuperTokens signup override in backend/config/supertokens.js
+-- Insert users (fictional demo data)
+-- auth_user_id "seed-*" placeholders are replaced with real SuperTokens IDs by
+-- backend/scripts/seedDemoUsers.js when SEED_DEMO_USERS=true.
 INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES
-('ADM00001', 'UWzjz6Viv5cr2FrqyqmAe646P6x1', 'Asutosh Basnet', 'asutosh.basnet@mnsu.edu', 'admin', 'Nursing'),
-('FAC00001', '2YPHWmz5Xceh7oZYTqlH6ksLjrH3','Prof. Kripa Kunwar', 'kripa.kunwar@my.southcentral.edu', 'faculty', 'Nursing'),
-('FAC00002', 'pmZYVC2nugRMuCmrdo62D24UQCQ2', 'Dr. Daniel Shaha', 'zj2404bo@gmail.com', 'faculty', 'Nursing'),
-('FAC00003', 'GUslzcqWfJUIempqO4KHpsTkCPN2', 'Dr. Firdavs Atabaev', 'firdavs.atabaev@mnsu.edu', 'faculty', 'Nursing'),
-('STU00001', 'nXAc1zAFY2eKRRAqDkaXuJ56xR42', 'Sarah Miller', 'zj2404bo@outlook.com', 'student', 'Nursing'),
-('STU00002', 'mrY5jaOKdsgcSoJBMnMZ80R4b8x1', 'Revanth Ravipudi', 'revanth.ravipudi@mnsu.edu', 'student', 'Nursing'),
-('STU00003', 'ADRHnXidIec30LcasCoKb2JRrVv1', 'Swornashabi Shiwakoti', 'swornashabi.shiwakoti@mnsu.edu', 'student', 'Nursing');
+('ADM00001', 'seed-ADM00001', 'Alex Admin', 'admin@example.edu', 'admin', 'Nursing'),
+('FAC00001', 'seed-FAC00001', 'Prof. Jordan Rivera', 'faculty1@example.edu', 'faculty', 'Nursing'),
+('FAC00002', 'seed-FAC00002', 'Dr. Morgan Lee', 'faculty2@example.edu', 'faculty', 'Nursing'),
+('FAC00003', 'seed-FAC00003', 'Dr. Casey Patel', 'faculty3@example.edu', 'faculty', 'Nursing'),
+('STU00001', 'seed-STU00001', 'Taylor Brooks', 'student1@example.edu', 'student', 'Nursing'),
+('STU00002', 'seed-STU00002', 'Riley Chen', 'student2@example.edu', 'student', 'Nursing'),
+('STU00003', 'seed-STU00003', 'Sam Okafor', 'student3@example.edu', 'student', 'Nursing');
 
 -- Insert rooms (with room_type) - room_id will auto-increment
 INSERT INTO rooms (room_name, room_type, capacity, location, description) VALUES

@@ -1,8 +1,4 @@
-/**
- * Maverick Nursing Center - SuperTokens Configuration
- * Initializes SuperTokens (EmailPassword + Session recipes) and syncs
- * newly created identities into the local `users` table.
- */
+// SuperTokens setup; sign-up also creates the matching local users row.
 
 const supertokens = require('supertokens-node');
 const Session = require('supertokens-node/recipe/session');
@@ -11,7 +7,7 @@ const db = require('./db');
 const { sendEmail } = require('./email');
 const { getWelcomeEmailTemplate } = require('./emailTemplates');
 
-// Generate app-level user_id (e.g. NUR1234, FAC1234, ADM1234)
+// App-level user_id, e.g. NUR1234 / FAC1234 / ADM1234.
 function generateUserId(role) {
   const timestamp = Date.now().toString().slice(-4);
   const prefix = role === 'student' ? 'NUR' : role === 'faculty' ? 'FAC' : 'ADM';
@@ -31,7 +27,7 @@ function initSuperTokens() {
       apiKey,
     },
     appInfo: {
-      appName: process.env.APP_NAME || 'Maverick Nursing Center',
+      appName: process.env.APP_NAME || 'Nursing_simulation_system',
       apiDomain: process.env.API_DOMAIN || 'http://localhost:4000',
       websiteDomain: process.env.WEBSITE_DOMAIN || 'http://localhost:3000',
       apiBasePath: '/auth',
@@ -73,8 +69,7 @@ function initSuperTokens() {
 
               const response = await originalImplementation.signUpPOST(input);
 
-              // Create the corresponding app-level user row after SuperTokens
-              // creates the identity, so every account has a local profile.
+              // Every SuperTokens identity needs a local profile row.
               if (response.status === 'OK') {
                 const authUserId = response.user.id;
                 const email = response.user.emails[0];
@@ -86,7 +81,7 @@ function initSuperTokens() {
                   [userId, authUserId, name, email, role, department]
                 );
 
-                // Send welcome email; failure here should not block sign-up
+                // Best-effort: email failure must not block sign-up.
                 try {
                   const welcomeTemplate = getWelcomeEmailTemplate({
                     userName: name,

@@ -1,4 +1,4 @@
-// Enrollment management routes
+// Student enrollment, attendance, and enrollment notification emails.
 
 const express = require('express');
 const router = express.Router();
@@ -8,7 +8,6 @@ const { sendEmail } = require('../config/email');
 const { getSignupConfirmationTemplate } = require('../config/emailTemplates');
 const { scheduleReminderEmails } = require('../services/emailScheduler');
 
-// Get user's enrollments
 router.get('/my-enrollments', authenticateUser, async (req, res) => {
   try {
     const user_id = req.user?.user_id;
@@ -30,7 +29,6 @@ router.get('/my-enrollments', authenticateUser, async (req, res) => {
       ORDER BY sd.session_date ASC, sd.start_time ASC
     `, [user_id]);
 
-    // Get rooms for each enrollment
     for (let enrollment of enrollments) {
       const rooms = await db.query(`
         SELECT r.room_id, r.room_name, r.room_type, r.location, sdr.room_purpose
@@ -50,7 +48,6 @@ router.get('/my-enrollments', authenticateUser, async (req, res) => {
   }
 });
 
-// Enroll in session
 router.post('/', authenticateUser, async (req, res) => {
   try {
     const { session_detail_id } = req.body;
@@ -62,12 +59,10 @@ router.post('/', authenticateUser, async (req, res) => {
     
     console.log('📝 Enrolling user:', user_id, 'in session_detail:', session_detail_id);
 
-    // Validate session_detail_id
     if (!session_detail_id) {
       return res.status(400).json({ error: 'session_detail_id is required' });
     }
 
-    // Check if user is already enrolled
     const existing = await db.query(
       'SELECT * FROM session_enrollments WHERE session_detail_id = ? AND user_id = ?',
       [session_detail_id, user_id]
@@ -80,7 +75,6 @@ router.post('/', authenticateUser, async (req, res) => {
       });
     }
 
-    // Create enrollment record
     const enrollmentResult = await db.query(
       'INSERT INTO session_enrollments (session_detail_id, user_id) VALUES (?, ?)',
       [session_detail_id, user_id]
@@ -88,7 +82,6 @@ router.post('/', authenticateUser, async (req, res) => {
 
     const enrollment_id = enrollmentResult.insertId;
 
-    // Get enrollment details for email
     const enrollmentData = await db.query(`
       SELECT
         e.enrollment_id,
@@ -112,7 +105,6 @@ router.post('/', authenticateUser, async (req, res) => {
     if (enrollmentData && enrollmentData.length > 0) {
       const data = enrollmentData[0];
       
-      // Get rooms separately
       const rooms = await db.query(`
         SELECT r.room_name
         FROM session_detail_rooms sdr
@@ -123,7 +115,6 @@ router.post('/', authenticateUser, async (req, res) => {
       data.room_name = rooms && rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'TBD';
 
       try {
-        // Send confirmation email to student
         const templateData = {
           studentName: data.student_name,
           sessionTitle: data.session_title,
@@ -141,7 +132,6 @@ router.post('/', authenticateUser, async (req, res) => {
         });
 
         if (emailResult.success) {
-          // Schedule reminder emails (for both students and instructors)
           scheduleReminderEmails(data);
 
           console.log('📧 Enrollment emails sent and reminders scheduled');
@@ -150,7 +140,7 @@ router.post('/', authenticateUser, async (req, res) => {
         }
       } catch (emailError) {
         console.error('❌ Email sending failed:', emailError);
-        // Don't fail the enrollment if emails fail
+        // Email is best-effort; the enrollment has already been committed.
       }
     }
 
@@ -163,7 +153,6 @@ router.post('/', authenticateUser, async (req, res) => {
 });
 
 
-// Unenroll from session
 router.delete('/:session_detail_id', authenticateUser, async (req, res) => {
   try {
     const { session_detail_id } = req.params;
@@ -173,7 +162,6 @@ router.delete('/:session_detail_id', authenticateUser, async (req, res) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    // Get session details for logging
     const sessionInfo = await db.query(`
       SELECT ses.name as session_name, sd.session_date
       FROM session_details sd
@@ -183,7 +171,6 @@ router.delete('/:session_detail_id', authenticateUser, async (req, res) => {
 
     const sessionName = sessionInfo?.length > 0 ? sessionInfo[0].session_name : 'Unknown';
 
-    // Delete enrollment record
     const result = await db.query(
       'DELETE FROM session_enrollments WHERE session_detail_id = ? AND user_id = ?',
       [session_detail_id, user_id]
@@ -201,7 +188,6 @@ router.delete('/:session_detail_id', authenticateUser, async (req, res) => {
   }
 });
 
-// Get available sessions for enrollment
 router.get('/available', authenticateUser, async (req, res) => {
   try {
     const user_id = req.user?.user_id;
@@ -210,8 +196,7 @@ router.get('/available', authenticateUser, async (req, res) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
 
-    // Get sessions user is not enrolled in, are scheduled, and user is not the creator
-    // Exclude sessions where the current user is the instructor/creator
+    // Scheduled, not full, not already joined, and not taught by the caller.
     const available = await db.query(`
       SELECT sd.session_detail_id, ses.name as session_name, 
              ses.description as session_description, sd.session_date, 
@@ -233,7 +218,6 @@ router.get('/available', authenticateUser, async (req, res) => {
       ORDER BY sd.session_date ASC, sd.start_time ASC
     `, [user_id, user_id]);
 
-    // Get rooms for each available session
     for (let session of available) {
       const rooms = await db.query(`
         SELECT r.room_id, r.room_name, r.room_type, r.location, sdr.room_purpose
@@ -252,7 +236,6 @@ router.get('/available', authenticateUser, async (req, res) => {
   }
 });
 
-// Update attendance for enrolled students
 router.put('/attendance', authenticateUser, async (req, res) => {
   try {
     const { attendanceRecords } = req.body;
@@ -260,8 +243,24 @@ router.put('/attendance', authenticateUser, async (req, res) => {
     if (!Array.isArray(attendanceRecords) || attendanceRecords.length === 0) {
       return res.status(400).json({ error: 'Invalid attendance records' });
     }
+    if (attendanceRecords.some(r => !['present', 'absent', null].includes(r.attendance ?? null))) {
+      return res.status(400).json({ error: "attendance must be 'present', 'absent' or null" });
+    }
 
-    // Update each attendance record
+    // Only faculty/admin or the session's instructor may record attendance.
+    if (req.user.role !== 'faculty' && req.user.role !== 'admin') {
+      const ids = attendanceRecords.map(r => r.enrollment_id);
+      const owned = await db.query(
+        `SELECT COUNT(*) AS n FROM session_enrollments e
+         JOIN session_details sd ON e.session_detail_id = sd.session_detail_id
+         WHERE e.enrollment_id IN (?) AND sd.user_id = ?`,
+        [ids, req.user.user_id]
+      );
+      if (owned[0].n !== new Set(ids).size) {
+        return res.status(403).json({ error: 'You can only record attendance for sessions you instruct' });
+      }
+    }
+
     for (const record of attendanceRecords) {
       await db.query(
         'UPDATE session_enrollments SET attendance = ? WHERE enrollment_id = ?',
@@ -276,7 +275,6 @@ router.put('/attendance', authenticateUser, async (req, res) => {
   }
 });
 
-// Bulk enroll attendees (for session creators)
 router.post('/bulk', authenticateUser, async (req, res) => {
   try {
     const requester = req.user;
@@ -286,7 +284,7 @@ router.post('/bulk', authenticateUser, async (req, res) => {
       return res.status(400).json({ error: 'session_detail_id and attendees are required' });
     }
 
-    // Verify permission: requester must be creator of session_detail or faculty/admin
+    // Only the session's creator, faculty, or admin may add attendees.
     const sdRows = await db.query(
       'SELECT user_id FROM session_details WHERE session_detail_id = ? LIMIT 1',
       [session_detail_id]
@@ -306,16 +304,14 @@ router.post('/bulk', authenticateUser, async (req, res) => {
     const createdOrUpdated = [];
 
     for (const at of attendees) {
-      if (!at.user_id) continue; // skip invalid entries
+      if (!at.user_id) continue;
 
-      // check existing enrollment
       const existing = await db.query(
         'SELECT enrollment_id FROM session_enrollments WHERE session_detail_id = ? AND user_id = ? LIMIT 1',
         [session_detail_id, at.user_id]
       );
 
       if (existing && existing.length > 0) {
-        // update attendance if provided
         if (at.attendance) {
           await db.query(
             'UPDATE session_enrollments SET attendance = ? WHERE enrollment_id = ?',
@@ -324,7 +320,6 @@ router.post('/bulk', authenticateUser, async (req, res) => {
         }
         createdOrUpdated.push({ enrollment_id: existing[0].enrollment_id, user_id: at.user_id, updated: true });
       } else {
-        // insert new enrollment
         const result = await db.query(
           'INSERT INTO session_enrollments (session_detail_id, user_id, attendance) VALUES (?, ?, ?)',
           [session_detail_id, at.user_id, at.attendance || null]

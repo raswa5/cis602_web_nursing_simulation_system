@@ -1,19 +1,10 @@
-/**
- * Maverick Nursing Center - Room Management Routes
- * Handles simulation lab room information and availability
- */
+// Simulation lab rooms; reads are public, writes are admin-only.
 
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const { authenticateUser, requireRole } = require('../middleware/auth');
 
-// ==================== GET ALL ROOMS ====================
-/**
- * GET /api/rooms
- * Retrieve all available simulation lab rooms
- * Returns room details including capacity
- */
 router.get('/', async (req, res) => {
   try {
     const rooms = await db.query(
@@ -26,11 +17,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// ==================== GET SINGLE ROOM ====================
-/**
- * GET /api/rooms/:id
- * Get details for a specific room
- */
 router.get('/:id', async (req, res) => {
   try {
     const rooms = await db.query(
@@ -49,17 +35,10 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// ==================== CREATE ROOM (ADMIN ONLY) ====================
-/**
- * POST /api/rooms
- * Create a new simulation room (Admin only)
- * Requires: room_name, capacity, location (optional), description (optional)
- */
 router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
   try {
     const { room_name, capacity, location, description } = req.body;
 
-    // Validate required fields
     if (!room_name || !capacity) {
       return res.status(400).json({
         error: 'Missing required fields',
@@ -67,7 +46,6 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
       });
     }
 
-    // Validate capacity is a positive number
     if (capacity <= 0 || !Number.isInteger(capacity)) {
       return res.status(400).json({
         error: 'Invalid capacity',
@@ -75,7 +53,6 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
       });
     }
 
-    // Check if room name already exists
     const existing = await db.query(
       'SELECT room_id FROM rooms WHERE room_name = ?',
       [room_name]
@@ -88,7 +65,6 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
       });
     }
 
-    // Create the room
     const result = await db.query(
       'INSERT INTO rooms (room_name, capacity, location, description) VALUES (?, ?, ?, ?)',
       [room_name, capacity, location || null, description || null]
@@ -111,18 +87,11 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
   }
 });
 
-// ==================== UPDATE ROOM (ADMIN ONLY) ====================
-/**
- * PUT /api/rooms/:id
- * Update room information (Admin only)
- * Can update: room_name, capacity, location, description
- */
 router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
   try {
     const roomId = req.params.id;
     const { room_name, capacity, location, description } = req.body;
 
-    // Check if room exists
     const existing = await db.query(
       'SELECT * FROM rooms WHERE room_id = ?',
       [roomId]
@@ -132,7 +101,6 @@ router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
       return res.status(404).json({ error: 'Room not found' });
     }
 
-    // Validate capacity if provided
     if (capacity !== undefined && (capacity <= 0 || !Number.isInteger(capacity))) {
       return res.status(400).json({
         error: 'Invalid capacity',
@@ -140,7 +108,6 @@ router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
       });
     }
 
-    // Check for name conflicts if name is being changed
     if (room_name && room_name !== existing[0].room_name) {
       const nameCheck = await db.query(
         'SELECT room_id FROM rooms WHERE room_name = ? AND room_id != ?',
@@ -155,7 +122,6 @@ router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
       }
     }
 
-    // Build update query dynamically
     const updates = [];
     const values = [];
 
@@ -183,8 +149,7 @@ router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
       });
     }
 
-    // Execute update
-    values.push(roomId); // Add room_id for WHERE clause
+    values.push(roomId);
     await db.query(
       `UPDATE rooms SET ${updates.join(', ')} WHERE room_id = ?`,
       values
@@ -203,17 +168,10 @@ router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
   }
 });
 
-// ==================== DELETE ROOM (ADMIN ONLY) ====================
-/**
- * DELETE /api/rooms/:id
- * Delete a room (Admin only)
- * Checks for existing sessions before deletion
- */
 router.delete('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
   try {
     const roomId = req.params.id;
 
-    // Check if room exists
     const room = await db.query(
       'SELECT * FROM rooms WHERE room_id = ?',
       [roomId]
@@ -223,7 +181,7 @@ router.delete('/:id', authenticateUser, requireRole('admin'), async (req, res) =
       return res.status(404).json({ error: 'Room not found' });
     }
 
-    // Check if room is being used in any sessions
+    // Refuse deletion while any scheduled session still references the room.
     const sessions = await db.query(`
       SELECT DISTINCT s.session_id
       FROM sessions s
@@ -239,7 +197,6 @@ router.delete('/:id', authenticateUser, requireRole('admin'), async (req, res) =
       });
     }
 
-    // Check if room is being used in any enrollments (through sessions)
     const enrollments = await db.query(`
       SELECT COUNT(*) as count FROM session_enrollments se
       JOIN session_details sd ON se.session_detail_id = sd.session_detail_id
@@ -254,7 +211,6 @@ router.delete('/:id', authenticateUser, requireRole('admin'), async (req, res) =
       });
     }
 
-    // Safe to delete
     await db.query('DELETE FROM rooms WHERE room_id = ?', [roomId]);
 
     console.log(`✅ Room deleted: ${room[0].room_name} by ${req.user.user_id}`);
