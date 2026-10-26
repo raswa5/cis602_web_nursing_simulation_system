@@ -49,7 +49,12 @@ reset:
 	$(COMPOSE) down -v
 	$(COMPOSE) up -d --build
 
-# Run as the host user so generated lockfiles aren't root-owned on Linux.
+# Full install in a temp dir: --package-lock-only can produce lockfiles that `npm ci` rejects.
+# Runs as the host user so generated lockfiles aren't root-owned on Linux.
+lock_dir = docker run --rm --user "$$(id -u):$$(id -g)" -e npm_config_cache=/tmp/.npm \
+	-v "$(CURDIR)/$(1):/app:z" -w /tmp node:22-alpine \
+	sh -c 'mkdir build && cd build && cp /app/package.json . && npm install --ignore-scripts --no-audit --no-fund && cp package-lock.json /app/'
+
 lock:
-	docker run --rm --user "$$(id -u):$$(id -g)" -e npm_config_cache=/tmp/.npm -v "$(CURDIR)/backend:/app:z" -w /app node:22-alpine npm install --package-lock-only
-	docker run --rm --user "$$(id -u):$$(id -g)" -e npm_config_cache=/tmp/.npm -v "$(CURDIR)/frontend:/app:z" -w /app node:22-alpine npm install --package-lock-only
+	$(call lock_dir,backend)
+	$(call lock_dir,frontend)

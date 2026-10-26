@@ -37,7 +37,8 @@ services:
       retries: 20
 
   supertokens:
-    image: registry.supertokens.io/supertokens/supertokens-postgresql:11.0@sha256:acf9081ef8450e75ce1ff0f7713e5a343cb902ef4fff6158029026e754ded7f4
+    # Core 11.3 is the first release supporting CDI 5.4, required by supertokens-node 24.x.
+    image: registry.supertokens.io/supertokens/supertokens-postgresql:11.3
     restart: unless-stopped
     ports:
       - "127.0.0.1:3567:3567"
