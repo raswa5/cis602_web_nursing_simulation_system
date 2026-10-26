@@ -1,7 +1,3 @@
--- Demo admin; "seed-*" auth_user_id is linked to SuperTokens by backend/scripts/seedDemoUsers.js.
-INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES
-('ADM00001', 'seed-ADM00001', 'Alex Admin', 'admin@example.edu', 'admin', 'Nursing');
-
 -- Insert rooms (with room_type) - room_id will auto-increment
 INSERT INTO rooms (room_name, room_type, capacity, location, description) VALUES
 ('Medical Room A', 'sim_lab', 14, 'Clinical Science Building, Floor 2', 'Adult Simulation Lab'),
