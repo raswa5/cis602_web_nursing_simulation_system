@@ -1,0 +1,627 @@
+/**
+ * Maverick Nursing Center - Session Management Styles
+ * Styles for session management interface
+ */
+
+/* ==================== FILTERS BOX ==================== */
+
+.filters-box {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.filters-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.filters-content {
+  flex: 1;
+}
+
+.filters-wrapper .btn-primary {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-top: 0;
+}
+
+/* ==================== FILTER ROW LAYOUT ==================== */
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.filter-row:last-child {
+  margin-bottom: 0;
+}
+
+/* Action Buttons in Table */
+.btn-action-edit,
+.btn-action-delete,
+.btn-action-cancel,
+.btn-action-view {
+  padding: 4px 8px;
+  border: none;
+  border-radius: 3px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: none;
+  font-weight: 500;
+  min-height: 24px;
+}
+
+.btn-action-edit:hover {
+  background: var(--info-bg);
+  transform: scale(1.1);
+}
+
+.btn-action-delete:hover {
+  background: var(--error-bg);
+  transform: scale(1.1);
+}
+
+.btn-action-cancel:hover {
+  background: #fff3cd;
+  transform: scale(1.1);
+}
+
+.btn-action-view:hover {
+  background: var(--success-bg);
+  transform: scale(1.1);
+}
+
+.btn-action-view:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==================== TABLE COLUMN WIDTHS ==================== */
+
+.col-title {
+  width: 25% !important;
+}
+
+.col-schedule {
+  width: 18% !important;
+}
+
+.col-room {
+  width: 15% !important;
+}
+
+.col-instructor {
+  width: 15% !important;
+}
+
+.col-status {
+  width: 14% !important;
+}
+
+.col-capacity {
+  width: 6% !important;
+}
+
+.col-actions {
+  width: 7% !important;
+}
+
+/* ==================== ACTION BUTTONS ==================== */
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-action-edit,
+.btn-action-delete,
+.btn-action-cancel {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: none;
+  font-weight: 500;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-action-edit:hover {
+  background: var(--info-bg);
+  transform: scale(1.1);
+}
+
+.btn-action-delete:hover {
+  background: var(--error-bg);
+  transform: scale(1.1);
+}
+
+.btn-action-cancel:hover {
+  background: #fff3cd;
+  transform: scale(1.1);
+}
+
+/* ==================== TABLE STYLING ==================== */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.data-table thead {
+  background-color: var(--bg-light);
+}
+
+.data-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 500;
+  color: #374151;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.data-table tbody tr:hover {
+  background-color: var(--bg-light);
+}
+
+.data-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.data-table td {
+  padding: 14px 16px;
+  color: var(--text-dark);
+  font-size: var(--font-size-small);
+  vertical-align: top;
+}
+
+.col-title {
+  font-weight: 600;
+  color: var(--primary-blue);
+}
+
+.col-schedule {
+  line-height: 1.4;
+}
+
+.col-capacity {
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-medium);
+}
+
+/* ==================== STATUS FILTERS ==================== */
+
+.filter-section {
+  margin-bottom: 24px;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e0e0e0;
+}
+
+.filter-group {
+  margin-bottom: 16px;
+}
+
+.filter-group:last-child {
+  margin-bottom: 0;
+}
+
+.filter-group h3 {
+  margin: 0 0 12px 0;
+  color: #2c3e50;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.status-filters, .ownership-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-filters {
+  margin-bottom: 0;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  border: 2px solid #e0e0e0;
+  background: white;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #555;
+  white-space: nowrap;
+  min-height: auto;
+}
+
+.filter-btn:hover {
+  border-color: #4a69bd;
+  background: #f8f9ff;
+  color: #4a69bd;
+  transform: translateY(-1px);
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-color: #2196f3;
+  color: #1565c0;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+}
+
+.filter-btn.active {
+  background: var(--primary-gradient);
+  color: white;
+  border-color: var(--primary-blue);
+  box-shadow: 0 2px 6px rgba(42, 57, 144, 0.2);
+}
+
+.filter-btn.active:hover {
+  background: linear-gradient(135deg, #4a5bb8 0%, #2a3990 100%);
+}
+
+/* ==================== RESPONSIVE DESIGN ==================== */
+
+@media (max-width: 768px) {
+  .status-filters {
+    justify-content: center;
+  }
+
+  .filter-btn {
+    flex: 1;
+    min-width: 120px;
+    justify-content: center;
+  }
+}
+
+/* All other styles use GlobalStyles.css */
+
+/* ==================== MODAL STYLES ==================== */
+
+.modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.5) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  z-index: 1000 !important;
+  padding: 10px !important;
+  box-sizing: border-box !important;
+}
+
+.modal-content {
+  background: white !important;
+  border-radius: 8px !important;
+  width: 75vw !important;
+  min-width: 75vw !important;
+  max-width: 75vw !important;
+  height: 85vh !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif !important;
+  line-height: 1.5 !important;
+  margin: 0 auto !important;
+}
+
+/* Reset any inherited styles */
+.modal-content * {
+  box-sizing: border-box;
+}
+
+.modal-header {
+  padding: 20px 32px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  color: #6b7280;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  color: #374151;
+}
+
+.modal-body {
+  padding: 24px 32px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.session-info {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+.session-info h4 {
+  margin: 0 0 10px 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.session-info p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 1rem;
+}
+
+.enrollments-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.students-table {
+  overflow-x: auto;
+  margin-top: 16px;
+  height: 100%;
+}
+
+.students-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* Column widths for students table */
+.students-table th:nth-child(1), 
+.students-table td:nth-child(1) {
+  width: 25%;
+}
+
+.students-table th:nth-child(2), 
+.students-table td:nth-child(2) {
+  width: 35%;
+}
+
+.students-table th:nth-child(3), 
+.students-table td:nth-child(3) {
+  width: 20%;
+}
+
+.students-table th:nth-child(4), 
+.students-table td:nth-child(4) {
+  width: 10%;
+}
+
+.students-table th:nth-child(5), 
+.students-table td:nth-child(5) {
+  width: 10%;
+}
+
+.students-table th,
+.students-table td {
+  padding: 16px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.students-table th {
+  background: #f9fafb;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #374151;
+}
+
+.students-table td {
+  font-size: 1rem;
+  color: #1f2937;
+}
+
+.attendance-badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.attendance-badge.present {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.attendance-badge.absent {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.attendance-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.feedback-submitted {
+  color: #059669;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.feedback-pending {
+  color: #d97706;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.no-enrollments {
+  text-align: center;
+  padding: 50px 20px;
+  color: #6b7280;
+}
+
+.no-enrollments p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* ==================== START SESSION BUTTON ==================== */
+.btn-action-start {
+  padding: 8px 12px;
+  background: #10b981;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.btn-action-start:hover {
+  background: #059669;
+  transform: translateY(-1px);
+}
+
+/* ==================== ATTENDANCE MODAL ==================== */
+.attendance-instructions {
+  margin: 20px 0;
+  padding: 12px;
+  background: #f0f9ff;
+  border-left: 4px solid #3b82f6;
+  border-radius: 4px;
+}
+
+.attendance-instructions p {
+  margin: 0;
+  color: #1e40af;
+  font-size: 1rem;
+}
+
+.attendance-list {
+  margin: 20px 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.attendance-table th,
+.attendance-table td {
+  padding: 16px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.attendance-table th {
+  background: #f9fafb;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #374151;
+}
+
+.attendance-table td {
+  font-size: 1rem;
+  color: #1f2937;
+}
+
+.attendance-options {
+  display: flex;
+  gap: 20px;
+}
+
+.attendance-radio {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.attendance-radio input[type="radio"] {
+  margin-right: 6px;
+  cursor: pointer;
+}
+
+.radio-label {
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.radio-label.present {
+  color: #059669;
+}
+
+.radio-label.absent {
+  color: #dc2626;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+  margin-top: 20px;
+}
+
+.btn-secondary {
+  padding: 10px 20px;
+  background: #6b7280;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #4b5563;
+}

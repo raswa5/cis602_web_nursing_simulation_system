@@ -1,0 +1,469 @@
+/**
+ * Maverick Nursing Center - My Sessions Page Styles
+ * Specific styles for viewing enrolled sessions
+ */
+
+/* Import global styles - make sure this path is correct in your project */
+/* @import './GlobalStyles.css'; */
+
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.session-item {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  transition: transform 0.2s;
+}
+
+.session-item:hover {
+  transform: translateX(4px);
+}
+
+.session-item.past {
+  opacity: 0.7;
+  background: #f8f9fa;
+}
+
+.session-main {
+  flex: 1;
+}
+
+.session-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.session-header h3 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.5rem;
+}
+
+.session-details p {
+  margin: 8px 0;
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.session-details strong {
+  color: #333;
+}
+
+.enrollment-info {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+}
+
+.enrollment-info small {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.session-actions {
+  display: flex;
+  align-items: center;
+}
+
+.completed-text {
+  color: #6c757d;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+/* Tab Navigation */
+.filters-box {
+  background: white;
+  border-radius: 12px;
+  padding: 0;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e9ecef;
+  display: flex;
+  align-items: center;
+}
+
+.filters-wrapper {
+  width: 100%;
+}
+
+.filters-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 10px 16px;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  background: white;
+  color: #555;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.filter-btn:hover {
+  border-color: #0066cc;
+  background: #f0f6ff;
+  color: #0066cc;
+}
+
+.filter-btn.active {
+  background: #0066cc;
+  color: white;
+  border-color: #0066cc;
+}
+
+.tab-button {
+  flex: 1;
+  padding: 14px 20px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #6c757d;
+  min-height: 50px;
+}
+
+.tab-button:hover {
+  background: #e9ecef;
+  color: #495057;
+  transform: translateY(-1px);
+}
+
+.tab-button.active {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  color: #1565c0;
+  box-shadow: 0 4px 12px rgba(74, 105, 189, 0.2);
+  font-weight: 700;
+  transform: translateY(-2px);
+  border: 2px solid #2196f3;
+}
+
+.tab-content {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e9ecef;
+  margin-top: 10px;
+}
+
+.tab-content h2 {
+  margin: 0 0 12px 0;
+  color: #2c3e50;
+  font-size: 1.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tab-description {
+  margin: 0 0 24px 0;
+  color: #6c757d;
+  font-size: 1rem;
+  line-height: 1.6;
+  background: #f8f9fa;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border-left: 4px solid #4a69bd;
+}
+
+.empty-tab {
+  text-align: center;
+  padding: 50px 20px;
+  color: #6c757d;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 2px dashed #dee2e6;
+}
+
+.empty-tab p {
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+  color: #495057;
+}
+
+.empty-tab small {
+  display: block;
+  margin-top: 12px;
+  color: #868e96;
+  font-size: 0.9rem;
+}
+
+.sessions-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Enhanced feedback button for completed sessions */
+.completed-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.btn-feedback {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(42, 57, 144, 0.2);
+  transition: all 0.3s ease;
+}
+
+.btn-feedback:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(42, 57, 144, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .session-tabs {
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tab-button {
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-height: 45px;
+  }
+
+  .tab-button.active {
+    font-weight: 700;
+  }
+
+  .tab-content {
+    padding: 20px;
+    margin-top: 8px;
+  }
+
+  .tab-content h2 {
+    font-size: 1.4rem;
+  }
+
+  .tab-description {
+    font-size: 0.9rem;
+    padding: 10px 14px;
+  }
+
+  .empty-tab {
+    padding: 30px 16px;
+  }
+
+  .empty-tab p {
+    font-size: 1rem;
+  }
+
+  .session-item {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px;
+  }
+
+  .session-actions {
+    justify-content: stretch;
+    margin-top: 16px;
+  }
+
+  .btn-danger {
+    width: 100%;
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+
+  .completed-actions {
+    gap: 10px;
+    width: 100%;
+  }
+
+  .btn-feedback {
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    width: 100%;
+  }
+}
+
+/* Feedback Styles */
+.completed-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-feedback {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  margin-top: 8px;
+}
+
+.feedback-submitted {
+  font-size: 0.85rem;
+  color: #059669;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.in-progress-text {
+  font-size: 0.9rem;
+  color: #d97706;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Session status sections */
+.status-section {
+  margin-bottom: 40px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  border-left: 4px solid #ccc;
+}
+
+.status-section h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #2c3e50;
+  font-size: 1.3rem;
+}
+
+.status-section:has(.scheduled) {
+  border-left-color: #3b82f6;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+}
+
+.status-section:has(.in-progress) {
+  border-left-color: #f97316;
+  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+}
+
+.status-section:has(.completed) {
+  border-left-color: #059669;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+}
+
+.status-section:has(.cancelled) {
+  border-left-color: #dc2626;
+  background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+}
+
+/* Session status styling */
+.session-item.completed {
+  border-left: 4px solid #059669;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+}
+
+.session-item.in-progress {
+  border-left: 4px solid #d97706;
+  background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+}
+
+.session-item.scheduled {
+  border-left: 4px solid #3b82f6;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+}
+
+.session-item.cancelled {
+  border-left: 4px solid #dc2626;
+  background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+  opacity: 0.8;
+}
+
+/* In-progress and cancelled text styling */
+.in-progress-text {
+  color: #f97316;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #fff7ed;
+  border-radius: 6px;
+}
+
+.cancelled-text {
+  color: #dc2626;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #fef2f2;
+  border-radius: 6px;
+}
+
+/* Badge styling */
+.badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-info {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-warning {
+  background-color: #fed7aa;
+  color: #92400e;
+}
+
+.badge-success {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-danger {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
