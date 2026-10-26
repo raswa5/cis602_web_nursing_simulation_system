@@ -6,100 +6,121 @@ Research context: [docs/research_proposal.md](docs/research_proposal.md).
 
 | Component | Technology |
 |-----------|------------|
-| Frontend  | React 19 (Create React App), served by nginx in Docker |
+| Frontend  | React 19 (Create React App), served by nginx |
 | Backend   | Node.js 22, Express 4 |
 | App data  | MySQL 8.0.36 |
-| Auth      | SuperTokens 11 (EmailPassword + Session), backed by PostgreSQL 16 |
+| Auth      | SuperTokens core 11.3 + PostgreSQL 16 |
 
-## Quick start (recommended: Docker only)
+Everything runs in Docker; no local Node.js is needed.
 
-Requirements: Docker Engine with the Compose v2 plugin (`docker compose version` should work), `make` and `openssl`. No local Node.js needed.
+## Setup
 
-On Linux (Ubuntu/Debian example):
-
-```bash
-sudo apt-get install -y make openssl docker-compose-plugin   # after installing Docker Engine: https://docs.docker.com/engine/install/
-sudo usermod -aG docker "$USER"                               # run docker without sudo; log out and back in
-```
+### 1. Check requirements
 
 ```bash
-make setup   # creates .env with random secrets (or: cp .env.example .env and fill in the 3 secrets)
-make up      # builds and starts everything
+docker --version
+docker compose version
+make --version
+openssl version
+docker ps          # must work without sudo
 ```
 
-Without `make` (e.g. Windows): copy `.env.example` to `.env`, set `DB_ROOT_PASSWORD`, `DB_PASSWORD`,
-`SUPERTOKENS_API_KEY` (20+ letters/digits) and `SUPERTOKENS_DB_PASSWORD`, then run
-`docker compose up -d --build`.
+If `docker ps` says "permission denied": `sudo usermod -aG docker "$USER"`, then log out and back in.
 
-Open http://localhost:3000. First start takes a few minutes while MySQL loads the seed data.
+### 2. Create `.env`
 
-### Demo logins
+```bash
+make setup
+```
 
-With `SEED_DEMO_USERS=true` (default in `.env.example`), all seeded users can sign in
-with the password in `DEMO_USER_PASSWORD` (default `DemoPass123`):
+Creates `.env` (readable only by you) with generated secrets. Never commit it.
 
-| Role    | Email                  |
-|---------|------------------------|
-| Admin   | admin@example.edu      |
+### 3. Start the stack
+
+```bash
+make up
+```
+
+The first build takes a few minutes. Then check:
+
+```bash
+make ps                                  # all services Up; backend becomes (healthy)
+docker compose logs backend | tail -15   # MySQL connected -> SuperTokens reachable -> Server running
+curl -s localhost:4000/health            # {"status":"ok"}
+```
+
+### 4. Open the website
+
+Ports are bound to `127.0.0.1`. From your laptop, open an SSH tunnel to the server and keep it open:
+
+```bash
+ssh -L 3000:localhost:3000 -L 4000:localhost:4000 <user>@<server>
+```
+
+Then browse to http://localhost:3000.
+
+### 5. Sign in
+
+With `SEED_DEMO_USERS=true` (the default), seeded users sign in with `DEMO_USER_PASSWORD` (default `DemoPass123`):
+
+| Role    | Email |
+|---------|-------|
+| Admin   | admin@example.edu |
 | Faculty | faculty1@example.edu, faculty2@example.edu, faculty3@example.edu |
 | Student | student1@example.edu, student2@example.edu, student3@example.edu |
 
-New students can also self-register. Faculty/admin accounts are created by seeding.
-
-### Creating the first real admin
-
-Admins cannot self-register. With the stack running (`make up`):
+To create a real admin (admins cannot self-register):
 
 ```bash
-make admin        # prompts for email, name and a hidden password
+make admin         # prompts for email, name and a hidden password
 ```
 
-Local dev equivalent: `cd backend && npm run create-admin`. Then sign in at the website; the admin can
-create faculty and other users from **Manage Users**.
-
-## Common tasks
+## Commands
 
 | Command      | What it does |
 |--------------|--------------|
-| `make up`    | Build and start the full stack |
-| `make down`  | Stop containers (data kept in Docker volumes) |
+| `make setup` | Create `.env` with generated secrets |
+| `make up`    | Build and start everything |
+| `make down`  | Stop containers (data is kept) |
+| `make ps`    | Container status and health |
 | `make logs`  | Follow logs |
-| `make ps`    | Container status / health |
-| `make reset` | **Delete all data** and re-create from `database/create.sql` + `database/insert.sql` |
-| `make infra` | Start only MySQL + SuperTokens, for local development |
-| `make lock`  | Regenerate `package-lock.json` files with Node 22 (via Docker) |
+| `make admin` | Create an admin account |
+| `make reset` | **Delete all data** and re-seed from `database/*.sql` |
+| `make lock`  | Regenerate lockfiles (test environment only, see below) |
 
-## Local development (hot reload)
+## Updating dependencies
 
-Requires Node.js 22 (`nvm use` reads [.nvmrc](.nvmrc)).
+`backend/package-lock.json` and `frontend/package-lock.json` pin the exact package versions that were
+tested. Commit them; builds use `npm ci`, which installs exactly those versions.
 
-```bash
-make infra                        # MySQL on 127.0.0.1:3307, SuperTokens on 127.0.0.1:3567
-cd backend && npm ci && npm run dev    # http://localhost:4000
-cd frontend && npm ci && npm start     # http://localhost:3000 (second terminal)
-```
+**Run `make lock` only in a test environment, never in production.** To update:
 
-The backend reads the repo-root `.env`; an optional `backend/.env` overrides it.
-Stop any `make up` stack first (`make down`) so ports 3000/4000 are free.
+1. In a test environment: `make lock`, then `make up` and test the application.
+2. If everything works, commit and push the new lockfiles.
+3. In production: `git pull && make up`.
 
-## Reproducibility notes
+Base images in [docker-compose.yml](docker-compose.yml) and the Dockerfiles are updated the same way:
+change the version, test, commit, deploy.
 
-- **Pinned versions:** Node 22 (`.nvmrc`, `engines`), MySQL 8.0.36, PostgreSQL 16 and SuperTokens 11 (image digests). Commit `package-lock.json` files (`make lock`) so `npm ci` installs identical dependency trees.
-- **Deterministic data:** the database is initialised only from [database/create.sql](database/create.sql) and [database/insert.sql](database/insert.sql). All seed users are fictional. `make reset` returns to this exact baseline.
-- **Seed scripts run only on an empty volume.** After editing the SQL files, run `make reset`.
-- **Email** is optional. Without `EMAIL_USER`/`EMAIL_PASS`, emails are skipped and logged. Reminder emails are scheduled in memory and are lost if the backend restarts.
+## Production checklist
 
-## Deploying for a department
-
-1. On the server, set `API_DOMAIN`, `WEBSITE_DOMAIN` and `CLIENT_ORIGIN` in `.env` to the public URLs (HTTPS).
-2. Set `SEED_DEMO_USERS=false`, use strong, unique secrets, and create the first admin with `make admin`.
-3. Ports are bound to `127.0.0.1`; put a reverse proxy (nginx, Caddy, or university IT's load balancer) with TLS in front of ports 3000 and 4000.
-4. Back up the `cis602_web_nursing_simulation_system_mysql-data` and `cis602_web_nursing_simulation_system_supertokens-data` Docker volumes.
+1. In `.env`: `SEED_DEMO_USERS=false`, and set `API_DOMAIN`, `WEBSITE_DOMAIN` and `CLIENT_ORIGIN` to the public HTTPS URLs.
+2. Put a reverse proxy with TLS (nginx, Caddy, or university IT's load balancer) in front of ports 3000 and 4000.
+3. Create the first admin with `make admin`.
+4. Back up the Docker volumes `cis602_web_nursing_simulation_system_mysql-data` and `cis602_web_nursing_simulation_system_supertokens-data`.
+5. Never run `make lock` or `make reset` in production.
 
 ## Troubleshooting
 
-- **`Set DB_PASSWORD in .env`**: `.env` is missing or a secret is blank. Run `make setup`.
-- **Backend logs `Waiting for MySQL`**: normal on first start; seed data is loading.
-- **Can't log in with demo accounts**: check `SEED_DEMO_USERS=true` and the backend logs for `Demo login ready`. If the volumes predate this setup, run `make reset`.
-- **Port already in use**: another MySQL/app is on 3000, 3307, 3567 or 4000. Stop it or change the host port in [docker-compose.yml](docker-compose.yml).
-- **Changed `API_DOMAIN`, but the frontend still calls the old URL**: the URL is baked in at build time. Rebuild with `make up`.
+| Symptom | Fix |
+|---------|-----|
+| `Set DB_PASSWORD in .env` | `.env` missing or a secret is blank: `make setup` |
+| `npm ci` fails: lockfile out of sync | Regenerate in a test environment with `make lock`, test, commit |
+| Backend logs `SuperTokens core version is not compatible` | `supertokens-node` and the core image in `docker-compose.yml` don't match; check the [compatibility table](https://supertokens.com/docs/community/compatibility) |
+| Backend logs `Waiting for MySQL` | Normal on first start while seed data loads |
+| Demo logins don't work | Check `SEED_DEMO_USERS=true` and `Demo login ready` in backend logs; otherwise `make reset` |
+| Port already in use | Something else is on 3000, 3307, 3567 or 4000; stop it |
+| Frontend calls an old API URL | `API_DOMAIN` is baked in at build time; run `make up` again |
+| Changed `database/*.sql` but nothing changed | SQL runs only on an empty volume; `make reset` |
+
+Email is optional: without `EMAIL_USER`/`EMAIL_PASS`, emails are skipped and logged.
