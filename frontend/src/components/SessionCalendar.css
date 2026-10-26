@@ -1,0 +1,384 @@
+/**
+ * Maverick Nursing Center - Session Calendar Styles
+ * Styles for the calendar view component
+ */
+
+/* Calendar Legend */
+.calendar-legend {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-dark);
+  padding: 8px 14px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  min-height: 36px;
+  cursor: default;
+}
+
+.legend-item:hover {
+  border-color: var(--primary-blue);
+  background: #f8fafc;
+  transform: translateY(-1px);
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* FullCalendar Container */
+.content-card {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--border-color);
+  padding: 16px;
+  max-width: 100%;
+}
+
+/* FullCalendar Overrides */
+.fc {
+  font-family: inherit;
+  background: transparent;
+}
+
+.fc-header-toolbar {
+  margin-bottom: 12px !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.fc-toolbar-title {
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+  color: var(--primary-blue) !important;
+  margin: 0 !important;
+}
+
+.fc .fc-button {
+  background: var(--primary-gradient) !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 10px 16px !important;
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  text-transform: capitalize !important;
+  box-shadow: 0 2px 4px rgba(42, 57, 144, 0.2) !important;
+  transition: all 0.2s ease !important;
+  color: white !important;
+  min-height: 38px !important;
+}
+
+.fc .fc-button:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 6px rgba(42, 57, 144, 0.3) !important;
+  opacity: 1 !important;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):focus {
+  background: var(--primary-purple) !important;
+  box-shadow: 0 0 0 3px rgba(74, 91, 184, 0.3) !important;
+}
+
+.fc .fc-button:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-color: var(--border-color) !important;
+}
+
+.fc-theme-standard th {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
+  font-weight: 700 !important;
+  color: var(--text-dark) !important;
+  padding: 12px 8px !important;
+}
+
+.fc-daygrid-day:hover {
+  background: var(--bg-light) !important;
+}
+
+.fc-event {
+  cursor: pointer !important;
+  border-radius: 4px !important;
+  padding: 4px 8px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.2s ease !important;
+  margin: 2px 0 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.fc-event:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15) !important;
+  opacity: 1 !important;
+}
+
+.fc-day-today {
+  background: rgba(42, 57, 144, 0.05) !important;
+}
+
+.fc-title {
+  font-weight: 600 !important;
+}
+
+/* Page Container */
+.page-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Calendar Sizing */
+.fc {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.fc-view-harness {
+  height: auto !important;
+  min-height: 400px;
+}
+
+.fc-daygrid-body {
+  min-height: 320px;
+}
+
+.fc-daygrid-day-number {
+  font-size: 0.85rem !important;
+  padding: 4px !important;
+}
+
+/* Responsive Calendar */
+@media (max-width: 768px) {
+  .content-card {
+    padding: 15px;
+  }
+
+  .fc-header-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .fc-toolbar-title {
+    font-size: 1.3rem !important;
+    text-align: center;
+  }
+
+  .fc-button-group {
+    display: flex;
+    justify-content: center;
+  }
+
+  .fc-view-harness {
+    min-height: 350px;
+  }
+
+  .calendar-legend {
+    padding: 15px;
+    gap: 16px;
+  }
+
+  .legend-item {
+    padding: 6px 10px;
+    font-size: var(--font-size-tiny);
+  }
+}
+
+@media (max-width: 480px) {
+  .fc-view-harness {
+    min-height: 300px;
+  }
+
+  .calendar-legend {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .legend-item {
+    justify-content: center;
+  }
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-container);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  background: var(--white);
+  border-radius: 16px;
+  padding: var(--spacing-section);
+  max-width: 550px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.1);
+  border: none;
+  font-size: 1.5rem;
+  color: var(--text-medium);
+  cursor: pointer;
+  padding: 8px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+  background: var(--error-bg);
+  color: var(--error-text);
+  transform: rotate(90deg);
+}
+
+.modal-content h2 {
+  margin: 0 0 24px;
+  color: var(--primary-blue);
+  font-size: var(--font-size-card-title);
+  font-weight: 600;
+  padding-right: 60px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-content h2::before {
+  content: '📅';
+  font-size: 1.5rem;
+}
+
+.modal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: var(--spacing-section);
+}
+
+.detail-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  background: var(--bg-light);
+  border-radius: 8px;
+  border-left: 4px solid var(--primary-blue);
+}
+
+.detail-row strong {
+  color: var(--text-medium);
+  min-width: 120px;
+  font-weight: 600;
+  font-size: var(--font-size-small);
+}
+
+.detail-row span {
+  color: var(--text-dark);
+  flex: 1;
+  font-size: var(--font-size-body);
+}
+
+.detail-row.scenario {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-row.scenario p {
+  margin: 0;
+  color: var(--text-medium);
+  line-height: 1.6;
+  font-size: var(--font-size-small);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: var(--spacing-section);
+  border-top: 1px solid var(--border-color);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .calendar-legend {
+    gap: 12px;
+  }
+  
+  .modal-content {
+    padding: 24px;
+  }
+  
+  .detail-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .detail-row strong {
+    min-width: auto;
+  }
+}

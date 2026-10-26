@@ -1,0 +1,245 @@
+/**
+ * Maverick Nursing Center - Feedback View Styles
+ * Display styling for feedback viewing
+ */
+
+.feedback-container {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--border-color);
+}
+
+.feedback-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.feedback-header h3 {
+  margin: 0;
+  color: var(--primary-blue);
+  font-size: 1.3rem;
+}
+
+.feedback-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.total-responses {
+  font-size: 0.9rem;
+  color: var(--text-medium);
+  font-weight: 500;
+}
+
+.average-rating {
+  font-size: 1rem;
+  color: var(--primary-blue);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-loading,
+.feedback-error {
+  text-align: center;
+  padding: 40px;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.feedback-loading p {
+  color: var(--text-medium);
+  margin: 0;
+}
+
+.feedback-error p {
+  color: #dc2626;
+  margin: 0;
+}
+
+.no-feedback {
+  text-align: center;
+  padding: 40px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 2px dashed #e5e7eb;
+}
+
+.no-feedback p {
+  margin: 0;
+  color: var(--text-medium);
+  font-size: 1rem;
+}
+
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feedback-item {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s ease;
+}
+
+.feedback-item.unread {
+  background: #fef3c7;
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1);
+}
+
+.feedback-item:hover {
+  background: #f1f5f9;
+  border-color: var(--primary-blue);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.feedback-item.unread:hover {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  cursor: pointer;
+}
+
+.unread-badge {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+
+.feedback-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.student-info {
+  flex: 1;
+}
+
+.student-info strong {
+  color: var(--primary-blue);
+  font-size: 1rem;
+}
+
+.session-details {
+  margin-top: 8px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+
+.session-info-row {
+  display: flex;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+}
+
+.session-info-row:last-child {
+  margin-bottom: 0;
+}
+
+.session-label {
+  font-weight: 600;
+  color: var(--text-medium);
+  min-width: 80px;
+  margin-right: 8px;
+}
+
+.session-value {
+  color: var(--text-dark);
+  flex: 1;
+}
+
+.session-title-small {
+  color: var(--text-medium);
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+
+.feedback-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.1rem;
+}
+
+.rating-number {
+  font-size: 0.8rem;
+  color: var(--text-medium);
+  font-weight: 500;
+}
+
+.submitted-date {
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.feedback-comments {
+  background: white;
+  border-radius: 6px;
+  padding: 12px;
+  border-left: 3px solid var(--primary-blue);
+  margin-top: 8px;
+}
+
+.feedback-comments p {
+  margin: 0;
+  color: var(--text-dark);
+  line-height: 1.5;
+  font-size: 0.9rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .feedback-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .feedback-summary {
+    align-items: flex-start;
+  }
+
+  .feedback-header-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .feedback-meta {
+    align-items: flex-start;
+  }
+
+  .rating {
+    font-size: 1rem;
+  }
+}

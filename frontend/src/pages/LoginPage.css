@@ -1,0 +1,324 @@
+/**
+ * Maverick Nursing Center - Login Page Styles
+ * Specific styles for authentication pages
+ */
+
+/* Import global styles - make sure this path is correct in your project */
+/* @import './GlobalStyles.css'; */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-gradient);
+  padding: 20px;
+}
+
+.login-container {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  max-width: 450px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.login-header {
+  text-align: center;
+  padding: 40px 40px 30px;
+  background: var(--primary-gradient);
+  color: white;
+}
+
+.login-header h1 {
+  margin: 0 0 10px 0;
+  font-size: 28px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.header-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.login-header p {
+  margin: 0 0 15px 0;
+  opacity: 0.9;
+  font-size: 14px;
+}
+
+.login-header .back-to-home-link {
+  display: inline-block;
+}
+
+/* In frontend/src/pages/LoginPage.css */
+.back-to-home-link {
+  display: inline-block; /* Change to inline-block to apply padding and border correctly */
+  padding: 8px 15px; /* Add padding */
+  color: #f2f2f5;
+  text-decoration: none;
+  font-weight: 500;
+  border: 1px solid #f2f2f5; /* Add border */
+  border-radius: 5px; /* Optional: add border-radius for rounded corners */
+  transition: all 0.2s ease-in-out; /* Smooth transition for hover effects */
+  font-size: 12px;
+}
+
+.back-to-home-link:hover {
+  text-decoration: none; /* Remove underline on hover */
+  background-color: rgba(255, 255, 255, 0.1); /* Optional: slight background change on hover */
+  color: white;
+  border-color: white;
+}
+
+/* Login/Signup Tabs */
+.login-tabs {
+  display: flex;
+  background: #f9fafb;
+  padding: 0;
+  margin: 0;
+}
+
+.login-tab {
+  flex: 1;
+  padding: 16px 24px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.2s;
+  outline: none;
+}
+
+.login-tab:hover {
+  color: var(--primary-blue);
+  background: #f3f4ff;
+}
+
+.login-tab.active {
+  color: var(--primary-blue);
+  background: white;
+  border-bottom-color: var(--primary-blue);
+}
+
+.login-tab:focus {
+  outline: none;
+}
+
+/* Form Styles */
+.login-form {
+  padding: 40px;
+  background: white;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #374151;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.2s;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.password-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-container input {
+  padding-right: 50px; /* Make room for the toggle button */
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  color: #6b7280;
+}
+
+.password-toggle:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #374151;
+}
+
+.forgot-password-link {
+  background: none;
+  border: none;
+  color: var(--primary-blue);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 0;
+  text-decoration: none;
+  font-family: inherit;
+  margin-top: 8px;
+  display: block;
+  text-align: left;
+  transition: color 0.2s;
+}
+
+.forgot-password-link:hover:not(:disabled) {
+  color: var(--primary-blue-dark, #1e40af);
+  text-decoration: underline;
+}
+
+.forgot-password-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(42, 57, 144, 0.1);
+}
+
+.form-group input::placeholder {
+  color: #9ca3af;
+}
+
+/* Error Message */
+.error-message {
+  background-color: #fee2e2;
+  color: #991b1b;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  border: 1px solid #fecaca;
+}
+
+/* Success Message */
+.success-message {
+  background-color: #dcfce7;
+  color: #166534;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  border: 1px solid #bbf7d0;
+}
+
+/* Submit Button */
+.btn-submit {
+  width: 100%;
+  padding: 14px;
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin-top: 10px;
+}
+
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Footer */
+.login-footer {
+  padding: 20px 40px 40px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  background: white;
+}
+
+.login-footer p {
+  margin: 0;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--primary-blue);
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  font-size: inherit;
+  text-decoration: none;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .login-page {
+    padding: 10px;
+  }
+
+  .login-header {
+    padding: 30px 20px 20px;
+  }
+
+  .login-header h1 {
+    font-size: 22px;
+  }
+
+  .login-header p {
+    font-size: 13px;
+  }
+
+  .login-form {
+    padding: 30px 20px;
+  }
+
+  .login-footer {
+    padding: 15px 20px 30px;
+  }
+
+  .login-tab {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  .password-toggle {
+    font-size: 16px;
+    right: 10px;
+  }
+}

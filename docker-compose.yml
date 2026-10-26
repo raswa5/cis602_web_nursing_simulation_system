@@ -1,0 +1,48 @@
+# App data uses MySQL; SuperTokens data uses PostgreSQL.
+# Configure secrets in .env file, then run:
+
+services:
+  app-db:
+    image: mysql:8.0.36
+    container_name: cis602_application_db
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+    volumes:
+      - cis602_application_mysql_data:/var/lib/mysql
+      - ./database/create.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/insert.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+  supertokens-db:
+    image: postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+    container_name: cis602_supertokens_db
+    environment:
+      POSTGRES_DB: supertokens
+      POSTGRES_USER: supertokens
+      POSTGRES_PASSWORD: ${SUPERTOKENS_DB_PASSWORD}
+    volumes:
+      - cis602_supertokens_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  supertokens:
+    image: registry.supertokens.io/supertokens/supertokens-postgresql:11.0@sha256:acf9081ef8450e75ce1ff0f7713e5a343cb902ef4fff6158029026e754ded7f4
+    container_name: cis602_supertokens
+    ports:
+      - "127.0.0.1:3567:3567"
+    environment:
+      POSTGRESQL_USER: supertokens
+      POSTGRESQL_PASSWORD: ${SUPERTOKENS_DB_PASSWORD}
+      POSTGRESQL_HOST: supertokens-db
+      POSTGRESQL_PORT: 5432
+      POSTGRESQL_DATABASE_NAME: supertokens
+      API_KEYS: ${SUPERTOKENS_API_KEY}
+    depends_on:
+      - supertokens-db
+    restart: unless-stopped
+volumes:
+  cis602_application_mysql_data:
+    name: cis602_web_nursing_simulation_system_cis602-app-mysql-data
+  cis602_supertokens_postgres_data:
+    name: cis602_web_nursing_simulation_system_supertokens-postgres-data

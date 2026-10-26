@@ -1,0 +1,17 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+backend/setup_env
+
+# Dependencies and generated output
+node_modules/
+build/
+coverage/
+
+# Operating system and editor files
+.DS_Store
+._*
+.vscode/
+.idea/
+*.swp

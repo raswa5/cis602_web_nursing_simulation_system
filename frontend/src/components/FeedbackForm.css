@@ -1,0 +1,225 @@
+/**
+ * Maverick Nursing Center - Feedback Form Styles
+ * Modal form styling for feedback submission
+ */
+
+.feedback-modal .modal-content {
+  max-width: 500px;
+}
+
+.feedback-session-info {
+  text-align: center;
+  margin-bottom: 24px;
+  padding: 20px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.feedback-session-info h4 {
+  margin: 0 0 12px 0;
+  color: var(--primary-blue);
+  font-size: 1.2rem;
+}
+
+.session-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: var(--text-medium);
+  min-width: 90px;
+  margin-right: 8px;
+}
+
+.detail-value {
+  color: var(--text-dark);
+  flex: 1;
+}
+
+.feedback-instruction {
+  margin: 0;
+  color: var(--text-medium);
+  font-size: 0.9rem;
+}
+
+/* Rating Stars */
+.rating-stars {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0;
+}
+
+.star {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  opacity: 0.3;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.star.active {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.star:hover {
+  transform: scale(1.2);
+}
+
+.rating-label {
+  display: block;
+  text-align: center;
+  font-weight: 600;
+  color: var(--primary-blue);
+  margin-top: 8px;
+}
+
+/* Comments Section */
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(42, 57, 144, 0.1);
+}
+
+.char-count {
+  display: block;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+/* Error Message */
+.error-message {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.error-message p {
+  margin: 0;
+  color: #dc2626;
+  font-size: 0.9rem;
+}
+
+/* Modal Actions */
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e9ecef;
+}
+
+.modal-actions button {
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.modal-actions .btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.modal-actions .btn-secondary:hover {
+  background: #e5e7eb;
+}
+
+.modal-actions .btn-primary {
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  min-width: 120px;
+}
+
+.modal-actions .btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(42, 57, 144, 0.3);
+}
+
+.modal-actions .btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .session-details-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .detail-item {
+    font-size: 0.8rem;
+  }
+
+  .detail-label {
+    min-width: 70px;
+  }
+}
+
+@media (max-width: 480px) {
+  .feedback-modal .modal-content {
+    margin: 20px;
+    max-width: calc(100vw - 40px);
+  }
+
+  .rating-stars {
+    gap: 6px;
+  }
+
+  .star {
+    font-size: 1.8rem;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-actions button {
+    width: 100%;
+  }
+
+  .session-details-grid {
+    gap: 4px;
+  }
+
+  .detail-item {
+    font-size: 0.75rem;
+  }
+}

@@ -1,0 +1,40 @@
+# Maverick Nursing Center - Backend .gitignore
+# Files and folders that should NOT be committed to version control
+
+# Environment variables (contains sensitive data)
+.env
+.env.local
+.env.production
+
+# Node modules (dependencies)
+node_modules/
+
+# Log files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE/Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build files
+dist/
+build/
+
+# Package manager lock files (optional - uncomment if needed)
+package-lock.json
+yarn.lock
