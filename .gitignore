@@ -8,6 +8,7 @@ backend/setup_env
 node_modules/
 build/
 coverage/
+*.log
 
 # Operating system and editor files
 .DS_Store

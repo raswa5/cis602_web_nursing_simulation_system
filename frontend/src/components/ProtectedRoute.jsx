@@ -1,7 +1,4 @@
-/**
- * Maverick Nursing Center - Protected Route Component
- * Handles authentication and role-based access control
- */
+// Route guard with optional role check. Client-side only; the API enforces authorization.
 
 import React from 'react';
 import { Navigate } from 'react-router-dom';
@@ -10,12 +7,10 @@ import { useAuth } from '../context/AuthContext';
 function ProtectedRoute({ children, requireRole }) {
   const { isAuthenticated, userProfile } = useAuth();
 
-  // Not logged in - redirect to login
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
-  // Logged in but no profile yet - show loading
   if (!userProfile) {
     return (
       <div className="page-container">
@@ -24,7 +19,6 @@ function ProtectedRoute({ children, requireRole }) {
     );
   }
 
-  // Check role requirement
   if (requireRole && !requireRole.includes(userProfile.role)) {
     return (
       <div className="page-container">
@@ -43,7 +37,6 @@ function ProtectedRoute({ children, requireRole }) {
     );
   }
 
-  // All checks passed - render children
   return children;
 }
 

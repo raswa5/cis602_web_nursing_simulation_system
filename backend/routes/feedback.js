@@ -1,40 +1,29 @@
-/**
- * Maverick Nursing Center - Session Feedback Routes
- * Handles student feedback submission and instructor/admin feedback viewing
- */
+// Session feedback: students submit; instructors and admins review.
 
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const { authenticateUser } = require('../middleware/auth');
 
-// ==================== SUBMIT FEEDBACK ====================
-/**
- * POST /api/feedback
- * Submit feedback for a completed session (students only)
- */
 router.post('/', authenticateUser, async (req, res) => {
   try {
     const { enrollment_id, rating, comments } = req.body;
     const user_id = req.user?.user_id;
     const user_role = req.user?.role;
 
-    // Only students can submit feedback
     if (user_role !== 'student') {
       return res.status(403).json({ error: 'Only students can submit feedback' });
     }
 
-    // Validate required fields
     if (!enrollment_id || !rating) {
       return res.status(400).json({ error: 'enrollment_id and rating are required' });
     }
 
-    // Validate rating range
     if (rating < 1 || rating > 5) {
       return res.status(400).json({ error: 'Rating must be between 1 and 5' });
     }
 
-    // Verify enrollment belongs to user and session is completed
+    // Enrollment must belong to the caller and the session must be completed.
     const enrollmentCheck = await db.query(`
       SELECT e.enrollment_id, e.user_id, sd.status, ses.name as title
       FROM session_enrollments e
@@ -52,7 +41,6 @@ router.post('/', authenticateUser, async (req, res) => {
       return res.status(400).json({ error: 'Feedback can only be submitted for completed sessions' });
     }
 
-    // Check if feedback already exists
     const existingFeedback = await db.query(
       'SELECT feedback_id FROM session_feedback WHERE enrollment_id = ?',
       [enrollment_id]
@@ -62,13 +50,11 @@ router.post('/', authenticateUser, async (req, res) => {
       return res.status(409).json({ error: 'Feedback already submitted for this session' });
     }
 
-    // Insert feedback
     const result = await db.query(
       'INSERT INTO session_feedback (enrollment_id, rating, comments) VALUES (?, ?, ?)',
       [enrollment_id, rating, comments || null]
     );
 
-    // Mark feedback as submitted in enrollment
     await db.query(
       'UPDATE session_enrollments SET feedback_submitted = TRUE WHERE enrollment_id = ?',
       [enrollment_id]
@@ -86,18 +72,12 @@ router.post('/', authenticateUser, async (req, res) => {
   }
 });
 
-// ==================== GET FEEDBACK FOR SESSION ====================
-/**
- * GET /api/feedback/session/:session_id
- * Get all feedback for a specific session (instructors and admins only)
- */
 router.get('/session/:session_detail_id', authenticateUser, async (req, res) => {
   try {
     const { session_detail_id } = req.params;
     const user_id = req.user?.user_id;
     const user_role = req.user?.role;
 
-    // Verify session exists and user has permission
     const sessionCheck = await db.query(`
       SELECT sd.user_id, ses.name as title, sd.session_date, i.name as instructor_name
       FROM session_details sd
@@ -112,12 +92,11 @@ router.get('/session/:session_detail_id', authenticateUser, async (req, res) => 
 
     const session = sessionCheck[0];
 
-    // Check permissions: admin can see all, instructors can see their own sessions
+    // Admins see all feedback; instructors only for sessions they teach.
     if (user_role !== 'admin' && session.user_id !== user_id) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
-    // Get all feedback for this session
     const feedback = await db.query(`
       SELECT
         f.feedback_id,
@@ -158,17 +137,11 @@ router.get('/session/:session_detail_id', authenticateUser, async (req, res) => 
   }
 });
 
-// ==================== GET STUDENT'S FEEDBACK ====================
-/**
- * GET /api/feedback/my-feedback
- * Get feedback submitted by current user (students only)
- */
 router.get('/my-feedback', authenticateUser, async (req, res) => {
   try {
     const user_id = req.user?.user_id;
     const user_role = req.user?.role;
 
-    // Only students can view their own feedback
     if (user_role !== 'student') {
       return res.status(403).json({ error: 'Only students can view their feedback' });
     }
@@ -204,16 +177,10 @@ router.get('/my-feedback', authenticateUser, async (req, res) => {
   }
 });
 
-// ==================== GET ALL FEEDBACK ====================
-/**
- * GET /api/feedback/all
- * Get all feedback (admins only)
- */
 router.get('/all', authenticateUser, async (req, res) => {
   try {
     const user_role = req.user?.role;
 
-    // Only admins can view all feedback
     if (user_role !== 'admin') {
       return res.status(403).json({ error: 'Admin access required' });
     }
@@ -257,17 +224,11 @@ router.get('/all', authenticateUser, async (req, res) => {
   }
 });
 
-// ==================== CHECK FEEDBACK STATUS ====================
-/**
- * GET /api/feedback/status/:enrollment_id
- * Check if feedback has been submitted for an enrollment
- */
 router.get('/status/:enrollment_id', authenticateUser, async (req, res) => {
   try {
     const { enrollment_id } = req.params;
     const user_id = req.user?.user_id;
 
-    // Verify enrollment belongs to user
     const enrollmentCheck = await db.query(
       'SELECT enrollment_id FROM session_enrollments WHERE enrollment_id = ? AND user_id = ?',
       [enrollment_id, user_id]
@@ -277,7 +238,6 @@ router.get('/status/:enrollment_id', authenticateUser, async (req, res) => {
       return res.status(404).json({ error: 'Enrollment not found' });
     }
 
-    // Check if feedback exists
     const feedbackCheck = await db.query(
       'SELECT feedback_id FROM session_feedback WHERE enrollment_id = ?',
       [enrollment_id]
@@ -293,17 +253,11 @@ router.get('/status/:enrollment_id', authenticateUser, async (req, res) => {
   }
 });
 
-// ==================== MARK FEEDBACK AS VIEWED ====================
-/**
- * PUT /api/feedback/:feedback_id/mark-viewed
- * Mark feedback as viewed by instructor/admin
- */
 router.put('/:feedback_id/mark-viewed', authenticateUser, async (req, res) => {
   try {
     const { feedback_id } = req.params;
     const user_id = req.user?.user_id;
 
-    // Get feedback details to verify permissions
     const feedbackCheck = await db.query(
       `SELECT f.feedback_id, sd.user_id as instructor_id
        FROM session_feedback f
@@ -319,12 +273,11 @@ router.put('/:feedback_id/mark-viewed', authenticateUser, async (req, res) => {
 
     const feedback = feedbackCheck[0];
 
-    // Only the instructor or admin can mark feedback as viewed
+    // Only the session's instructor or an admin may mark feedback as viewed.
     if (req.user.role !== 'admin' && feedback.instructor_id !== user_id) {
       return res.status(403).json({ error: 'You can only mark your own feedback as viewed' });
     }
 
-    // Update feedback as viewed
     await db.query(
       'UPDATE session_feedback SET viewed_at = CURRENT_TIMESTAMP WHERE feedback_id = ?',
       [feedback_id]

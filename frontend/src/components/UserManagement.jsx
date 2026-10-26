@@ -1,11 +1,7 @@
-/**
- * Maverick Nursing Center - User Management Component
- * Admin interface for managing user accounts
- */
-
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from '../services/api';
 import './UserManagement.css';
 
 function UserManagement() {
@@ -23,7 +19,6 @@ function UserManagement() {
     department: 'Nursing'
   });
 
-  // Filter users based on selected role
   const getFilteredUsers = () => {
     if (roleFilter === 'all') return users;
     return users.filter(user => user.role === roleFilter);
@@ -36,7 +31,7 @@ function UserManagement() {
       setError(null);
 
       const token = await currentUser.getIdToken();
-      const response = await fetch('http://localhost:4000/api/users/admin/users', {
+      const response = await fetch(`${API_BASE_URL}/users/admin/users`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -79,7 +74,7 @@ function UserManagement() {
     try {
       const token = await currentUser.getIdToken();
 
-      const response = await fetch(`http://localhost:4000/api/users/admin/users/${userId}`, {
+      const response = await fetch(`${API_BASE_URL}/users/admin/users/${userId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -116,8 +111,8 @@ function UserManagement() {
       const isEditing = !!editingUser;
 
       const url = isEditing
-        ? `http://localhost:4000/api/users/admin/users/${editingUser.user_id}`
-        : 'http://localhost:4000/api/users/admin/users';
+        ? `${API_BASE_URL}/users/admin/users/${editingUser.user_id}`
+        : `${API_BASE_URL}/users/admin/users`;
 
       const method = isEditing ? 'PUT' : 'POST';
 
@@ -185,13 +180,11 @@ function UserManagement() {
 
   return (
     <div className="page-container">
-      {/* Page Header */}
       <div className="page-header">
         <h1>👥 User Management</h1>
         <p>Edit and manage existing user accounts</p>
       </div>
 
-      {/* Role Filter Box */}
       <div className="filters-box">
         <div className="filters-wrapper">
           <div className="filters-content">
@@ -225,7 +218,6 @@ function UserManagement() {
         </div>
       </div>
 
-      {/* Users Table */}
       <div className="content-card">
         <div className="table-container">
             <table className="data-table" style={{ tableLayout: 'fixed' }}>
@@ -272,7 +264,6 @@ function UserManagement() {
         </div>
       </div>
 
-      {/* User Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -308,7 +299,7 @@ function UserManagement() {
                   onChange={(e) => handleFormChange('email', e.target.value)}
                   placeholder="john.doe@example.com"
                   required
-                  disabled={editingUser} // Can't change email when editing
+                  disabled={editingUser} // email is the login identifier and is immutable
                 />
                 {editingUser && (
                   <small style={{color: '#666'}}>Email cannot be changed after account creation</small>

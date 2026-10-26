@@ -1,8 +1,3 @@
-/**
- * Maverick Nursing Center - Session Calendar Component
- * Interactive calendar view of all simulation sessions
- */
-
 import React, { useState, useEffect, useCallback } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -27,7 +22,6 @@ function SessionCalendar() {
       const token = await currentUser.getIdToken();
       const sessions = await getCalendarSessions(token);
       
-      // Transform sessions into FullCalendar events
       const calendarEvents = sessions.map(session => {
         return {
           id: session.session_detail_id,
@@ -59,7 +53,7 @@ function SessionCalendar() {
     fetchSessions();
   }, [fetchSessions]);
 
-  // Color code by session status
+  // Keep in sync with the legend colors rendered below.
   const getColorByStatus = (status) => {
     const colors = {
       'scheduled': '#3788d8',
@@ -70,7 +64,6 @@ function SessionCalendar() {
     return colors[status] || '#6b7280';
   };
 
-  // Handle event click
   const handleEventClick = (info) => {
     const session = {
       id: info.event.id,
@@ -82,14 +75,11 @@ function SessionCalendar() {
     setSelectedSession(session);
   };
 
-  // Handle date click to navigate to day view
   const handleDateClick = (info) => {
-    // Navigate to day view for the clicked date
     const calendarApi = info.view.calendar;
     calendarApi.changeView('timeGridDay', info.date);
   };
 
-  // Close modal
   const closeModal = () => {
     setSelectedSession(null);
   };
@@ -124,13 +114,11 @@ function SessionCalendar() {
 
   return (
     <div className="page-container">
-      {/* Page Header */}
       <div className="page-header">
         <h1>📅 Calendar View</h1>
         <p>View all simulation sessions in calendar format</p>
       </div>
 
-      {/* Legend */}
       <div className="calendar-legend">
         <span className="legend-item">
           <span className="legend-dot" style={{ backgroundColor: '#3788d8' }}></span>
@@ -150,7 +138,6 @@ function SessionCalendar() {
         </span>
       </div>
 
-      {/* Calendar */}
       <div className="content-card">
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -173,7 +160,6 @@ function SessionCalendar() {
         />
       </div>
 
-      {/* Session Details Modal */}
       {selectedSession && (
         <div className="modal-overlay" onClick={closeModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>

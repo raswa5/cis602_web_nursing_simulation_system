@@ -1,8 +1,3 @@
-/**
- * Maverick Nursing Center - Session Templates Management Page
- * Manage session templates/scenarios (admin and faculty)
- */
-
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
@@ -132,13 +127,10 @@ function SessionTemplatesPage() {
     resetForm();
   };
 
-  // Filter templates
   const filteredTemplates = templates.filter(template => {
-    // Filter by category
     if (filterCategory !== 'all' && template.category !== filterCategory) {
       return false;
     }
-    // Filter by schedulable type
     if (filterSchedulable === 'schedulable') {
       if (schedulableType === 'student' && !template.student_schedulable) return false;
       if (schedulableType === 'faculty' && !template.faculty_schedulable) return false;
@@ -146,7 +138,7 @@ function SessionTemplatesPage() {
     return true;
   });
 
-  // Get category counts based on primary filter only (not category selection)
+  // Category counts ignore the selected category so every category button shows its total.
   const templatesByPrimaryFilter = templates.filter(template => {
     if (filterSchedulable === 'schedulable') {
       if (schedulableType === 'student' && !template.student_schedulable) return false;
@@ -155,7 +147,6 @@ function SessionTemplatesPage() {
     return true;
   });
 
-  // Get unique categories with counts
   const categories = [...new Set(templates.map(t => t.category))];
   const getCategoryCount = (category) => templatesByPrimaryFilter.filter(t => t.category === category).length;
   const studentSchedulableCount = templates.filter(t => t.student_schedulable).length;
@@ -167,7 +158,6 @@ function SessionTemplatesPage() {
 
   return (
     <div className="page-container">
-      {/* Page Header */}
       <div className="page-header">
         <div>
           <h1>📋 Session Templates</h1>
@@ -175,12 +165,10 @@ function SessionTemplatesPage() {
         </div>
       </div>
 
-      {/* Create Template & Filters Box - Merged */}
       {templates.length > 0 && (
         <div className="filters-box">
           <div className="filters-wrapper">
             <div className="filters-content">
-              {/* First Filter Row - All & Schedulable */}
               <div className="filter-row">
                 <button 
                   className={`filter-btn ${filterSchedulable === 'all' ? 'active' : ''}`}
@@ -208,7 +196,6 @@ function SessionTemplatesPage() {
             </button>
           </div>
 
-          {/* Second Filter Row - Categories - Separate */}
           <div className="filter-row">
             {categories.map(category => (
               <button 
@@ -272,7 +259,6 @@ function SessionTemplatesPage() {
         </div>
       )}
 
-      {/* Modal for Create/Edit */}
       {showModal && (
         <div className="modal-overlay" onClick={handleCloseModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>

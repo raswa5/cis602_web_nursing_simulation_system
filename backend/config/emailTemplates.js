@@ -1,19 +1,8 @@
-/**
- * Maverick Nursing Center - Email Templates
- * Pre-defined HTML templates for different email types
- */
+// HTML email templates; each returns { subject, html }.
 
-/**
- * Generate signup confirmation email template
- * @param {Object} data - Template data
- * @param {string} data.studentName - Student name
- * @param {string} data.sessionTitle - Session title
- * @param {string} data.sessionDate - Session date
- * @param {string} data.sessionTime - Session time
- * @param {string} data.roomName - Room name
- * @param {string} data.instructorName - Instructor name
- * @returns {Object} Email template with subject and HTML
- */
+const APP_NAME = process.env.APP_NAME || 'Nursing_simulation_system';
+const WEBSITE_URL = process.env.WEBSITE_DOMAIN || 'http://localhost:3000';
+
 const getSignupConfirmationTemplate = (data) => {
   const subject = `✅ Enrollment Confirmed: ${data.sessionTitle}`;
 
@@ -36,7 +25,7 @@ const getSignupConfirmationTemplate = (data) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>🏥 Maverick Nursing Center</h1>
+          <h1>🏥 ${APP_NAME}</h1>
           <h2>Enrollment Confirmed!</h2>
         </div>
 
@@ -68,7 +57,7 @@ const getSignupConfirmationTemplate = (data) => {
         </div>
 
         <div class="footer">
-          <p>Maverick Nursing Center - Healthcare Simulation Excellence</p>
+          <p>${APP_NAME} - Healthcare Simulation Excellence</p>
           <p>If you have any questions, contact us at support@mavericknursing.com</p>
         </div>
       </div>
@@ -79,17 +68,6 @@ const getSignupConfirmationTemplate = (data) => {
   return { subject, html };
 };
 
-/**
- * Generate 24-hour reminder email template
- * @param {Object} data - Template data
- * @param {string} data.studentName - Student name
- * @param {string} data.sessionTitle - Session title
- * @param {string} data.sessionDate - Session date
- * @param {string} data.sessionTime - Session time
- * @param {string} data.roomName - Room name
- * @param {string} data.instructorName - Instructor name
- * @returns {Object} Email template with subject and HTML
- */
 const get24HourReminderTemplate = (data) => {
   const subject = `⏰ 24-Hour Reminder: ${data.sessionTitle} Tomorrow`;
 
@@ -146,7 +124,7 @@ const get24HourReminderTemplate = (data) => {
         </div>
 
         <div class="footer">
-          <p>Maverick Nursing Center - Healthcare Simulation Excellence</p>
+          <p>${APP_NAME} - Healthcare Simulation Excellence</p>
         </div>
       </div>
     </body>
@@ -156,17 +134,6 @@ const get24HourReminderTemplate = (data) => {
   return { subject, html };
 };
 
-/**
- * Generate 1-hour reminder email template
- * @param {Object} data - Template data
- * @param {string} data.studentName - Student name
- * @param {string} data.sessionTitle - Session title
- * @param {string} data.sessionDate - Session date
- * @param {string} data.sessionTime - Session time
- * @param {string} data.roomName - Room name
- * @param {string} data.instructorName - Instructor name
- * @returns {Object} Email template with subject and HTML
- */
 const get1HourReminderTemplate = (data) => {
   const subject = `🚨 Final Reminder: ${data.sessionTitle} in 1 Hour!`;
 
@@ -225,7 +192,7 @@ const get1HourReminderTemplate = (data) => {
         </div>
 
         <div class="footer">
-          <p>Maverick Nursing Center - Healthcare Simulation Excellence</p>
+          <p>${APP_NAME} - Healthcare Simulation Excellence</p>
         </div>
       </div>
     </body>
@@ -235,23 +202,15 @@ const get1HourReminderTemplate = (data) => {
   return { subject, html };
 };
 
-/**
- * Generate welcome email template for new user registration
- * @param {Object} data - Template data
- * @param {string} data.userName - User name
- * @param {string} data.userEmail - User email
- * @param {string} data.userRole - User role
- * @returns {Object} Email template with subject and HTML
- */
 const getWelcomeEmailTemplate = (data) => {
-  const subject = `🏥 Welcome to Maverick Nursing Center!`;
+  const subject = `🏥 Welcome to ${APP_NAME}!`;
 
   const html = `
     <!DOCTYPE html>
     <html>
     <head>
       <meta charset="utf-8">
-      <title>Welcome to Maverick Nursing Center</title>
+      <title>Welcome to ${APP_NAME}</title>
       <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
@@ -268,14 +227,14 @@ const getWelcomeEmailTemplate = (data) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>🏥 Maverick Nursing Center</h1>
+          <h1>🏥 ${APP_NAME}</h1>
           <h2>Welcome Aboard!</h2>
         </div>
 
         <div class="content">
           <div class="welcome-message">
             <h2>Hi ${data.userName}! 👋</h2>
-            <p>Thank you for signing up for the <strong>Maverick Nursing Center</strong> platform! We're excited to have you join our community of healthcare professionals and students.</p>
+            <p>Thank you for signing up for the <strong>${APP_NAME}</strong> platform! We're excited to have you join our community of healthcare professionals and students.</p>
 
             <p>Your account has been successfully created and you can now access our comprehensive simulation training portal.</p>
           </div>
@@ -285,7 +244,7 @@ const getWelcomeEmailTemplate = (data) => {
             <p>You can now log in to your account using the portal:</p>
 
             <div style="text-align: center; margin: 20px 0;">
-              <a href="http://localhost:3000/" class="portal-link">
+              <a href="${WEBSITE_URL}/" class="portal-link">
                 🌐 Access Portal
               </a>
             </div>
@@ -309,7 +268,7 @@ const getWelcomeEmailTemplate = (data) => {
         </div>
 
         <div class="footer">
-          <p>Maverick Nursing Center - Healthcare Simulation Scheduling Platform for Nursing Students</p>
+          <p>${APP_NAME} - Healthcare Simulation Scheduling Platform for Nursing Students</p>
           <p>This is an automated message. Please do not reply to this email.</p>
         </div>
       </div>

@@ -1,5 +1,3 @@
-// Session management for faculty and admin
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { getSessionDetails, deleteSessionDetail, getSessionDetailEnrollments, getSessionTemplates, createSessionDetail, updateSessionDetail, getRooms, getFaculty } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -20,7 +18,6 @@ function SessionManagement() {
   const [enrollmentsLoading, setEnrollmentsLoading] = useState(false);
   const { currentUser, isAuthenticated, userProfile } = useAuth();
 
-  // Form states
   const [formData, setFormData] = useState({
     session_id: '',
     session_date: '',
@@ -452,11 +449,9 @@ function SessionManagement() {
 
         {error && <div className="error-message">{error}</div>}
 
-        {/* Create Session & Filters Box - Merged */}
         <div className="filters-box">
           <div className="filters-wrapper">
             <div className="filters-content">
-              {/* Ownership Filter Row */}
               <div className="filter-row">
                 <button
                   className={`filter-btn ${ownershipFilter === 'all' ? 'active' : ''}`}
@@ -498,7 +493,6 @@ function SessionManagement() {
                 )}
               </div>
 
-              {/* Status Filter Row */}
               <div className="filter-row">
                 <button
                   className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
@@ -629,7 +623,6 @@ function SessionManagement() {
           </div>
         )}
 
-        {/* Session Modal */}
         {showModal && (
           <div className="modal-overlay" onClick={() => setShowModal(false)}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -892,7 +885,6 @@ function SessionManagement() {
           </div>
         )}
 
-        {/* Enrollments Modal */}
         {showEnrollments && (
           <div className="modal-overlay">
             <div className="modal-content">

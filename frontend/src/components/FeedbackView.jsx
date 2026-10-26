@@ -1,8 +1,3 @@
-/**
- * Maverick Nursing Center - Feedback View Component
- * Display feedback for instructors and admins
- */
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { getSessionFeedback, getAllFeedback, markFeedbackViewed } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -29,8 +24,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
         result = await getSessionFeedback(sessionId, token);
         setSessionTitle(result.session_title || 'Session');
       } else {
-        // For instructors, show feedback for their sessions
-        // This would need to be implemented as a separate endpoint
+        // No endpoint yet for an instructor's feedback across all their sessions.
         setFeedback([]);
         setSessionTitle('My Sessions');
         return;
@@ -39,11 +33,10 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
       const feedbackList = Array.isArray(result) ? result : result.feedback || [];
       setFeedback(feedbackList);
       
-      // If faculty is viewing a specific session, automatically mark all unread feedback as viewed
+      // Faculty viewing a session implicitly marks its unread feedback as viewed.
       if (sessionId && userProfile?.role === 'faculty' && feedbackList.length > 0) {
         const unreadFeedback = feedbackList.filter(f => !f.viewed_at);
         if (unreadFeedback.length > 0) {
-          // Mark all unread feedback as viewed
           for (const item of unreadFeedback) {
             try {
               await markFeedbackViewed(item.feedback_id, token);
@@ -52,7 +45,6 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
             }
           }
           
-          // Update local state to reflect viewed status
           const updatedFeedback = feedbackList.map(f => 
             unreadFeedback.some(u => u.feedback_id === f.feedback_id)
               ? { ...f, viewed_at: new Date().toISOString() }
@@ -60,7 +52,6 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
           );
           setFeedback(updatedFeedback);
           
-          // Notify parent to refresh session list
           if (onFeedbackViewed) {
             onFeedbackViewed();
           }

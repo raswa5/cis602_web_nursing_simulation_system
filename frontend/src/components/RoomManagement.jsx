@@ -1,10 +1,6 @@
-/**
- * Maverick Nursing Center - Room Management Component
- * Admin interface for managing simulation rooms
- */
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from '../services/api';
 import './RoomManagement.css';
 
 function RoomManagement() {
@@ -23,7 +19,6 @@ function RoomManagement() {
     room_type: 'other'
   });
 
-  // Filter rooms based on selected criteria
   const getFilteredRooms = () => {
     return rooms.filter(room => {
       const matchesType = roomTypeFilter === 'all' || room.room_type === roomTypeFilter;
@@ -37,7 +32,7 @@ function RoomManagement() {
       setError(null);
 
       const token = await currentUser.getIdToken();
-      const response = await fetch('http://localhost:4000/api/rooms', {
+      const response = await fetch(`${API_BASE_URL}/rooms`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -93,7 +88,7 @@ function RoomManagement() {
     try {
       const token = await currentUser.getIdToken();
 
-      const response = await fetch(`http://localhost:4000/api/rooms/${roomId}`, {
+      const response = await fetch(`${API_BASE_URL}/rooms/${roomId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -130,8 +125,8 @@ function RoomManagement() {
       const isEditing = !!editingRoom;
 
       const url = isEditing
-        ? `http://localhost:4000/api/rooms/${editingRoom.room_id}`
-        : 'http://localhost:4000/api/rooms';
+        ? `${API_BASE_URL}/rooms/${editingRoom.room_id}`
+        : `${API_BASE_URL}/rooms`;
 
       const method = isEditing ? 'PUT' : 'POST';
 
@@ -199,13 +194,11 @@ function RoomManagement() {
 
   return (
     <div className="page-container">
-      {/* Page Header */}
       <div className="page-header">
         <h1>🏫 Room Management</h1>
         <p>Manage simulation rooms and facilities</p>
       </div>
 
-      {/* Room Filter Box */}
       <div className="filters-box">
         <div className="filters-wrapper">
           <div className="filters-content">
@@ -254,7 +247,6 @@ function RoomManagement() {
         </div>
       </div>
 
-      {/* Rooms Table */}
       <div className="content-card">
         <div className="table-container">
           <table className="data-table" style={{ tableLayout: 'fixed' }}>
@@ -331,7 +323,6 @@ function RoomManagement() {
         </div>
       </div>
 
-      {/* Room Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>

@@ -1,12 +1,7 @@
-/**
- * Maverick Nursing Center - Student Enrollment Component
- * Student interface for browsing and enrolling in sessions
- */
-
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { getSessions, enrollInSession, unenrollFromSession, getMySessions } from '../services/api';
+import { getSessionDetails, enrollInSession, unenrollFromSession, getMySessions } from '../services/api';
 import './StudentEnrollment.css';
 
 function StudentEnrollment() {
@@ -28,7 +23,7 @@ function StudentEnrollment() {
       }
 
       const token = await currentUser.getIdToken();
-      const allSessions = await getSessions(token);
+      const allSessions = await getSessionDetails(token);
       const availableSessions = allSessions.filter(s => s.status === 'scheduled');
       setSessions(availableSessions);
 
@@ -46,8 +41,8 @@ function StudentEnrollment() {
     loadData();
   }, [loadData]);
 
-  const isEnrolled = (sessionId) => {
-    return myEnrollments.some(e => e.session_id === sessionId);
+  const isEnrolled = (sessionDetailId) => {
+    return myEnrollments.some(e => e.session_detail_id === sessionDetailId);
   };
 
   const handleEnroll = async (sessionId) => {
@@ -97,11 +92,10 @@ function StudentEnrollment() {
   const formatTime = (timeString) => {
     try {
       if (!timeString) return 'N/A';
-      // Handle time-only format (HH:MM:SS) from database
+      // MySQL TIME columns arrive as 'HH:MM[:SS]' strings, not datetimes.
       if (typeof timeString === 'string' && timeString.match(/^\d{2}:\d{2}(:\d{2})?$/)) {
         return timeString.slice(0, 5) || 'N/A';
       }
-      // Handle full datetime format
       const date = new Date(timeString);
       if (isNaN(date.getTime())) return 'Invalid time';
       
@@ -135,13 +129,11 @@ function StudentEnrollment() {
 
   return (
     <div className="page-container">
-      {/* Page Header */}
       <div className="page-header">
         <h1>🎓 Student Enrollment</h1>
         <p>Browse and enroll in available simulation sessions</p>
       </div>
 
-      {/* View Toggle Tabs */}
       <div className="tabs-container">
         <button
           className={`tab-button ${view === 'available' ? 'active' : ''}`}
@@ -157,7 +149,6 @@ function StudentEnrollment() {
         </button>
       </div>
 
-      {/* Sessions Display */}
       {displaySessions.length === 0 ? (
         <div className="empty-state">
           <p>
@@ -169,9 +160,9 @@ function StudentEnrollment() {
       ) : (
         <div className="sessions-grid">
           {displaySessions.map(session => (
-            <div key={session.session_id} className="session-card">
+            <div key={session.session_detail_id} className="session-card">
               <div className="card-header">
-                <h3>{session.title}</h3>
+                <h3>{session.session_name}</h3>
                 <span className={`badge badge-status-${session.status}`}>
                   {session.status}
                 </span>
@@ -192,7 +183,7 @@ function StudentEnrollment() {
 
                 <div className="info-row">
                   <span className="icon">🏫</span>
-                  <span>{session.room_name || 'TBA'}</span>
+                  <span>{session.rooms?.map(r => r.room_name).join(', ') || 'TBA'}</span>
                 </div>
 
                 <div className="info-row">
@@ -205,27 +196,27 @@ function StudentEnrollment() {
                   <span>Max: {session.max_students} students</span>
                 </div>
 
-                {session.scenario && (
+                {session.session_description && (
                   <div className="scenario">
                     <strong>Scenario:</strong>
-                    <p>{session.scenario}</p>
+                    <p>{session.session_description}</p>
                   </div>
                 )}
               </div>
 
               <div className="card-footer">
                 {view === 'available' ? (
-                  isEnrolled(session.session_id) ? (
+                  isEnrolled(session.session_detail_id) ? (
                     <button
                       className="btn-enrolled"
-                      onClick={() => handleUnenroll(session.session_id)}
+                      onClick={() => handleUnenroll(session.session_detail_id)}
                     >
                       ✓ Enrolled - Click to Unenroll
                     </button>
                   ) : (
                     <button
                       className="btn-primary"
-                      onClick={() => handleEnroll(session.session_id)}
+                      onClick={() => handleEnroll(session.session_detail_id)}
                     >
                       Enroll Now
                     </button>
@@ -233,7 +224,7 @@ function StudentEnrollment() {
                 ) : (
                   <div className="enrollment-info">
                     <span className="enrolled-date">
-                      Enrolled: {new Date(session.registered_at).toLocaleDateString()}
+                      Enrolled: {new Date(session.enrolled_at).toLocaleDateString()}
                     </span>
                     {session.attendance && (
                       <span className={`badge badge-${session.attendance}`}>
@@ -242,7 +233,7 @@ function StudentEnrollment() {
                     )}
                     <button
                       className="btn-danger-small"
-                      onClick={() => handleUnenroll(session.session_id)}
+                      onClick={() => handleUnenroll(session.session_detail_id)}
                     >
                       Unenroll
                     </button>

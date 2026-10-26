@@ -1,6 +1,4 @@
-/**
- * User authentication backed by SuperTokens and the local user profile API.
- */
+// Auth state from the SuperTokens session plus the local user profile.
 
 import React, {
   createContext,

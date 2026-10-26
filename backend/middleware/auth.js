@@ -1,15 +1,9 @@
-/**
- * Maverick Nursing Center - Authentication Middleware
- * Verifies SuperTokens sessions and extracts user information
- */
+// SuperTokens session verification and role-based authorization.
 
 const { verifySession } = require('supertokens-node/recipe/session/framework/express');
 const db = require('../config/db');
 
-/**
- * Authenticate user from a SuperTokens session cookie
- * Looks up the local user by auth_user_id and attaches to req.user
- */
+// Resolves the SuperTokens session to the local users row and sets req.user.
 function authenticateUser(req, res, next) {
   verifySession()(req, res, async (err) => {
     if (err) {
@@ -19,7 +13,6 @@ function authenticateUser(req, res, next) {
     try {
       const authUserId = req.session.getUserId();
 
-      // Look up user in database
       let users = await db.query(
         'SELECT user_id, auth_user_id, name, email, role, department FROM users WHERE auth_user_id = ? LIMIT 1',
         [authUserId]
@@ -32,7 +25,6 @@ function authenticateUser(req, res, next) {
         });
       }
 
-      // Attach user info to request for use in routes
       req.user = users[0];
 
       next();
@@ -44,10 +36,7 @@ function authenticateUser(req, res, next) {
   });
 }
 
-/**
- * Require specific role(s)
- * Use after authenticateUser middleware
- */
+// Must be used after authenticateUser.
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {

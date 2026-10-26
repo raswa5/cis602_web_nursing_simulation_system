@@ -1,8 +1,3 @@
-/**
- * Maverick Nursing Center - Error Boundary Component
- * Catches JavaScript errors anywhere in child component tree
- */
-
 import React from 'react';
 import './ErrorBoundary.css';
 
@@ -13,12 +8,10 @@ class ErrorBoundary extends React.Component {
   }
 
   static getDerivedStateFromError(error) {
-    // Update state so the next render will show the fallback UI
     return { hasError: true };
   }
 
   componentDidCatch(error, errorInfo) {
-    // Log the error to console for debugging
     console.error('Error Boundary caught an error:', error, errorInfo);
     this.setState({
       error: error,

@@ -1,8 +1,3 @@
-/**
- * Maverick Nursing Center - Feedback Form Component
- * Modal form for students to submit feedback on completed sessions
- */
-
 import React, { useState } from 'react';
 import { submitFeedback } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -101,7 +96,6 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
           </div>
 
           <form onSubmit={handleSubmit}>
-            {/* Rating Section */}
             <div className="form-group">
               <label>Rating *</label>
               <div className="rating-stars">
@@ -125,7 +119,6 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
               </small>
             </div>
 
-            {/* Comments Section */}
             <div className="form-group">
               <label htmlFor="comments">Comments (Optional)</label>
               <textarea
@@ -147,7 +140,6 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
               </div>
             )}
 
-            {/* Action Buttons */}
             <div className="modal-actions">
               <button
                 type="button"

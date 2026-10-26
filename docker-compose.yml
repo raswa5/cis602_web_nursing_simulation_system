@@ -1,48 +1,89 @@
-# App data uses MySQL; SuperTokens data uses PostgreSQL.
-# Configure secrets in .env file, then run:
+name: cis602_web_nursing_simulation_system
 
 services:
   app-db:
     image: mysql:8.0.36
-    container_name: cis602_application_db
     restart: unless-stopped
     ports:
       - "127.0.0.1:3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
-      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${DB_NAME:-CIS602NURSSIM}
+      MYSQL_USER: ${DB_USER:?Set DB_USER in .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
-      - cis602_application_mysql_data:/var/lib/mysql
-      - ./database/create.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./database/insert.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - mysql-data:/var/lib/mysql
+      # :z is required on SELinux hosts (RHEL/Fedora).
+      - ./database/create.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro,z
+      - ./database/insert.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro,z
+    healthcheck:
+      # TCP check stays unhealthy until init scripts finish (init runs socket-only).
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      retries: 30
+
   supertokens-db:
     image: postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
-    container_name: cis602_supertokens_db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: supertokens
       POSTGRES_USER: supertokens
-      POSTGRES_PASSWORD: ${SUPERTOKENS_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${SUPERTOKENS_DB_PASSWORD:?Set SUPERTOKENS_DB_PASSWORD in .env}
     volumes:
-      - cis602_supertokens_postgres_data:/var/lib/postgresql/data
-    restart: unless-stopped
+      - supertokens-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "supertokens"]
+      interval: 5s
+      retries: 20
 
   supertokens:
     image: registry.supertokens.io/supertokens/supertokens-postgresql:11.0@sha256:acf9081ef8450e75ce1ff0f7713e5a343cb902ef4fff6158029026e754ded7f4
-    container_name: cis602_supertokens
+    restart: unless-stopped
     ports:
       - "127.0.0.1:3567:3567"
     environment:
+      POSTGRESQL_HOST: supertokens-db
       POSTGRESQL_USER: supertokens
       POSTGRESQL_PASSWORD: ${SUPERTOKENS_DB_PASSWORD}
-      POSTGRESQL_HOST: supertokens-db
-      POSTGRESQL_PORT: 5432
-      POSTGRESQL_DATABASE_NAME: supertokens
-      API_KEYS: ${SUPERTOKENS_API_KEY}
+      API_KEYS: ${SUPERTOKENS_API_KEY:?Set SUPERTOKENS_API_KEY in .env}
     depends_on:
-      - supertokens-db
+      supertokens-db:
+        condition: service_healthy
+    healthcheck:
+      test: >
+        bash -c 'exec 3<>/dev/tcp/127.0.0.1/3567 && echo -e "GET /hello HTTP/1.1\r\nhost: 127.0.0.1:3567\r\nConnection: close\r\n\r\n" >&3 && cat <&3 | grep "Hello"'
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
     restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: app-db
+      DB_PORT: 3306
+      SUPERTOKENS_CONNECTION_URI: http://supertokens:3567
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      app-db:
+        condition: service_healthy
+      supertokens:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      start_period: 60s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_URL: ${API_DOMAIN:-http://localhost:4000}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+
 volumes:
-  cis602_application_mysql_data:
-    name: cis602_web_nursing_simulation_system_cis602-app-mysql-data
-  cis602_supertokens_postgres_data:
-    name: cis602_web_nursing_simulation_system_supertokens-postgres-data
+  mysql-data:
+  supertokens-data:

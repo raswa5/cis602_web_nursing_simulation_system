@@ -1,14 +1,12 @@
-// Dashboard with session statistics and management
-
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
+import { API_BASE_URL, getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import './DashboardPage.css';
 
 const getUsers = async (token) => {
-  const response = await fetch('http://localhost:4000/api/users/admin/users', {
+  const response = await fetch(`${API_BASE_URL}/users/admin/users`, {
     headers: { 'Authorization': `Bearer ${token}` }
   });
   if (!response.ok) throw new Error('Failed to fetch users');
@@ -16,7 +14,7 @@ const getUsers = async (token) => {
 };
 
 const getRooms = async (token) => {
-  const response = await fetch('http://localhost:4000/api/rooms', {
+  const response = await fetch(`${API_BASE_URL}/rooms`, {
     headers: { 'Authorization': `Bearer ${token}` }
   });
   if (!response.ok) throw new Error('Failed to fetch rooms');
@@ -47,7 +45,6 @@ function DashboardPage() {
   const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [studentOptions, setStudentOptions] = useState([]);
 
-  // Close modal on Escape key press
   useEffect(() => {
     const handleEscapeKey = (event) => {
       if (event.key === 'Escape' && showAttendanceModal) {
@@ -57,7 +54,7 @@ function DashboardPage() {
 
     if (showAttendanceModal) {
       document.addEventListener('keydown', handleEscapeKey);
-      // Trap focus in modal
+      // Move focus into the modal for keyboard users.
       const modalElement = document.querySelector('.modal-content-dashboard');
       if (modalElement) {
         const firstFocusable = modalElement.querySelector('button, [href], input, select, textarea');
@@ -72,7 +69,6 @@ function DashboardPage() {
 
   const loadDashboardData = useCallback(async () => {
     try {
-      // Guard: ensure user context is ready before loading data
       if (!currentUser || !userProfile) {
         return;
       }
@@ -85,23 +81,19 @@ function DashboardPage() {
       let upcoming = 0;
       let inProgress = 0;
       
-      // Load different data based on user role
       if (userProfile?.role === 'faculty') {
-        // Faculty sees only their teaching sessions
         allSessions = await getMyTeachingSessions(token);
         
         const scheduled = allSessions.filter(s => s.status === 'scheduled');
         const inProgressFaculty = allSessions.filter(s => s.status === 'in-progress');
         const completed = allSessions.filter(s => s.status === 'completed');
         
-        // Store all sessions sorted by date (nearest first)
         const allActive = [...scheduled, ...inProgressFaculty].sort((a, b) => 
           new Date(a.session_date) - new Date(b.session_date)
         );
         setScheduledSessions(allActive);
         setInProgressSessions([]);
         
-        // Update statistics for faculty
         setStats({
           inProgressSessions: inProgressFaculty.length,
           upcomingSessions: scheduled.length,
@@ -112,24 +104,21 @@ function DashboardPage() {
         setLoading(false);
         return;
       } else if (userProfile?.role === 'student') {
-        // Students see their enrolled sessions AND sessions they created
+        // Students can both enroll in sessions and create their own.
         try {
           const [enrollments, createdSessions] = await Promise.all([
             getMySessions(token),
-            getMyTeachingSessions(token) // Sessions student created
+            getMyTeachingSessions(token)
           ]);
           
-          // Separate enrolled sessions by status
           const enrolledScheduled = enrollments.filter(e => e.status === 'scheduled');
           const enrolledInProgress = enrollments.filter(e => e.status === 'in-progress');
           const enrolledCompleted = enrollments.filter(e => e.status === 'completed');
           
-          // Separate created sessions by status
           const createdScheduled = createdSessions.filter(s => s.status === 'scheduled');
           const createdInProgress = createdSessions.filter(s => s.status === 'in-progress');
           const createdCompleted = createdSessions.filter(s => s.status === 'completed');
           
-          // Store all created sessions (scheduled + in-progress) sorted by date
           const allCreated = [...createdScheduled, ...createdInProgress].sort((a, b) => {
             const dateA = new Date(a.session_date);
             const dateB = new Date(b.session_date);
@@ -137,7 +126,6 @@ function DashboardPage() {
           });
           setScheduledSessions(allCreated);
           
-          // Show enrolled in-progress sessions (created by faculty) sorted by date
           const sortedEnrolledInProgress = [...enrolledInProgress].sort((a, b) => {
             const dateA = new Date(a.session_date);
             const dateB = new Date(b.session_date);
@@ -145,7 +133,7 @@ function DashboardPage() {
           });
           setInProgressSessions(sortedEnrolledInProgress);
           
-          // Calculate statistics - all counts include BOTH enrolled and created sessions for consistency
+          // Counts combine enrolled and self-created sessions.
           const totalInProgress = enrolledInProgress.length + createdInProgress.length;
           const totalScheduled = enrolledScheduled.length + createdScheduled.length;
           const totalCompleted = enrolledCompleted.length + createdCompleted.length;
@@ -167,13 +155,11 @@ function DashboardPage() {
           return;
         }
       } else {
-        // Admin sees all sessions
         allSessions = await getSessionDetails(token);
         upcoming = allSessions.filter(s => s.status === 'scheduled').length;
         inProgress = allSessions.filter(s => s.status === 'in-progress').length;
         const completed = allSessions.filter(s => s.status === 'completed').length;
         
-        // Update statistics for admin
         setStats({
           inProgressSessions: inProgress,
           upcomingSessions: upcoming,
@@ -182,9 +168,7 @@ function DashboardPage() {
           completedSessions: completed
         });
       }
-      // Student and faculty stats are updated in their sections above
 
-      // Load admin data if user is admin
       if (userProfile?.role === 'admin') {
         try {
           const adminToken = await currentUser.getIdToken();
@@ -215,7 +199,6 @@ function DashboardPage() {
     }
   }, [currentUser, userProfile]);
 
-  // Load dashboard data when user context is ready
   useEffect(() => {
     if (currentUser && userProfile) {
       loadDashboardData();
@@ -227,7 +210,7 @@ function DashboardPage() {
       const token = await currentUser.getIdToken();
       const enrollments = await getSessionDetailEnrollments(session.session_detail_id, token);
       
-      // Always show attendance modal (even with 0 enrollments) so user can add students
+      // Open the modal even with zero enrollments so walk-in students can be added.
       setAttendanceSession(session);
       setAttendanceRecords(enrollments.map(e => ({
         enrollment_id: e.enrollment_id,
@@ -236,9 +219,10 @@ function DashboardPage() {
         attendance: 'present'
       })));
       
-      // Load student list for manual attendance additions
       try {
-        const resp = await fetch('http://localhost:4000/api/users');
+        const resp = await fetch(`${API_BASE_URL}/users`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
         if (resp.ok) {
           const users = await resp.json();
           setStudentOptions(Array.isArray(users) ? users.filter(u => u.role === 'student') : []);
@@ -258,28 +242,25 @@ function DashboardPage() {
 
   const handleConfirmStartSession = async () => {
     try {
-      // Validate: must have at least one student
       if (attendanceRecords.length === 0) {
         toast.error('Cannot start session without any students. Please add at least one student.');
         return;
       }
 
       const token = await currentUser.getIdToken();
-      // Split attendanceRecords into new user-based attendees and existing enrollments
+      // Records with user_id but no enrollment_id were added manually in the modal.
       const newAttendees = attendanceRecords.filter(r => r.user_id && !r.enrollment_id).map(r => ({ user_id: r.user_id, attendance: r.attendance }));
       const existingAttendance = attendanceRecords.filter(r => r.enrollment_id).map(r => ({ enrollment_id: r.enrollment_id, attendance: r.attendance }));
 
-      // Create enrollments for new attendees (and set attendance) if any
       if (newAttendees.length > 0) {
         await enrollUsersInSessionBulk({ session_detail_id: attendanceSession.session_detail_id, attendees: newAttendees }, token);
       }
 
-      // Update attendance on existing enrollments
       if (existingAttendance.length > 0) {
         await updateAttendance(existingAttendance, token);
       }
 
-      // Finally mark session as in-progress
+      // Mark in-progress only after attendance has been saved.
       await updateSessionDetail(attendanceSession.session_detail_id, { status: 'in-progress' }, token);
       
       toast.success('Session started and attendance recorded');
@@ -377,7 +358,6 @@ function DashboardPage() {
     }
   };
 
-  // Show loading state
   if (loading) {
     return (
       <div className="page-container">
@@ -386,20 +366,16 @@ function DashboardPage() {
     );
   }
 
-  // Get display name with fallback
   const displayName = userProfile?.name || userProfile?.email?.split('@')[0] || 'User';
 
   return (
     <div className="page-container">
-      {/* Page Header */}
       <header className="page-header">
         <h1>👋 Welcome back, {displayName}!</h1>
         <p>Here's an overview of your simulation lab activities</p>
       </header>
 
-      {/* Statistics Cards */}
       <section className="stats-grid" aria-label="Dashboard statistics">
-        {/* Show total sessions count for students and faculty */}
         {(userProfile?.role === 'student' || userProfile?.role === 'faculty') && (
           <div className="stat-card">
             <div className="stat-icon">{userProfile?.role === 'faculty' ? '👨‍🏫' : '🎓'}</div>
@@ -412,7 +388,6 @@ function DashboardPage() {
           </div>
         )}
 
-        {/* In Progress Sessions */}
         <div className="stat-card">
           <div className="stat-icon">🔄</div>
           <div className="stat-content">
@@ -421,7 +396,6 @@ function DashboardPage() {
           </div>
         </div>
 
-        {/* Upcoming Sessions */}
         <div className="stat-card">
           <div className="stat-icon">📝</div>
           <div className="stat-content">
@@ -430,7 +404,6 @@ function DashboardPage() {
           </div>
         </div>
 
-        {/* Completed Sessions - for students and faculty */}
         {(userProfile?.role === 'student' || userProfile?.role === 'faculty') && (
           <div className="stat-card">
             <div className="stat-icon">✅</div>
@@ -441,7 +414,6 @@ function DashboardPage() {
           </div>
         )}
 
-        {/* Admin Statistics */}
         {userProfile?.role === 'admin' && (
           <>
             <div className="stat-card">
@@ -480,7 +452,6 @@ function DashboardPage() {
 
       </section>
 
-      {/* In-Progress Sessions for Students */}
       {userProfile?.role === 'student' && inProgressSessions.length > 0 && (
         <div className="scheduled-sessions-section">
           <h2>🔄 In-Progress Sessions</h2>
@@ -508,7 +479,6 @@ function DashboardPage() {
         </div>
       )}
 
-      {/* Your Scheduled Sessions for Faculty (includes both scheduled and in-progress) */}
       {userProfile?.role === 'faculty' && scheduledSessions.length > 0 && (
         <div className="scheduled-sessions-section">
           <h2>📋 Your Scheduled Sessions</h2>
@@ -569,7 +539,6 @@ function DashboardPage() {
         </div>
       )}
 
-      {/* Your Created Sessions for Students (includes both scheduled and in-progress) */}
       {userProfile?.role === 'student' && scheduledSessions.length > 0 && (
         <div className="scheduled-sessions-section">
           <h2>📝 Your Created Sessions</h2>
@@ -645,7 +614,6 @@ function DashboardPage() {
         </div>
       )}
 
-      {/* Attendance Modal */}
       {showAttendanceModal && attendanceSession && (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="attendance-modal-title">
           <div className="modal-content-dashboard">

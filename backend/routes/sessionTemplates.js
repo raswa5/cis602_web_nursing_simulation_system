@@ -1,13 +1,11 @@
-// Handle session template API requests (from sessions table)
+// Session templates (sessions table); scheduled instances live in sessionDetails.js.
 
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const { authenticateUser } = require('../middleware/auth');
 
-// Get all session templates
-// For students: only return templates where student_schedulable = TRUE
-// For faculty/admin: return all templates
+// Students only see templates with student_schedulable = TRUE.
 router.get('/', authenticateUser, async (req, res) => {
   try {
     const user_role = req.user?.role;
@@ -29,7 +27,6 @@ router.get('/', authenticateUser, async (req, res) => {
       FROM sessions
     `;
 
-    // Filter for students
     if (user_role === 'student') {
       sql += ' WHERE student_schedulable = TRUE';
     }
@@ -44,7 +41,6 @@ router.get('/', authenticateUser, async (req, res) => {
   }
 });
 
-// Get one session template by id
 router.get('/:id', authenticateUser, async (req, res) => {
   try {
     const { id } = req.params;
@@ -80,7 +76,6 @@ router.get('/:id', authenticateUser, async (req, res) => {
   }
 });
 
-// Create session template (admin/faculty only)
 router.post('/', authenticateUser, async (req, res) => {
   try {
     const user_role = req.user?.role;
@@ -135,7 +130,6 @@ router.post('/', authenticateUser, async (req, res) => {
   }
 });
 
-// Update session template (admin/faculty only)
 router.put('/:id', authenticateUser, async (req, res) => {
   try {
     const user_role = req.user?.role;
@@ -184,7 +178,6 @@ router.put('/:id', authenticateUser, async (req, res) => {
 
     const updated = await db.query('SELECT * FROM sessions WHERE session_id = ?', [id]);
     
-    // Log the changes
     const changedFields = [];
     if (name !== undefined) changedFields.push('name');
     if (description !== undefined) changedFields.push('description');
@@ -204,7 +197,6 @@ router.put('/:id', authenticateUser, async (req, res) => {
   }
 });
 
-// Delete session template (admin only)
 router.delete('/:id', authenticateUser, async (req, res) => {
   try {
     const user_role = req.user?.role;

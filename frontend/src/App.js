@@ -1,12 +1,3 @@
-/**
- * Maverick Nursing Center - Main App Component
- * Application routing and authentication wrapper
- * 
- * Route Structure:
- * - Public: /, /login, /registration-success
- * - Protected: /dashboard, /calendar, /browse, /my-sessions, /enrollments, /manage-sessions, /admin
- */
-
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
@@ -14,7 +5,6 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Layout from './components/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
 
-// Page Components
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -24,7 +14,6 @@ import AdminPage from './pages/AdminPage';
 import FeedbackPage from './pages/FeedbackPage';
 import RegistrationSuccess from './pages/RegistrationSuccess';
 
-// Feature Components
 import SessionCalendar from './components/SessionCalendar';
 import StudentEnrollment from './components/StudentEnrollment';
 import SessionManagement from './components/SessionManagement';
@@ -36,10 +25,7 @@ import SessionTemplatesPage from './pages/SessionTemplatesPage';
 import './pages/Globalstyles.css';
 import './App.css';
 
-/**
- * Protected Route Component
- * Redirects to login if user is not authenticated
- */
+// Checks authentication only; a requireRole prop is ignored, so roles must be enforced server-side.
 function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
 
@@ -58,9 +44,6 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
-/**
- * Main App Component
- */
 function App() {
   return (
     <ErrorBoundary>
@@ -91,18 +74,10 @@ function App() {
           }}
         />
         <Routes>
-          {/* ==================== PUBLIC ROUTES ==================== */}
-          
-          {/* Landing Page */}
           <Route path="/" element={<HomePage />} />
-          
-          {/* Authentication */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registration-success" element={<RegistrationSuccess />} />
 
-          {/* ==================== PROTECTED ROUTES ==================== */}
-          
-          {/* Dashboard */}
           <Route
             path="/dashboard"
             element={
@@ -114,7 +89,6 @@ function App() {
             }
           />
 
-          {/* Calendar View */}
           <Route
             path="/calendar"
             element={
@@ -126,7 +100,6 @@ function App() {
             }
           />
 
-          {/* Browse Sessions (Alternative Student View) */}
           <Route
             path="/browse"
             element={
@@ -138,7 +111,6 @@ function App() {
             }
           />
 
-          {/* My Sessions (Student View) */}
           <Route
             path="/my-sessions"
             element={
@@ -150,7 +122,6 @@ function App() {
             }
           />
 
-          {/* Feedback Management (Faculty & Admin View) */}
           <Route
             path="/feedback"
             element={
@@ -162,7 +133,6 @@ function App() {
             }
           />
 
-          {/* Student Enrollment (Comprehensive Student View) */}
           <Route
             path="/enrollments"
             element={
@@ -174,7 +144,6 @@ function App() {
             }
           />
 
-          {/* Session Management (Faculty/Admin) */}
           <Route
             path="/manage-sessions"
             element={
@@ -186,7 +155,6 @@ function App() {
             }
           />
 
-          {/* Session Templates (Faculty/Admin) */}
           <Route
             path="/session-templates"
             element={
@@ -198,7 +166,6 @@ function App() {
             }
           />
 
-          {/* User Management (Admin Only) */}
           <Route
             path="/manage-users"
             element={
@@ -210,7 +177,6 @@ function App() {
             }
           />
 
-          {/* Student Management (Admin & Faculty) */}
           <Route
             path="/manage-students"
             element={
@@ -222,7 +188,6 @@ function App() {
             }
           />
 
-          {/* Room Management (Admin Only) */}
           <Route
             path="/manage-rooms"
             element={
@@ -234,7 +199,6 @@ function App() {
             }
           />
 
-          {/* Admin Panel (Admin Only) */}
           <Route
             path="/admin"
             element={
@@ -246,9 +210,6 @@ function App() {
             }
           />
 
-          {/* ==================== CATCH ALL ==================== */}
-          
-          {/* Redirect any unknown routes to home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
