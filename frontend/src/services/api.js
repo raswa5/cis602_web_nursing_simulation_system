@@ -27,7 +27,7 @@ async function apiCall(endpoint, options = {}) {
   try {
     response = await fetch(url, fetchOptions);
   } catch (networkErr) {
-    console.error('❌ Network error calling', url, networkErr);
+    console.error('Network error calling', url, networkErr);
     throw new Error('Network error: backend unreachable or CORS blocked.');
   }
 

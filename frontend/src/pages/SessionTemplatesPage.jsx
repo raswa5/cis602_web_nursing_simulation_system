@@ -160,7 +160,7 @@ function SessionTemplatesPage() {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1>📋 Session Templates</h1>
+          <h1>Session Templates</h1>
           <p>Manage reusable session types and scenarios</p>
         </div>
       </div>
@@ -174,25 +174,25 @@ function SessionTemplatesPage() {
                   className={`filter-btn ${filterSchedulable === 'all' ? 'active' : ''}`}
                   onClick={() => { setFilterCategory('all'); setFilterSchedulable('all'); setSchedulableType('all'); }}
                 >
-                  📋 All ({templates.length})
+                  All ({templates.length})
                 </button>
                 <button 
                   className={`filter-btn ${filterSchedulable === 'schedulable' && schedulableType === 'student' ? 'active' : ''}`}
                   onClick={() => { setFilterCategory('all'); setFilterSchedulable('schedulable'); setSchedulableType('student'); }}
                 >
-                  🎓 Student Schedulable ({studentSchedulableCount})
+                  Student Schedulable ({studentSchedulableCount})
                 </button>
                 <button 
                   className={`filter-btn ${filterSchedulable === 'schedulable' && schedulableType === 'faculty' ? 'active' : ''}`}
                   onClick={() => { setFilterCategory('all'); setFilterSchedulable('schedulable'); setSchedulableType('faculty'); }}
                 >
-                  👨‍🏫 Faculty Schedulable ({facultySchedulableCount})
+                  Faculty Schedulable ({facultySchedulableCount})
                 </button>
               </div>
             </div>
 
             <button className="btn-primary" onClick={() => setShowModal(true)}>
-              ➕ Create New Template
+              Create New Template
             </button>
           </div>
 
@@ -203,7 +203,7 @@ function SessionTemplatesPage() {
                 className={`filter-btn ${filterCategory === category ? 'active' : ''}`}
                 onClick={() => setFilterCategory(category)}
               >
-                📝 {category} ({getCategoryCount(category)})
+                {category} ({getCategoryCount(category)})
               </button>
             ))}
           </div>
@@ -226,10 +226,10 @@ function SessionTemplatesPage() {
                 <h3>{template.name}</h3>
                 <div className="template-badges">
                   {template.student_schedulable && (
-                    <span className="badge badge-info">🎓 Student Schedulable</span>
+                    <span className="badge badge-info">Student Schedulable</span>
                   )}
                   {template.faculty_schedulable && (
-                    <span className="badge badge-success">👨‍🏫 Faculty Schedulable</span>
+                    <span className="badge badge-success">Faculty Schedulable</span>
                   )}
                   <span className="badge" style={{ backgroundColor: template.color }}>
                     {template.category}
@@ -246,11 +246,11 @@ function SessionTemplatesPage() {
 
               <div className="template-actions">
                 <button className="btn-secondary" onClick={() => handleEdit(template)}>
-                  ✏️ Edit
+                  Edit
                 </button>
                 {userProfile?.role === 'admin' && (
                   <button className="btn-danger" onClick={() => handleDelete(template)}>
-                    🗑️ Delete
+                    Delete
                   </button>
                 )}
               </div>
@@ -264,7 +264,7 @@ function SessionTemplatesPage() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingTemplate ? 'Edit Template' : 'Create New Template'}</h2>
-              <button className="modal-close" onClick={handleCloseModal}>×</button>
+              <button className="modal-close" onClick={handleCloseModal}>Close</button>
             </div>
 
             <form onSubmit={handleSubmit} className="template-form">

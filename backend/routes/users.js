@@ -26,7 +26,7 @@ router.get('/', authenticateUser, async (req, res) => {
     );
     res.json(users);
   } catch (error) {
-    console.error('❌ Failed to fetch users:', error);
+    console.error('Failed to fetch users:', error);
     res.status(500).json({ error: 'Failed to fetch users' });
   }
 });
@@ -40,10 +40,10 @@ router.get('/admin/users', requireAdmin, async (req, res) => {
     const users = await db.query(
       'SELECT user_id, name, email, role, department, must_change_password, temp_password_expires_at, created_at FROM users ORDER BY created_at DESC'
     );
-    console.log(`✅ User ${req.user.user_id} viewed users list`);
+    console.log(`User ${req.user.user_id} viewed users list`);
     res.json(users || []);
   } catch (error) {
-    console.error('❌ Failed to fetch users:', error);
+    console.error('Failed to fetch users:', error);
     res.status(500).json({ error: 'Failed to fetch users' });
   }
 });
@@ -56,7 +56,7 @@ router.get('/admin/faculty', requireAdmin, async (req, res) => {
     );
     res.json(faculty || []);
   } catch (error) {
-    console.error('❌ Failed to fetch faculty:', error);
+    console.error('Failed to fetch faculty:', error);
     res.status(500).json({ error: 'Failed to fetch faculty' });
   }
 });
@@ -76,7 +76,7 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
     `);
 
     if (!allStudents || allStudents.length === 0) {
-      console.log('✅ No students found');
+      console.log('No students found');
       return res.json([]);
     }
 
@@ -115,10 +115,10 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
       })
     );
     
-    console.log(`✅ User ${req.user.user_id} viewed student statistics`);
+    console.log(`User ${req.user.user_id} viewed student statistics`);
     res.json(studentsWithStats);
   } catch (error) {
-    console.error('❌ Failed to fetch student statistics:', error);
+    console.error('Failed to fetch student statistics:', error);
     console.error('Error details:', error.message);
     if (error.stack) {
       console.error('Stack trace:', error.stack);
@@ -175,11 +175,11 @@ router.delete('/admin/users/:user_id', requireAdmin, async (req, res) => {
     // Remove the SuperTokens identity only after the local delete succeeds.
     await supertokens.deleteUser(user.auth_user_id);
     
-    console.log('✅ User deleted from database:', user_id);
+    console.log('User deleted from database:', user_id);
     res.json({ message: 'User deleted successfully from database', user_id });
     
   } catch (error) {
-    console.error('❌ Delete user failed:', error);
+    console.error('Delete user failed:', error);
     res.status(500).json({ error: 'Failed to delete user' });
   }
 });
@@ -201,7 +201,7 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
       return res.status(409).json({ error: 'Email already exists', message: 'A user with this email already exists' });
     }
 
-    console.log(`✅ User ${result.user.user_id} created by ${req.user.user_id}`);
+    console.log(`User ${result.user.user_id} created by ${req.user.user_id}`);
     res.status(201).json({
       message: 'User created successfully',
       user: result.user,
@@ -209,7 +209,7 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
       ...(result.tempPassword && { tempPassword: result.tempPassword })
     });
   } catch (error) {
-    console.error('❌ Failed to create user:', error);
+    console.error('Failed to create user:', error);
     res.status(500).json({ error: 'Failed to create user' });
   }
 });
@@ -262,12 +262,12 @@ router.post('/admin/users/bulk', requireAdmin, async (req, res) => {
         ...(result.tempPassword && { tempPassword: result.tempPassword })
       });
     } catch (err) {
-      console.error(`❌ Bulk upload row ${row} failed:`, err);
+      console.error(`Bulk upload row ${row} failed:`, err);
       failed.push({ row, email: user.email, reason: 'Server error' });
     }
   }
 
-  console.log(`✅ Bulk upload by ${req.user.user_id}: ${created.length} created, ${skipped.length} skipped, ${failed.length} failed`);
+  console.log(`Bulk upload by ${req.user.user_id}: ${created.length} created, ${skipped.length} skipped, ${failed.length} failed`);
   res.json({ created, skipped, failed });
 });
 
@@ -285,10 +285,10 @@ router.post('/admin/users/:user_id/reset-password', requireAdmin, async (req, re
     }
 
     const result = await resetToTempPassword(rows[0]);
-    console.log(`✅ Temporary password issued for ${rows[0].user_id} by ${req.user.user_id}`);
+    console.log(`Temporary password issued for ${rows[0].user_id} by ${req.user.user_id}`);
     res.json({ message: 'Temporary password issued', ...result });
   } catch (error) {
-    console.error('❌ Failed to reset password:', error);
+    console.error('Failed to reset password:', error);
     res.status(500).json({ error: 'Failed to reset password' });
   }
 });
@@ -325,10 +325,10 @@ router.post('/change-password', authenticateUser, async (req, res) => {
       [req.user.user_id]
     );
 
-    console.log(`✅ User ${req.user.user_id} changed their password`);
+    console.log(`User ${req.user.user_id} changed their password`);
     res.json({ message: 'Password changed successfully' });
   } catch (error) {
-    console.error('❌ Failed to change password:', error);
+    console.error('Failed to change password:', error);
     res.status(500).json({ error: 'Failed to change password' });
   }
 });
@@ -387,7 +387,7 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
       values
     );
 
-    console.log('✅ User updated by admin:', user_id);
+    console.log('User updated by admin:', user_id);
 
     res.json({
       message: 'User updated successfully',
@@ -395,7 +395,7 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Failed to update user:', error);
+    console.error('Failed to update user:', error);
     res.status(500).json({ error: 'Failed to update user' });
   }
 });
@@ -403,10 +403,10 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
 router.post('/logout', authenticateUser, async (req, res) => {
   try {
     await req.session.revokeSession();
-    console.log(`✅ User ${req.user.user_id} logged out`);
+    console.log(`User ${req.user.user_id} logged out`);
     res.json({ message: 'Logged out successfully' });
   } catch (error) {
-    console.error('❌ Logout error:', error);
+    console.error('Logout error:', error);
     res.status(500).json({ error: 'Logout failed' });
   }
 });

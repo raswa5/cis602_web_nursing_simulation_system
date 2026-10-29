@@ -97,7 +97,7 @@ function FeedbackPage() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>📊 Session Feedback</h1>
+        <h1>Session Feedback</h1>
         <p>View and manage feedback from simulation sessions</p>
       </div>
 
@@ -107,7 +107,7 @@ function FeedbackPage() {
             className="btn-secondary back-btn"
             onClick={handleBackToList}
           >
-            ← Back to Sessions
+            Back to Sessions
           </button>
 
           <FeedbackView 
@@ -128,7 +128,7 @@ function FeedbackPage() {
                           className={`filter-btn ${facultyFilter === 'all' ? 'active' : ''}`}
                           onClick={() => setFacultyFilter('all')}
                         >
-                          👥 All Faculty
+                          All Faculty
                         </button>
                         {allFaculty.map(faculty => (
                           <button
@@ -136,7 +136,7 @@ function FeedbackPage() {
                             className={`filter-btn ${facultyFilter === faculty.name ? 'active' : ''}`}
                             onClick={() => setFacultyFilter(faculty.name)}
                           >
-                            👨‍🏫 {faculty.name}
+                            {faculty.name}
                           </button>
                         ))}
                       </div>
@@ -147,19 +147,19 @@ function FeedbackPage() {
                         className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
                         onClick={() => setFilter('all')}
                       >
-                        📋 All
+                        All
                       </button>
                       <button
                         className={`filter-btn ${filter === 'has-feedback' ? 'active' : ''}`}
                         onClick={() => setFilter('has-feedback')}
                       >
-                        ✅ Has Feedback
+                        Has Feedback
                       </button>
                       <button
                         className={`filter-btn ${filter === 'no-feedback' ? 'active' : ''}`}
                         onClick={() => setFilter('no-feedback')}
                       >
-                        ⏳ No Feedback
+                        No Feedback
                       </button>
                     </div>
                   </div>
@@ -204,15 +204,15 @@ function FeedbackPage() {
                         <p><strong>Feedback Received:</strong> {session.feedback_count} of {session.enrolled_count}</p>
                         {session.feedback_count > 0 && session.unread_count === 0 ? (
                           <span className="feedback-indicator has-feedback">
-                            ✅ Feedback Read ({session.feedback_count})
+                            Feedback Read ({session.feedback_count})
                           </span>
                         ) : session.feedback_count > 0 ? (
                           <span className="feedback-indicator unread-feedback">
-                            📝 Unread Feedback ({session.unread_count})
+                            Unread Feedback ({session.unread_count})
                           </span>
                         ) : (
                           <span className="feedback-indicator no-feedback">
-                            📝 No Feedback Yet
+                            No Feedback Yet
                           </span>
                         )}
                       </div>

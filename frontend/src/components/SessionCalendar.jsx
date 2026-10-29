@@ -98,7 +98,7 @@ function SessionCalendar() {
     return (
       <div className="page-container">
         <div className="page-header">
-          <h1>📅 Simulation Lab Schedule</h1>
+          <h1>Simulation Lab Schedule</h1>
           <p>View all simulation sessions in calendar format</p>
         </div>
         <div className="error-message">
@@ -115,7 +115,7 @@ function SessionCalendar() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>📅 Calendar View</h1>
+        <h1>Calendar View</h1>
         <p>View all simulation sessions in calendar format</p>
       </div>
 
@@ -163,18 +163,18 @@ function SessionCalendar() {
       {selectedSession && (
         <div className="modal-overlay" onClick={closeModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={closeModal}>×</button>
+            <button className="modal-close" onClick={closeModal}>Close</button>
             
             <h2>{selectedSession.title}</h2>
             
             <div className="modal-details">
               <div className="detail-row">
-                <strong>📅 Date:</strong>
+                <strong>Date:</strong>
                 <span>{new Date(selectedSession.start).toLocaleDateString()}</span>
               </div>
               
               <div className="detail-row">
-                <strong>⏰ Time:</strong>
+                <strong>Time:</strong>
                 <span>
                   {new Date(selectedSession.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   {' - '}
@@ -183,35 +183,35 @@ function SessionCalendar() {
               </div>
               
               <div className="detail-row">
-                <strong>🏫 Rooms:</strong>
+                <strong>Rooms:</strong>
                 <span>{selectedSession.rooms || 'TBA'}</span>
               </div>
               
               <div className="detail-row">
-                <strong>👨‍🏫 Instructor:</strong>
+                <strong>Instructor:</strong>
                 <span>{selectedSession.instructor || 'TBA'}</span>
               </div>
               
               <div className="detail-row">
-                <strong>📊 Status:</strong>
+                <strong>Status:</strong>
                 <span className={`badge badge-status-${selectedSession.status}`}>
                   {selectedSession.status}
                 </span>
               </div>
               
               <div className="detail-row">
-                <strong>🏷️ Category:</strong>
+                <strong>Category:</strong>
                 <span>{selectedSession.category}</span>
               </div>
               
               <div className="detail-row">
-                <strong>👥 Max Students:</strong>
+                <strong>Max Students:</strong>
                 <span>{selectedSession.maxStudents}</span>
               </div>
               
               {selectedSession.description && (
                 <div className="detail-row scenario">
-                  <strong>📝 Description:</strong>
+                  <strong>Description:</strong>
                   <p>{selectedSession.description}</p>
                 </div>
               )}

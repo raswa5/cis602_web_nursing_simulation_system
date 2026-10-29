@@ -6,7 +6,7 @@ const {
   get1HourReminderTemplate,
 } = require('../config/emailTemplates');
 
-const APP_NAME = process.env.APP_NAME || 'Nursing_simulation_system';
+const APP_NAME = process.env.APP_NAME || 'Nursing Simulation System';
 
 // Timers are in-memory only; pending reminders are lost if the server restarts.
 const scheduleReminderEmails = (enrollmentData) => {
@@ -23,14 +23,14 @@ const scheduleReminderEmails = (enrollmentData) => {
     setTimeout(async () => {
       try {
         await send24HourReminder(enrollmentData);
-        console.log(`📧 24-hour student reminder sent for enrollment ${enrollmentData.enrollment_id}`);
+        console.log(`24-hour student reminder sent for enrollment ${enrollmentData.enrollment_id}`);
 
         if (enrollmentData.instructor_email) {
           await sendInstructor24HourReminder(enrollmentData);
-          console.log(`📧 24-hour instructor reminder sent for session ${enrollmentData.session_title}`);
+          console.log(`24-hour instructor reminder sent for session ${enrollmentData.session_title}`);
         }
       } catch (error) {
-        console.error(`❌ Failed to send 24-hour reminders for enrollment ${enrollmentData.enrollment_id}:`, error);
+        console.error(`Failed to send 24-hour reminders for enrollment ${enrollmentData.enrollment_id}:`, error);
       }
     }, delay24h);
   }
@@ -41,14 +41,14 @@ const scheduleReminderEmails = (enrollmentData) => {
     setTimeout(async () => {
       try {
         await send1HourReminder(enrollmentData);
-        console.log(`📧 1-hour student reminder sent for enrollment ${enrollmentData.enrollment_id}`);
+        console.log(`1-hour student reminder sent for enrollment ${enrollmentData.enrollment_id}`);
 
         if (enrollmentData.instructor_email) {
           await sendInstructor1HourReminder(enrollmentData);
-          console.log(`📧 1-hour instructor reminder sent for session ${enrollmentData.session_title}`);
+          console.log(`1-hour instructor reminder sent for session ${enrollmentData.session_title}`);
         }
       } catch (error) {
-        console.error(`❌ Failed to send 1-hour reminders for enrollment ${enrollmentData.enrollment_id}:`, error);
+        console.error(`Failed to send 1-hour reminders for enrollment ${enrollmentData.enrollment_id}:`, error);
       }
     }, delay1h);
   }
@@ -95,7 +95,7 @@ const send1HourReminder = async (enrollmentData) => {
 // Sent immediately when a student enrolls.
 const sendInstructorNotification = async (enrollmentData) => {
   try {
-  const subject = `👥 New Student Enrollment: ${enrollmentData.session_title}`;
+  const subject = `New Student Enrollment: ${enrollmentData.session_title}`;
 
   const html = `
     <!DOCTYPE html>
@@ -115,7 +115,7 @@ const sendInstructorNotification = async (enrollmentData) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>👥 New Enrollment</h1>
+          <h1>New Enrollment</h1>
           <h2>Student Joined Your Session!</h2>
         </div>
 
@@ -126,11 +126,11 @@ const sendInstructorNotification = async (enrollmentData) => {
 
           <div class="student-info">
             <h3>${enrollmentData.session_title}</h3>
-            <p><strong>👤 Student:</strong> ${enrollmentData.student_name}</p>
-            <p><strong>📧 Email:</strong> ${enrollmentData.student_email}</p>
-            <p><strong>📅 Date:</strong> ${new Date(enrollmentData.session_start).toLocaleDateString()}</p>
-            <p><strong>🕐 Time:</strong> ${new Date(enrollmentData.session_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-            <p><strong>🏢 Room:</strong> ${enrollmentData.room_name}</p>
+            <p><strong>Student:</strong> ${enrollmentData.student_name}</p>
+            <p><strong>Email:</strong> ${enrollmentData.student_email}</p>
+            <p><strong>Date:</strong> ${new Date(enrollmentData.session_start).toLocaleDateString()}</p>
+            <p><strong>Time:</strong> ${new Date(enrollmentData.session_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+            <p><strong>Room:</strong> ${enrollmentData.room_name}</p>
           </div>
 
           <p>The student will receive automated reminder emails at 24 hours and 1 hour before the session.</p>
@@ -152,12 +152,12 @@ const sendInstructorNotification = async (enrollmentData) => {
     html,
   });
   } catch (error) {
-    console.error('❌ Instructor notification failed:', error);
+    console.error('Instructor notification failed:', error);
   }
 };
 
 const sendInstructor24HourReminder = async (enrollmentData) => {
-  const subject = `⏰ 24-Hour Reminder: ${enrollmentData.session_title} Tomorrow`;
+  const subject = `24-Hour Reminder: ${enrollmentData.session_title} Tomorrow`;
 
   const html = `
     <!DOCTYPE html>
@@ -179,7 +179,7 @@ const sendInstructor24HourReminder = async (enrollmentData) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>⏰ Session Reminder</h1>
+          <h1>Session Reminder</h1>
           <h2>Your Session is Tomorrow!</h2>
         </div>
 
@@ -190,25 +190,25 @@ const sendInstructor24HourReminder = async (enrollmentData) => {
 
           <div class="session-details">
             <h3>${enrollmentData.session_title}</h3>
-            <p><strong>📅 Date:</strong> ${new Date(enrollmentData.session_start).toLocaleDateString()}</p>
-            <p><strong>🕐 Time:</strong> ${new Date(enrollmentData.session_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-            <p><strong>🏢 Room:</strong> ${enrollmentData.room_name}</p>
+            <p><strong>Date:</strong> ${new Date(enrollmentData.session_start).toLocaleDateString()}</p>
+            <p><strong>Time:</strong> ${new Date(enrollmentData.session_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+            <p><strong>Room:</strong> ${enrollmentData.room_name}</p>
           </div>
 
           <div class="preparation">
-            <h4>📋 Pre-Session Checklist:</h4>
+            <h4>Pre-Session Checklist:</h4>
             <ul>
-              <li>✅ Verify all equipment is ready and functional</li>
-              <li>✅ Review student enrollment list and materials</li>
-              <li>✅ Prepare session objectives and scenarios</li>
-              <li>✅ Ensure room is set up and accessible</li>
-              <li>✅ Check emergency equipment and procedures</li>
+              <li>Verify all equipment is ready and functional</li>
+              <li>Review student enrollment list and materials</li>
+              <li>Prepare session objectives and scenarios</li>
+              <li>Ensure room is set up and accessible</li>
+              <li>Check emergency equipment and procedures</li>
             </ul>
           </div>
 
           <p>You'll receive one final reminder 1 hour before the session.</p>
 
-          <p class="highlight">Prepare to deliver an exceptional learning experience! 📚🏆</p>
+          <p class="highlight">Prepare to deliver an exceptional learning experience!</p>
         </div>
 
         <div class="footer">
@@ -227,7 +227,7 @@ const sendInstructor24HourReminder = async (enrollmentData) => {
 };
 
 const sendInstructor1HourReminder = async (enrollmentData) => {
-  const subject = `🚨 Final Reminder: ${enrollmentData.session_title} in 1 Hour!`;
+  const subject = `Final Reminder: ${enrollmentData.session_title} in 1 Hour!`;
 
   const html = `
     <!DOCTYPE html>
@@ -251,7 +251,7 @@ const sendInstructor1HourReminder = async (enrollmentData) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>🚨 FINAL REMINDER</h1>
+          <h1>FINAL REMINDER</h1>
           <h2>Your Session Starts in 1 Hour!</h2>
         </div>
 
@@ -259,31 +259,31 @@ const sendInstructor1HourReminder = async (enrollmentData) => {
           <p>Hi <strong>${enrollmentData.instructor_name}</strong>,</p>
 
           <div class="urgent">
-            <div class="countdown">⏰ 1 HOUR REMAINING ⏰</div>
+            <div class="countdown">1 HOUR REMAINING</div>
             <strong>Your simulation session begins soon!</strong>
           </div>
 
           <div class="session-details">
             <h3>${enrollmentData.session_title}</h3>
-            <p><strong>📅 Date:</strong> ${new Date(enrollmentData.session_start).toLocaleDateString()}</p>
-            <p><strong>🕐 Time:</strong> ${new Date(enrollmentData.session_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-            <p><strong>🏢 Room:</strong> ${enrollmentData.room_name}</p>
+            <p><strong>Date:</strong> ${new Date(enrollmentData.session_start).toLocaleDateString()}</p>
+            <p><strong>Time:</strong> ${new Date(enrollmentData.session_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+            <p><strong>Room:</strong> ${enrollmentData.room_name}</p>
           </div>
 
           <div class="checklist">
-            <h4>🏥 Final Session Preparation:</h4>
+            <h4>Final Session Preparation:</h4>
             <ul>
-              <li>🏃‍♂️ Head to the simulation center now</li>
-              <li>📝 Do a final equipment check</li>
-              <li>👥 Greet arriving students and verify attendance</li>
-              <li>📱 Ensure all monitoring systems are operational</li>
-              <li>🩺 Review emergency protocols one final time</li>
+              <li>Head to the simulation center now</li>
+              <li>Do a final equipment check</li>
+              <li>Greet arriving students and verify attendance</li>
+              <li>Ensure all monitoring systems are operational</li>
+              <li>Review emergency protocols one final time</li>
             </ul>
           </div>
 
           <p>You're about to facilitate an important learning experience. Make it count!</p>
 
-          <p class="highlight">Time to inspire the next generation of nurses! 🌟🏥</p>
+          <p class="highlight">Time to inspire the next generation of nurses!</p>
         </div>
 
         <div class="footer">

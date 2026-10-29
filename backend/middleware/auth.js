@@ -44,7 +44,7 @@ function authenticateUser(req, res, next) {
       next();
 
     } catch (error) {
-      console.error('❌ Authentication error:', error);
+      console.error('Authentication error:', error);
       res.status(500).json({ error: 'Authentication failed' });
     }
   });

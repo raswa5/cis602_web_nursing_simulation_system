@@ -58,14 +58,14 @@ async function waitForDb({ retries = 30, delayMs = 2000 } = {}) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       await db.query('SELECT 1');
-      console.log(`✅ MySQL connected to database: ${db.config.connectionConfig.database}`);
+      console.log(`MySQL connected to database: ${db.config.connectionConfig.database}`);
       break;
     } catch (err) {
       if (attempt === retries) {
-        console.error('❌ Database connection failed. Check DB_* settings in .env and that MySQL is running.');
+        console.error('Database connection failed. Check DB_* settings in .env and that MySQL is running.');
         process.exit(1);
       }
-      console.log(`⏳ Waiting for MySQL (${attempt}/${retries}): ${err.code || err.message}`);
+      console.log(`Waiting for MySQL (${attempt}/${retries}): ${err.code || err.message}`);
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }
@@ -76,7 +76,7 @@ async function waitForDb({ retries = 30, delayMs = 2000 } = {}) {
   const present = new Set(rows.map((r) => r.name));
   const missing = REQUIRED_TABLES.filter((t) => !present.has(t));
   if (missing.length > 0) {
-    console.error(`❌ Database schema incomplete, missing tables: ${missing.join(', ')}. Load database/create.sql (or run \`make reset\`).`);
+    console.error(`Database schema incomplete, missing tables: ${missing.join(', ')}. Load database/create.sql (or run \`make reset\`).`);
     process.exit(1);
   }
 
@@ -87,7 +87,7 @@ async function waitForDb({ retries = 30, delayMs = 2000 } = {}) {
     );
     if (found.length === 0) {
       await db.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`);
-      console.log(`🛠️  Added column ${table}.${column}`);
+      console.log(`Added column ${table}.${column}`);
     }
   }
 }

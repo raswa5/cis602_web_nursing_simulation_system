@@ -71,10 +71,10 @@ router.get('/', authenticateUser, async (req, res) => {
       sd.rooms = rooms || [];
     }
 
-    console.log(`✅ User ${req.user.user_id} viewed sessions`);
+    console.log(`User ${req.user.user_id} viewed sessions`);
     res.json(sessionDetails || []);
   } catch (error) {
-    console.error('❌ Fetch session details error:', error);
+    console.error('Fetch session details error:', error);
     res.status(500).json({ error: 'Failed to fetch session details' });
   }
 });
@@ -135,17 +135,17 @@ router.get('/:id', authenticateUser, async (req, res) => {
 
     sessionDetail.rooms = rooms || [];
 
-    console.log(`✅ User ${req.user.user_id} viewed session page`);
+    console.log(`User ${req.user.user_id} viewed session page`);
     res.json(sessionDetail);
   } catch (error) {
-    console.error('❌ Get session detail error:', error);
+    console.error('Get session detail error:', error);
     res.status(500).json({ error: 'Failed to fetch session detail' });
   }
 });
 
 router.post('/', authenticateUser, async (req, res) => {
   try {
-    console.log('🔵 POST /api/session-details - Creating new session detail:', req.body);
+    console.log('POST /api/session-details - Creating new session detail:', req.body);
     
     const {
       session_id,
@@ -181,7 +181,7 @@ router.post('/', authenticateUser, async (req, res) => {
     }
 
     // Reject overlaps with any non-cancelled session on the same date, per room and per instructor.
-    console.log('🔍 Checking conflicts for rooms:', rooms);
+    console.log('Checking conflicts for rooms:', rooms);
 
     for (const room of rooms) {
       const { room_id, room_purpose } = room;
@@ -213,7 +213,7 @@ router.post('/', authenticateUser, async (req, res) => {
       `, [room_id, session_date, end_time, start_time, end_time, start_time, start_time, end_time]);
 
       if (roomConflicts && roomConflicts.length > 0) {
-        console.log('❌ BLOCKING: Room conflict detected!', roomConflicts[0]);
+        console.log('BLOCKING: Room conflict detected!', roomConflicts[0]);
         return res.status(409).json({
           error: 'Room conflict detected',
           message: `Room "${roomConflicts[0].room_name}" (${roomConflicts[0].room_purpose}) is already booked from ${roomConflicts[0].start_time} to ${roomConflicts[0].end_time} for session "${roomConflicts[0].session_name}"`,
@@ -221,7 +221,7 @@ router.post('/', authenticateUser, async (req, res) => {
         });
       }
     }
-    console.log('✅ No room conflicts - proceeding');
+    console.log('No room conflicts - proceeding');
 
     if (session_user_id) {
       const instructorConflicts = await db.query(`
@@ -245,7 +245,7 @@ router.post('/', authenticateUser, async (req, res) => {
       `, [session_user_id, session_date, end_time, start_time, end_time, start_time, start_time, end_time]);
 
       if (instructorConflicts && instructorConflicts.length > 0) {
-        console.log('❌ BLOCKING: Instructor conflict detected!', instructorConflicts[0]);
+        console.log('BLOCKING: Instructor conflict detected!', instructorConflicts[0]);
         return res.status(409).json({
           error: 'Instructor conflict detected',
           message: `Instructor "${instructorConflicts[0].instructor_name}" is already teaching from ${instructorConflicts[0].start_time} to ${instructorConflicts[0].end_time} for session "${instructorConflicts[0].session_name}"`,
@@ -253,7 +253,7 @@ router.post('/', authenticateUser, async (req, res) => {
         });
       }
     }
-    console.log('✅ No instructor conflicts - proceeding');
+    console.log('No instructor conflicts - proceeding');
 
     const tx = await db.beginTransaction();
 
@@ -319,7 +319,7 @@ router.post('/', authenticateUser, async (req, res) => {
       throw err;
     }
   } catch (error) {
-    console.error('❌ Create session detail error:', error);
+    console.error('Create session detail error:', error);
     res.status(500).json({ error: 'Failed to create session detail' });
   }
 });
@@ -507,7 +507,7 @@ router.put('/:id', authenticateUser, async (req, res) => {
       updatedDetail.rooms = updatedRooms || [];
 
       if (newStatus !== current.status) {
-        console.log(`✅ Session status updated: ${id} (${current.status} → ${newStatus}) by ${req.user.user_id}`);
+        console.log(`Session status updated: ${id} (${current.status} -> ${newStatus}) by ${req.user.user_id}`);
       }
 
       res.json(updatedDetail);
@@ -516,7 +516,7 @@ router.put('/:id', authenticateUser, async (req, res) => {
       throw err;
     }
   } catch (error) {
-    console.error('❌ Update session detail error:', error);
+    console.error('Update session detail error:', error);
     res.status(500).json({ error: 'Failed to update session detail' });
   }
 });
@@ -550,14 +550,14 @@ router.delete('/:id', authenticateUser, async (req, res) => {
       }
 
       await tx.commit();
-      console.log(`✅ Session detail deleted: ${id} by ${req.user.user_id}`);
+      console.log(`Session detail deleted: ${id} by ${req.user.user_id}`);
       res.json({ message: 'Session detail deleted successfully', session_detail_id: id });
     } catch (err) {
       await tx.rollback();
       throw err;
     }
   } catch (error) {
-    console.error('❌ Delete session detail error:', error);
+    console.error('Delete session detail error:', error);
     res.status(500).json({ error: 'Failed to delete session detail' });
   }
 });
@@ -591,7 +591,7 @@ router.get('/:id/enrollments', authenticateUser, async (req, res) => {
 
     res.json(enrollments || []);
   } catch (error) {
-    console.error('❌ Get session detail enrollments error:', error);
+    console.error('Get session detail enrollments error:', error);
     res.status(500).json({ error: 'Failed to fetch session detail enrollments' });
   }
 });
@@ -619,7 +619,7 @@ router.patch('/:id/complete', authenticateUser, async (req, res) => {
 
     res.json({ message: 'Session marked as complete', session_detail_id: id });
   } catch (error) {
-    console.error('❌ Complete session error:', error);
+    console.error('Complete session error:', error);
     res.status(500).json({ error: 'Failed to mark session as complete' });
   }
 });

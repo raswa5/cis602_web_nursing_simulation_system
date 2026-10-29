@@ -15,16 +15,16 @@ const transporter = nodemailer.createTransport({
 const verifyEmailConfig = async () => {
   try {
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.log('📧 Email service not configured (missing credentials)');
+      console.log('Email service not configured (missing credentials)');
       return false;
     }
 
     await transporter.verify();
-    console.log('📧 Email service is ready');
+    console.log('Email service is ready');
     return true;
   } catch (error) {
-    console.error('❌ Email service configuration error:', error.message);
-    console.log('📧 Email notifications will be disabled');
+    console.error('Email service configuration error:', error.message);
+    console.log('Email notifications will be disabled');
     return false;
   }
 };
@@ -33,7 +33,7 @@ const verifyEmailConfig = async () => {
 const sendEmail = async ({ to, subject, html, text }) => {
   try {
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.log('📧 Email not sent - service not configured');
+      console.log('Email not sent - service not configured');
       return { success: false, reason: 'not_configured' };
     }
 
@@ -46,10 +46,10 @@ const sendEmail = async ({ to, subject, html, text }) => {
     };
 
     const info = await transporter.sendMail(mailOptions);
-    console.log('📧 Email sent successfully:', info.messageId);
+    console.log('Email sent successfully:', info.messageId);
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    console.error('❌ Email send error:', error.message);
+    console.error('Email send error:', error.message);
     return { success: false, error: error.message };
   }
 };

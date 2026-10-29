@@ -83,7 +83,7 @@ function LoginPage() {
     <div className="login-page">
       <div className="login-container">
         <div className="login-header">
-          <h1>Nursing_simulation_system</h1>
+          <h1>Nursing Simulation System</h1>
           <p>Healthcare Simulation Scheduling Platform</p>
           <Link to="/" className="back-to-home-link">Back to Home</Link>
         </div>

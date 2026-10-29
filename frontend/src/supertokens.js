@@ -6,7 +6,7 @@ const apiDomain = process.env.REACT_APP_API_URL || 'http://localhost:4000';
 
 SuperTokens.init({
   appInfo: {
-    appName: 'Nursing_simulation_system',
+    appName: 'Nursing Simulation System',
     apiDomain,
     websiteDomain: window.location.origin,
     apiBasePath: '/auth',

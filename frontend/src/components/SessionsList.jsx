@@ -36,7 +36,7 @@ export default function SessionsList() {
     try {
       const token = await currentUser.getIdToken();
       await enrollInSession(sessionId, token);
-      setMsg('✅ Enrolled successfully!');
+      setMsg('Enrolled successfully!');
     } catch (err) {
       console.error(err);
       setMsg(err.message || 'Enrollment failed');
@@ -54,12 +54,12 @@ export default function SessionsList() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>📋 Available Sessions</h1>
+        <h1>Available Sessions</h1>
         <p>Browse and enroll in simulation sessions</p>
       </div>
 
       {msg && (
-        <div className={msg.includes('✅') ? 'success-message' : 'error-message'} 
+        <div className={msg === 'Enrolled successfully!' ? 'success-message' : 'error-message'} 
              style={{ marginBottom: '20px', padding: '12px', borderRadius: '8px' }}>
           {msg}
         </div>
@@ -87,17 +87,17 @@ export default function SessionsList() {
                   {s.title}
                 </h3>
                 <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '5px' }}>
-                  📝 {s.session_date?.split('T')[0] || s.session_date} • 
-                  ⏰ {s.start_time}–{s.end_time}
+                  {s.session_date?.split('T')[0] || s.session_date} • 
+                  {s.start_time}–{s.end_time}
                 </div>
                 <div style={{ fontSize: '14px', color: '#6b7280' }}>
-                  📊 Status: <span className={`badge badge-status-${s.status}`}>
+                  Status: <span className={`badge badge-status-${s.status}`}>
                     {s.status}
                   </span>
                 </div>
                 {s.room_name && (
                   <div style={{ fontSize: '14px', color: '#6b7280', marginTop: '5px' }}>
-                    🏫 Room: {s.room_name}
+                    Room: {s.room_name}
                   </div>
                 )}
               </div>

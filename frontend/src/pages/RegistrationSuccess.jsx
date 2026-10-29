@@ -19,29 +19,28 @@ function RegistrationSuccess() {
   return (
     <div className="registration-success-page">
       <div className="success-container">
-        <div className="success-icon">✅</div>
         
         <div className="page-header">
           <h1>Registration Successful!</h1>
-          <p>Thank you for signing up for Nursing_simulation_system</p>
+          <p>Thank you for signing up for Nursing Simulation System</p>
         </div>
         
         <div className="success-content">
           <div className="info-card">
-            <h3>📧 Check Your Email!</h3>
+            <h3>Check Your Email!</h3>
             <p>You should receive a welcome email shortly with login instructions and your portal access link.</p>
             <p>The email will be sent to: <strong>{userProfile?.email || 'your registered email'}</strong></p>
           </div>
 
           <div className="info-card">
-            <h3>🚀 Ready to Login?</h3>
+            <h3>Ready to Login?</h3>
             <p>
               Once you receive the welcome email, you can immediately log in to the portal
             </p>
           </div>
 
           <div className="info-card">
-            <h3>💬 Questions?</h3>
+            <h3>Questions?</h3>
             <p>
               If you have any questions or need immediate assistance, 
               please contact our support team at:
@@ -59,7 +58,7 @@ function RegistrationSuccess() {
         </div>
 
         <div className="footer-note">
-          <p><strong>Welcome to Nursing_simulation_system!</strong> </p>
+          <p><strong>Welcome to Nursing Simulation System!</strong> </p>
           <p>You can now access all the features of our simulation training portal.</p>
         </div>
       </div>

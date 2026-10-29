@@ -13,7 +13,7 @@ const SEED_PREFIX = 'seed-';
 async function seedDemoUsers() {
   const password = process.env.DEMO_USER_PASSWORD;
   if (!password) {
-    console.error('❌ SEED_DEMO_USERS=true but DEMO_USER_PASSWORD is empty; skipping demo accounts');
+    console.error('SEED_DEMO_USERS=true but DEMO_USER_PASSWORD is empty; skipping demo accounts');
     return;
   }
 
@@ -35,12 +35,12 @@ async function seedDemoUsers() {
     }
 
     if (!authUserId) {
-      console.error(`❌ Could not create demo login for ${user.email}: ${result.status}`);
+      console.error(`Could not create demo login for ${user.email}: ${result.status}`);
       continue;
     }
 
     await db.query('UPDATE users SET auth_user_id = ? WHERE user_id = ?', [authUserId, user.user_id]);
-    console.log(`👤 Demo login ready: ${user.email} (${user.role})`);
+    console.log(`Demo login ready: ${user.email} (${user.role})`);
   }
 }
 

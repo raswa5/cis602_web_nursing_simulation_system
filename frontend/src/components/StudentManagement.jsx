@@ -41,7 +41,7 @@ function StudentManagement() {
       const data = await response.json();
       setStudents(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.error('❌ Load students error:', err);
+      console.error('Load students error:', err);
       const errorMessage = err.message || 'Failed to load students';
       setError(errorMessage);
       toast.error(errorMessage);
@@ -186,21 +186,19 @@ function StudentManagement() {
     <div className="student-management">
       <div className="student-header">
         <div className="header-content">
-          <h1>🏛️ Student Management</h1>
+          <h1>Student Management</h1>
           <p>Monitor student enrollments, attendance, and feedback</p>
         </div>
       </div>
 
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon">👥</div>
           <div className="stat-content">
             <div className="stat-label">Total Students</div>
             <div className="stat-value">{stats.total}</div>
           </div>
         </div>
         <div className="stat-card">
-          <div className="stat-icon">✔️</div>
           <div className="stat-content">
             <div className="stat-label">Active Students</div>
             <div className="stat-value">{stats.active}</div>
@@ -225,19 +223,19 @@ function StudentManagement() {
               className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
               onClick={() => setStatusFilter('all')}
             >
-              👥 All ({students.length})
+              All ({students.length})
             </button>
             <button
               className={`filter-btn ${statusFilter === 'active' ? 'active' : ''}`}
               onClick={() => setStatusFilter('active')}
             >
-              ✔ Active ({activeCount})
+              Active ({activeCount})
             </button>
             <button
               className={`filter-btn ${statusFilter === 'inactive' ? 'active' : ''}`}
               onClick={() => setStatusFilter('inactive')}
             >
-              ✗ Inactive ({inactiveCount})
+              Inactive ({inactiveCount})
             </button>
           </div>
         </div>
@@ -300,7 +298,7 @@ function StudentManagement() {
                         onClick={() => setShowDetails(student)}
                         title="View Student Details"
                       >
-                        👁️
+                        View
                       </button>
                     </td>
                   </tr>
@@ -319,7 +317,7 @@ function StudentManagement() {
       {showDetails && (
         <div className="modal-overlay" onClick={() => setShowDetails(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setShowDetails(null)}>✕</button>
+            <button className="modal-close" onClick={() => setShowDetails(null)}>Close</button>
             <div className="modal-header">
               <h2>{showDetails.name}</h2>
               <span className="user-id">{showDetails.user_id}</span>

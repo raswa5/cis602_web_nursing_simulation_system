@@ -130,7 +130,7 @@ function StudentEnrollment() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>🎓 Student Enrollment</h1>
+        <h1>Student Enrollment</h1>
         <p>Browse and enroll in available simulation sessions</p>
       </div>
 
@@ -170,29 +170,29 @@ function StudentEnrollment() {
 
               <div className="card-body">
                 <div className="info-row">
-                  <span className="icon">📝</span>
+                  <span className="icon">Date:</span>
                   <span>{formatDate(session.session_date)}</span>
                 </div>
 
                 <div className="info-row">
-                  <span className="icon">⏰</span>
+                  <span className="icon">Time:</span>
                   <span>
                     {formatTime(session.start_time)} - {formatTime(session.end_time)}
                   </span>
                 </div>
 
                 <div className="info-row">
-                  <span className="icon">🏫</span>
+                  <span className="icon">Room:</span>
                   <span>{session.rooms?.map(r => r.room_name).join(', ') || 'TBA'}</span>
                 </div>
 
                 <div className="info-row">
-                  <span className="icon">👨‍🏫</span>
+                  <span className="icon">Instructor:</span>
                   <span>{session.instructor_name || 'TBA'}</span>
                 </div>
 
                 <div className="info-row">
-                  <span className="icon">👥</span>
+                  <span className="icon">Capacity:</span>
                   <span>Max: {session.max_students} students</span>
                 </div>
 
@@ -211,7 +211,7 @@ function StudentEnrollment() {
                       className="btn-enrolled"
                       onClick={() => handleUnenroll(session.session_detail_id)}
                     >
-                      ✓ Enrolled - Click to Unenroll
+                      Enrolled - Click to Unenroll
                     </button>
                   ) : (
                     <button

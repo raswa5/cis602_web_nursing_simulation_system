@@ -21,7 +21,7 @@ function initSuperTokens() {
       apiKey,
     },
     appInfo: {
-      appName: process.env.APP_NAME || 'Nursing_simulation_system',
+      appName: process.env.APP_NAME || 'Nursing Simulation System',
       apiDomain: process.env.API_DOMAIN || 'http://localhost:4000',
       websiteDomain: process.env.WEBSITE_DOMAIN || 'http://localhost:3000',
       apiBasePath: '/auth',
@@ -117,7 +117,7 @@ function initSuperTokens() {
                     html: welcomeTemplate.html
                   });
                 } catch (emailError) {
-                  console.error('❌ Failed to send welcome email:', emailError);
+                  console.error('Failed to send welcome email:', emailError);
                 }
               }
 

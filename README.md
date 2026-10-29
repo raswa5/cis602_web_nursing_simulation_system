@@ -83,7 +83,7 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 - Existing emails and invalid rows are skipped and reported; the rest are created.
 - Each new user is emailed a temporary password (valid `TEMP_PASSWORD_DAYS`, default 7) and must set a
   new password at first sign-in. If email is not configured, the admin is shown the temporary passwords once.
-- The 🔑 button on a user issues a new temporary password (e.g. after it expired).
+- The button on a user issues a new temporary password (e.g. after it expired).
 
 ## Commands
 

@@ -244,7 +244,7 @@ function BrowseSessionsPage() {
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1>📚 Browse Sessions</h1>
+        <h1>Browse Sessions</h1>
         <p>Find and enroll in available simulation sessions</p>
       </header>
 
@@ -255,7 +255,7 @@ function BrowseSessionsPage() {
             <p>Create a VR or Exam session at a time that works for you</p>
           </div>
           <button className="btn-primary" onClick={handleOpenCreateModal}>
-            ➕ Create New Session
+            Create New Session
           </button>
         </div>
       )}
@@ -283,11 +283,11 @@ function BrowseSessionsPage() {
               </div>
 
               <div className="session-details">
-                <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                <p><strong>👨‍🏫 Instructor:</strong> {session.instructor_name}</p>
-                <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                <p><strong>👥 Capacity:</strong> {session.enrolled_count}/{session.max_students}</p>
+                <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                <p><strong>Capacity:</strong> {session.enrolled_count}/{session.max_students}</p>
               </div>
 
               <div className="session-description">
@@ -314,7 +314,7 @@ function BrowseSessionsPage() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Schedule Your Session</h2>
-              <button className="modal-close" onClick={handleCloseCreateModal}>×</button>
+              <button className="modal-close" onClick={handleCloseCreateModal}>Close</button>
             </div>
 
             <form onSubmit={handleCreateSession} className="create-session-form">

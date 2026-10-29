@@ -68,7 +68,7 @@ async function createAccount({ name, email, role, department, password, tempPass
     return { status: 'OK', user: { user_id: userId, name, email, role, department } };
   } catch (err) {
     await supertokens.deleteUser(signUp.user.id).catch((e) =>
-      console.error('❌ Failed to remove orphaned SuperTokens user:', e.message)
+      console.error('Failed to remove orphaned SuperTokens user:', e.message)
     );
     throw err;
   }

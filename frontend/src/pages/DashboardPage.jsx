@@ -371,14 +371,13 @@ function DashboardPage() {
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1>👋 Welcome back, {displayName}!</h1>
+        <h1>Welcome back, {displayName}!</h1>
         <p>Here's an overview of your simulation lab activities</p>
       </header>
 
       <section className="stats-grid" aria-label="Dashboard statistics">
         {(userProfile?.role === 'student' || userProfile?.role === 'faculty') && (
           <div className="stat-card">
-            <div className="stat-icon">{userProfile?.role === 'faculty' ? '👨‍🏫' : '🎓'}</div>
             <div className="stat-content">
               <div className="stat-number">{stats.myEnrollments}</div>
               <div className="stat-label">
@@ -389,7 +388,6 @@ function DashboardPage() {
         )}
 
         <div className="stat-card">
-          <div className="stat-icon">🔄</div>
           <div className="stat-content">
             <div className="stat-number">{stats.inProgressSessions}</div>
             <div className="stat-label">In Progress</div>
@@ -397,7 +395,6 @@ function DashboardPage() {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">📝</div>
           <div className="stat-content">
             <div className="stat-number">{stats.upcomingSessions}</div>
             <div className="stat-label">Scheduled</div>
@@ -406,7 +403,6 @@ function DashboardPage() {
 
         {(userProfile?.role === 'student' || userProfile?.role === 'faculty') && (
           <div className="stat-card">
-            <div className="stat-icon">✅</div>
             <div className="stat-content">
               <div className="stat-number">{stats.completedSessions}</div>
               <div className="stat-label">Completed</div>
@@ -417,7 +413,6 @@ function DashboardPage() {
         {userProfile?.role === 'admin' && (
           <>
             <div className="stat-card">
-              <div className="stat-icon">👨‍🏫</div>
               <div className="stat-content">
                 <div className="stat-number">{adminStats.faculty}</div>
                 <div className="stat-label">Faculty Count</div>
@@ -425,7 +420,6 @@ function DashboardPage() {
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon">🏫</div>
               <div className="stat-content">
                 <div className="stat-number">{adminStats.totalRooms}</div>
                 <div className="stat-label">Total Rooms</div>
@@ -433,7 +427,6 @@ function DashboardPage() {
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon">🎓</div>
               <div className="stat-content">
                 <div className="stat-number">{adminStats.students}</div>
                 <div className="stat-label">Students</div>
@@ -441,7 +434,6 @@ function DashboardPage() {
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon">⚙️</div>
               <div className="stat-content">
                 <div className="stat-number">{adminStats.admins}</div>
                 <div className="stat-label">Admins</div>
@@ -454,7 +446,7 @@ function DashboardPage() {
 
       {userProfile?.role === 'student' && inProgressSessions.length > 0 && (
         <div className="scheduled-sessions-section">
-          <h2>🔄 In-Progress Sessions</h2>
+          <h2>In-Progress Sessions</h2>
           <div className="sessions-list">
             {inProgressSessions.map((session) => {
               const rooms = Array.isArray(session.rooms) ? session.rooms : [];
@@ -463,14 +455,14 @@ function DashboardPage() {
                 <div key={session.enrollment_id} className="session-card">
                   <div className="session-header">
                     <h3>{session.session_name}</h3>
-                    <span className="status-badge in-progress">🔄 In Progress</span>
+                    <span className="status-badge in-progress">In Progress</span>
                   </div>
                   <div className="session-details">
-                    <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                    <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                    <p><strong>👨‍🏫 Instructor:</strong> {session.instructor_name}</p>
-                    <p><strong>📍 Room:</strong> {roomNames}</p>
-                    <p><strong>📝 Description:</strong> {session.session_description}</p>
+                    <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                    <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                    <p><strong>Room:</strong> {roomNames}</p>
+                    <p><strong>Description:</strong> {session.session_description}</p>
                   </div>
                 </div>
               );
@@ -481,7 +473,7 @@ function DashboardPage() {
 
       {userProfile?.role === 'faculty' && scheduledSessions.length > 0 && (
         <div className="scheduled-sessions-section">
-          <h2>📋 Your Scheduled Sessions</h2>
+          <h2>Your Scheduled Sessions</h2>
           <div className="sessions-list">
             {scheduledSessions.map((session) => {
               const roomNames = session.rooms ? session.rooms.map(r => r.room_name).join(', ') : 'N/A';
@@ -491,18 +483,18 @@ function DashboardPage() {
                     <h3>{session.session_name}</h3>
                     <div className="session-status-group">
                       {session.status === 'in-progress' && (
-                        <span className="status-badge in-progress">🔄 In Progress</span>
+                        <span className="status-badge in-progress">In Progress</span>
                       )}
                       {session.status === 'scheduled' && (
-                        <span className="status-badge scheduled">📋 Scheduled</span>
+                        <span className="status-badge scheduled">Scheduled</span>
                       )}
                       <span className="session-date">{formatDate(session.session_date)}</span>
                     </div>
                   </div>
                   <div className="session-details">
-                    <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                    <p><strong>📍 Room:</strong> {roomNames}</p>
-                    <p><strong>📝 Description:</strong> {session.session_description}</p>
+                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                    <p><strong>Room:</strong> {roomNames}</p>
+                    <p><strong>Description:</strong> {session.session_description}</p>
                   </div>
                   {session.status === 'scheduled' && (
                     <button 
@@ -521,14 +513,14 @@ function DashboardPage() {
                         aria-label={`Revert session to scheduled: ${session.session_name}`}
                         style={{ marginRight: '10px' }}
                       >
-                        ← Go Back to Scheduled
+                        Go Back to Scheduled
                       </button>
                       <button 
                         className="btn-complete-session-dashboard"
                         onClick={() => handleCompleteSession(session)}
                         aria-label={`Complete session: ${session.session_name}`}
                       >
-                        ✅ Complete Session
+                        Complete Session
                       </button>
                     </>
                   )}
@@ -541,7 +533,7 @@ function DashboardPage() {
 
       {userProfile?.role === 'student' && scheduledSessions.length > 0 && (
         <div className="scheduled-sessions-section">
-          <h2>📝 Your Created Sessions</h2>
+          <h2>Your Created Sessions</h2>
           <div className="sessions-list">
             {scheduledSessions.map((session) => {
               const roomNames = session.rooms ? session.rooms.map(r => r.room_name).join(', ') : 'N/A';
@@ -551,18 +543,18 @@ function DashboardPage() {
                     <h3>{session.session_name}</h3>
                     <div className="session-status-group">
                       {session.status === 'in-progress' && (
-                        <span className="status-badge in-progress">🔄 In Progress</span>
+                        <span className="status-badge in-progress">In Progress</span>
                       )}
                       {session.status === 'scheduled' && (
-                        <span className="status-badge scheduled">📋 Scheduled</span>
+                        <span className="status-badge scheduled">Scheduled</span>
                       )}
                       <span className="session-date">{formatDate(session.session_date)}</span>
                     </div>
                   </div>
                   <div className="session-details">
-                    <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                    <p><strong>📍 Room:</strong> {roomNames}</p>
-                    <p><strong>📝 Description:</strong> {session.session_description}</p>
+                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                    <p><strong>Room:</strong> {roomNames}</p>
+                    <p><strong>Description:</strong> {session.session_description}</p>
                   </div>
                   {session.status === 'scheduled' && (
                     <div className="session-actions">
@@ -578,7 +570,7 @@ function DashboardPage() {
                         onClick={() => handleCancelSession(session)}
                         aria-label={`Cancel session: ${session.session_name}`}
                       >
-                        ❌ Cancel
+                        Cancel
                       </button>
                     </div>
                   )}
@@ -589,21 +581,21 @@ function DashboardPage() {
                         onClick={() => handleRevertToScheduled(session)}
                         aria-label={`Revert session to scheduled: ${session.session_name}`}
                       >
-                        ← Back
+                        Back
                       </button>
                       <button 
                         className="btn-complete-session-dashboard"
                         onClick={() => handleCompleteSession(session)}
                         aria-label={`Complete session: ${session.session_name}`}
                       >
-                        ✅ Complete
+                        Complete
                       </button>
                       <button 
                         className="btn-danger-small"
                         onClick={() => handleCancelSession(session)}
                         aria-label={`Cancel session: ${session.session_name}`}
                       >
-                        ❌ Cancel
+                        Cancel
                       </button>
                     </div>
                   )}
@@ -624,7 +616,7 @@ function DashboardPage() {
                 onClick={() => setShowAttendanceModal(false)}
                 aria-label="Close attendance modal"
               >
-                ×
+                Close
               </button>
             </div>
             <div className="modal-body">
@@ -643,7 +635,7 @@ function DashboardPage() {
                 <p><strong>Mark attendance for students:</strong></p>
                 {attendanceRecords.length === 0 && (
                   <p style={{ color: '#e74c3c', fontWeight: 'bold' }}>
-                    ⚠️ No students enrolled. Please add at least one student to start the session.
+                    No students enrolled. Please add at least one student to start the session.
                   </p>
                 )}
               </div>
@@ -707,7 +699,7 @@ function DashboardPage() {
                                   onChange={() => setAttendanceRecords(prev => prev.map(r => r === record ? { ...r, attendance: 'present' } : r))}
                                   aria-label={`Mark ${record.student_name} as present`}
                                 />
-                                <span className="radio-label present">✓ Present</span>
+                                <span className="radio-label present">Present</span>
                               </label>
                               <label className="attendance-radio">
                                 <input
@@ -717,7 +709,7 @@ function DashboardPage() {
                                   checked={record.attendance === 'absent'}
                                   onChange={() => setAttendanceRecords(prev => prev.map(r => r === record ? { ...r, attendance: 'absent' } : r))}
                                 />
-                                <span className="radio-label absent">✗ Absent</span>
+                                <span className="radio-label absent">Absent</span>
                               </label>
                             </div>
                           </td>
@@ -743,7 +735,7 @@ function DashboardPage() {
                   className="btn-secondary" 
                   onClick={() => setShowAttendanceModal(false)}
                 >
-                  ← Go Back
+                  Go Back
                 </button>
                 <button 
                   className="btn-primary" 

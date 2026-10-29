@@ -12,7 +12,7 @@ router.get('/', async (req, res) => {
     );
     res.json(rooms || []);
   } catch (error) {
-    console.error('❌ Failed to fetch rooms:', error);
+    console.error('Failed to fetch rooms:', error);
     res.status(500).json({ error: 'Failed to fetch rooms' });
   }
 });
@@ -30,7 +30,7 @@ router.get('/:id', async (req, res) => {
     
     res.json(rooms[0]);
   } catch (error) {
-    console.error('❌ Failed to fetch room:', error);
+    console.error('Failed to fetch room:', error);
     res.status(500).json({ error: 'Failed to fetch room details' });
   }
 });
@@ -70,7 +70,7 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
       [room_name, capacity, location || null, description || null]
     );
 
-    console.log(`✅ Room created: ${room_name} by ${req.user.user_id}`);
+    console.log(`Room created: ${room_name} by ${req.user.user_id}`);
 
     res.status(201).json({
       message: 'Room created successfully',
@@ -82,7 +82,7 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Failed to create room:', error);
+    console.error('Failed to create room:', error);
     res.status(500).json({ error: 'Failed to create room' });
   }
 });
@@ -155,7 +155,7 @@ router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
       values
     );
 
-    console.log(`✅ Room updated: ${roomId} by ${req.user.user_id}`);
+    console.log(`Room updated: ${roomId} by ${req.user.user_id}`);
 
     res.json({
       message: 'Room updated successfully',
@@ -163,7 +163,7 @@ router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Failed to update room:', error);
+    console.error('Failed to update room:', error);
     res.status(500).json({ error: 'Failed to update room' });
   }
 });
@@ -213,7 +213,7 @@ router.delete('/:id', authenticateUser, requireRole('admin'), async (req, res) =
 
     await db.query('DELETE FROM rooms WHERE room_id = ?', [roomId]);
 
-    console.log(`✅ Room deleted: ${room[0].room_name} by ${req.user.user_id}`);
+    console.log(`Room deleted: ${room[0].room_name} by ${req.user.user_id}`);
 
     res.json({
       message: 'Room deleted successfully',
@@ -221,7 +221,7 @@ router.delete('/:id', authenticateUser, requireRole('admin'), async (req, res) =
     });
 
   } catch (error) {
-    console.error('❌ Failed to delete room:', error);
+    console.error('Failed to delete room:', error);
     res.status(500).json({ error: 'Failed to delete room' });
   }
 });

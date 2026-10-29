@@ -37,10 +37,10 @@ router.get('/calendar', authenticateUser, async (req, res) => {
     sql += ' ORDER BY sd.session_date ASC, sd.start_time ASC';
 
     const rows = await db.query(sql, params);
-    console.log(`✅ User ${req.user.user_id} viewed calendar`);
+    console.log(`User ${req.user.user_id} viewed calendar`);
     res.json(rows || []);
   } catch (error) {
-    console.error('❌ Calendar fetch error:', error);
+    console.error('Calendar fetch error:', error);
     res.status(500).json({ error: 'Failed to fetch calendar' });
   }
 });
@@ -92,7 +92,7 @@ router.get('/all-teaching-sessions', authenticateUser, async (req, res) => {
     
     res.json(rows || []);
   } catch (error) {
-    console.error('❌ Fetch all teaching sessions error:', error);
+    console.error('Fetch all teaching sessions error:', error);
     res.status(500).json({ error: 'Failed to fetch teaching sessions' });
   }
 });
@@ -145,7 +145,7 @@ router.get('/my-teaching-sessions', authenticateUser, async (req, res) => {
     
     res.json(rows || []);
   } catch (error) {
-    console.error('❌ Fetch teaching sessions error:', error);
+    console.error('Fetch teaching sessions error:', error);
     res.status(500).json({ error: 'Failed to fetch teaching sessions' });
   }
 });

@@ -60,14 +60,14 @@ router.post('/', authenticateUser, async (req, res) => {
       [enrollment_id]
     );
 
-    console.log('✅ Feedback submitted by student:', user_id, 'for enrollment:', enrollment_id, 'rating:', rating);
+    console.log('Feedback submitted by student:', user_id, 'for enrollment:', enrollment_id, 'rating:', rating);
     res.status(201).json({
       message: 'Feedback submitted successfully',
       feedback_id: result.insertId
     });
 
   } catch (error) {
-    console.error('❌ Submit feedback error:', error);
+    console.error('Submit feedback error:', error);
     res.status(500).json({ error: 'Failed to submit feedback' });
   }
 });
@@ -122,7 +122,7 @@ router.get('/session/:session_detail_id', authenticateUser, async (req, res) => 
     `, [session_detail_id]);
 
     const unreadCount = feedback?.filter(f => !f.viewed_at).length || 0;
-    console.log(`✅ User ${user_id} viewed feedback`);
+    console.log(`User ${user_id} viewed feedback`);
 
     res.json({
       session_title: session.title,
@@ -132,7 +132,7 @@ router.get('/session/:session_detail_id', authenticateUser, async (req, res) => 
     });
 
   } catch (error) {
-    console.error('❌ Get session feedback error:', error);
+    console.error('Get session feedback error:', error);
     res.status(500).json({ error: 'Failed to fetch feedback' });
   }
 });
@@ -168,11 +168,11 @@ router.get('/my-feedback', authenticateUser, async (req, res) => {
     `, [user_id]);
 
     const unreadCount = feedback?.filter(f => !f.viewed_at).length || 0;
-    console.log(`✅ User ${req.user.user_id} viewed feedback`);
+    console.log(`User ${req.user.user_id} viewed feedback`);
     res.json(feedback || []);
 
   } catch (error) {
-    console.error('❌ Get my feedback error:', error);
+    console.error('Get my feedback error:', error);
     res.status(500).json({ error: 'Failed to fetch feedback' });
   }
 });
@@ -215,11 +215,11 @@ router.get('/all', authenticateUser, async (req, res) => {
     `);
 
     const unreadCount = feedback?.filter(f => !f.viewed_at).length || 0;
-    console.log(`✅ User ${req.user.user_id} viewed feedback`);
+    console.log(`User ${req.user.user_id} viewed feedback`);
     res.json(feedback || []);
 
   } catch (error) {
-    console.error('❌ Get all feedback error:', error);
+    console.error('Get all feedback error:', error);
     res.status(500).json({ error: 'Failed to fetch feedback' });
   }
 });
@@ -248,7 +248,7 @@ router.get('/status/:enrollment_id', authenticateUser, async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Check feedback status error:', error);
+    console.error('Check feedback status error:', error);
     res.status(500).json({ error: 'Failed to check feedback status' });
   }
 });
@@ -283,11 +283,11 @@ router.put('/:feedback_id/mark-viewed', authenticateUser, async (req, res) => {
       [feedback_id]
     );
 
-    console.log(`✅ Feedback marked as viewed: ${feedback_id} by ${user_id}`);
+    console.log(`Feedback marked as viewed: ${feedback_id} by ${user_id}`);
     res.json({ message: 'Feedback marked as viewed' });
 
   } catch (error) {
-    console.error('❌ Mark feedback viewed error:', error);
+    console.error('Mark feedback viewed error:', error);
     res.status(500).json({ error: 'Failed to mark feedback as viewed' });
   }
 });

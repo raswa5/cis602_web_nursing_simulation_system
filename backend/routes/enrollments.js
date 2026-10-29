@@ -40,10 +40,10 @@ router.get('/my-enrollments', authenticateUser, async (req, res) => {
       enrollment.rooms = rooms || [];
     }
 
-    console.log(`✅ User ${user_id} viewed session page`);
+    console.log(`User ${user_id} viewed session page`);
     res.json(enrollments || []);
   } catch (error) {
-    console.error('❌ Failed to fetch enrollments:', error);
+    console.error('Failed to fetch enrollments:', error);
     res.status(500).json({ error: 'Failed to fetch enrollments' });
   }
 });
@@ -57,7 +57,7 @@ router.post('/', authenticateUser, async (req, res) => {
       return res.status(401).json({ error: 'User not authenticated' });
     }
     
-    console.log('📝 Enrolling user:', user_id, 'in session_detail:', session_detail_id);
+    console.log('Enrolling user:', user_id, 'in session_detail:', session_detail_id);
 
     if (!session_detail_id) {
       return res.status(400).json({ error: 'session_detail_id is required' });
@@ -134,20 +134,20 @@ router.post('/', authenticateUser, async (req, res) => {
         if (emailResult.success) {
           scheduleReminderEmails(data);
 
-          console.log('📧 Enrollment emails sent and reminders scheduled');
+          console.log('Enrollment emails sent and reminders scheduled');
         } else {
-          console.log('📧 Email notifications skipped (service not configured)');
+          console.log('Email notifications skipped (service not configured)');
         }
       } catch (emailError) {
-        console.error('❌ Email sending failed:', emailError);
+        console.error('Email sending failed:', emailError);
         // Email is best-effort; the enrollment has already been committed.
       }
     }
 
-    console.log('✅ Enrollment successful');
+    console.log('Enrollment successful');
     res.status(201).json({ message: 'Successfully enrolled in session' });
   } catch (error) {
-    console.error('❌ Enrollment failed:', error);
+    console.error('Enrollment failed:', error);
     res.status(500).json({ error: 'Failed to enroll in session' });
   }
 });
@@ -180,10 +180,10 @@ router.delete('/:session_detail_id', authenticateUser, async (req, res) => {
       return res.status(404).json({ error: 'Enrollment not found' });
     }
 
-    console.log(`✅ Student unenrolled by ${user_id} from session: ${sessionName}`);
+    console.log(`Student unenrolled by ${user_id} from session: ${sessionName}`);
     res.json({ message: 'Successfully unenrolled from session' });
   } catch (error) {
-    console.error('❌ Unenrollment failed:', error);
+    console.error('Unenrollment failed:', error);
     res.status(500).json({ error: 'Failed to unenroll from session' });
   }
 });
@@ -231,7 +231,7 @@ router.get('/available', authenticateUser, async (req, res) => {
 
     res.json(available || [])
   } catch (error) {
-    console.error('❌ Failed to fetch available sessions:', error);
+    console.error('Failed to fetch available sessions:', error);
     res.status(500).json({ error: 'Failed to fetch available sessions' });
   }
 });
@@ -270,7 +270,7 @@ router.put('/attendance', authenticateUser, async (req, res) => {
 
     res.json({ message: 'Attendance updated successfully', count: attendanceRecords.length });
   } catch (error) {
-    console.error('❌ Failed to update attendance:', error);
+    console.error('Failed to update attendance:', error);
     res.status(500).json({ error: 'Failed to update attendance' });
   }
 });
@@ -330,7 +330,7 @@ router.post('/bulk', authenticateUser, async (req, res) => {
 
     res.status(201).json({ message: 'Attendees processed', processed: createdOrUpdated.length, details: createdOrUpdated });
   } catch (error) {
-    console.error('❌ Failed to bulk enroll attendees:', error);
+    console.error('Failed to bulk enroll attendees:', error);
     res.status(500).json({ error: 'Failed to process attendees' });
   }
 });

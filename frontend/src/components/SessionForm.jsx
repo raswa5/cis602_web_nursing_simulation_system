@@ -304,7 +304,7 @@ function SessionForm({ session, onSuccess, onCancel }) {
     <div className="page-container">
       <div className="form-container">
         <div className="page-header">
-          <h1>{session ? '✏️ Edit Session' : '➕ Schedule New Session'}</h1>
+          <h1>{session ? 'Edit Session' : 'Schedule New Session'}</h1>
           <p>{session ? 'Update session details' : 'Select a session template and schedule it'}</p>
         </div>
         

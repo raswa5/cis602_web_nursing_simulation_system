@@ -37,7 +37,7 @@
 }
 
 .page-header h1::before {
-  content: '👥';
+  content: '';
   font-size: 2rem;
 }
 
@@ -448,27 +448,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.modal-close {
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  font-size: 1.2rem;
-  cursor: pointer;
-  color: white;
-  padding: 8px;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.modal-close:hover {
-  background: rgba(255, 255, 255, 0.3);
-  transform: rotate(90deg);
 }
 
 .modal-body {

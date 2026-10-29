@@ -56,7 +56,7 @@ function SessionTest() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>🎉 Backend Connection Test</h1>
+        <h1>Backend Connection Test</h1>
         <p>Testing API connection and data retrieval</p>
       </div>
 
@@ -106,7 +106,7 @@ function SessionTest() {
 
       <div className="content-card" style={{ marginTop: '20px', background: '#d1fae5', border: '2px solid #065f46' }}>
         <p style={{ margin: 0, color: '#065f46', fontWeight: 600 }}>
-          ✅ Backend connection successful! All API endpoints are working.
+          Backend connection successful! All API endpoints are working.
         </p>
       </div>
     </div>

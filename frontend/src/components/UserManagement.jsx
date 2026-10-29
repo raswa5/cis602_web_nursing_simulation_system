@@ -89,7 +89,7 @@ function UserManagement() {
   };
 
   const handleDelete = async (userId, userName) => {
-    if (!window.confirm(`Are you sure you want to delete "${userName}"?\n\n⚠️ This action will:\n• Remove the user from the database\n• Remove all their session enrollments\n\n    The user's SuperTokens identity will also be deleted.\n\nThis action cannot be undone.`)) {
+    if (!window.confirm(`Are you sure you want to delete "${userName}"?\n\nThis action will:\n• Remove the user from the database\n• Remove all their session enrollments\n\n    The user's SuperTokens identity will also be deleted.\n\nThis action cannot be undone.`)) {
       return;
     }
 
@@ -273,11 +273,11 @@ function UserManagement() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>👥 User Management</h1>
+        <h1>User Management</h1>
         <p>Edit and manage existing user accounts</p>
         <div className="header-actions">
           <button type="button" className="btn-primary" onClick={() => fileInputRef.current?.click()}>
-            📤 Upload Users (JSON)
+            Upload Users (JSON)
           </button>
           <button type="button" className="btn-secondary" onClick={downloadTemplate}>
             Download template
@@ -300,25 +300,25 @@ function UserManagement() {
                 className={`filter-btn ${roleFilter === 'all' ? 'active' : ''}`}
                 onClick={() => setRoleFilter('all')}
               >
-                👥 All ({users.length})
+                All ({users.length})
               </button>
               <button
                 className={`filter-btn ${roleFilter === 'student' ? 'active' : ''}`}
                 onClick={() => setRoleFilter('student')}
               >
-                🎓 Students ({users.filter(u => u.role === 'student').length})
+                Students ({users.filter(u => u.role === 'student').length})
               </button>
               <button
                 className={`filter-btn ${roleFilter === 'faculty' ? 'active' : ''}`}
                 onClick={() => setRoleFilter('faculty')}
               >
-                👨‍🏫 Faculty ({users.filter(u => u.role === 'faculty').length})
+                Faculty ({users.filter(u => u.role === 'faculty').length})
               </button>
               <button
                 className={`filter-btn ${roleFilter === 'admin' ? 'active' : ''}`}
                 onClick={() => setRoleFilter('admin')}
               >
-                ⚙️ Admins ({users.filter(u => u.role === 'admin').length})
+                Admins ({users.filter(u => u.role === 'admin').length})
               </button>
             </div>
           </div>
@@ -356,21 +356,21 @@ function UserManagement() {
                         onClick={() => handleEdit(user)}
                         title="Edit User"
                       >
-                        ✏️
+                        Edit
                       </button>
                       <button
                         className="btn-action-edit"
                         onClick={() => handleResetPassword(user)}
                         title="Send new temporary password"
                       >
-                        🔑
+                        Reset password
                       </button>
                       <button
                         className="btn-action-delete"
                         onClick={() => handleDelete(user.user_id, user.name)}
                         title="Delete User"
                       >
-                        🗑️
+                        Delete
                       </button>
                     </div>
                   </td>
@@ -385,12 +385,12 @@ function UserManagement() {
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>✏️ Edit User</h3>
+              <h3>Edit User</h3>
               <button
                 className="modal-close"
                 onClick={() => setShowModal(false)}
               >
-                ✕
+                Close
               </button>
             </div>
 
@@ -460,7 +460,7 @@ function UserManagement() {
                   type="submit"
                   className="btn-primary"
                 >
-                  💾 Save Changes
+                  Save Changes
                 </button>
               </div>
             </form>
@@ -473,7 +473,7 @@ function UserManagement() {
           <div className="modal-content modal-wide">
             <div className="modal-header">
               <h3>Review upload: {uploadPreview.fileName}</h3>
-              <button className="modal-close" onClick={() => setUploadPreview(null)}>✕</button>
+              <button className="modal-close" onClick={() => setUploadPreview(null)}>Close</button>
             </div>
             <div className="modal-body">
               <p className="upload-summary">
@@ -520,11 +520,11 @@ function UserManagement() {
           <div className="modal-content modal-wide">
             <div className="modal-header">
               <h3>Upload complete</h3>
-              <button className="modal-close" onClick={() => setUploadResult(null)}>✕</button>
+              <button className="modal-close" onClick={() => setUploadResult(null)}>Close</button>
             </div>
             <div className="modal-body">
               <p className="upload-summary">
-                ✅ {uploadResult.created.length} created · ⏭️ {uploadResult.skipped.length} skipped · ❌ {uploadResult.failed.length} failed
+                {uploadResult.created.length} created · {uploadResult.skipped.length} skipped · {uploadResult.failed.length} failed
               </p>
 
               {unsentPasswords.length > 0 && (
@@ -572,7 +572,7 @@ function UserManagement() {
           <div className="modal-content">
             <div className="modal-header">
               <h3>Temporary password issued</h3>
-              <button className="modal-close" onClick={() => setIssuedPassword(null)}>✕</button>
+              <button className="modal-close" onClick={() => setIssuedPassword(null)}>Close</button>
             </div>
             <div className="modal-body">
               <div className="temp-password-warning">

@@ -71,9 +71,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
     }
   }, [userProfile, sessionId, loadFeedback]);
 
-  const renderStars = (rating) => {
-    return '⭐'.repeat(rating) + '☆'.repeat(5 - rating);
-  };
+  const renderStars = (rating) => `${rating} / 5`;
 
   const getAverageRating = () => {
     if (feedback.length === 0) return 0;
@@ -92,7 +90,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   if (error) {
     return (
       <div className="feedback-error">
-        <p>❌ {error}</p>
+        <p>{error}</p>
       </div>
     );
   }
@@ -100,14 +98,14 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   return (
     <div className="feedback-container">
       <div className="feedback-header">
-        <h3>📊 Feedback for {sessionTitle}</h3>
+        <h3>Feedback for {sessionTitle}</h3>
         {feedback.length > 0 && (
           <div className="feedback-summary">
             <span className="total-responses">
               {feedback.length} response{feedback.length !== 1 ? 's' : ''}
             </span>
             <span className="average-rating">
-              Average: {renderStars(Math.round(getAverageRating()))} ({getAverageRating()})
+              Average: {getAverageRating()} / 5
             </span>
           </div>
         )}
@@ -115,7 +113,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
 
       {feedback.length === 0 ? (
         <div className="no-feedback">
-          <p>📝 No feedback submitted yet</p>
+          <p>No feedback submitted yet</p>
         </div>
       ) : (
         <div className="feedback-list">
@@ -128,7 +126,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
               className={`feedback-item ${isUnread ? 'unread' : ''}`}
             >
               <div className="feedback-header-row">
-                {isUnread && <span className="unread-badge">🔵 NEW</span>}
+                {isUnread && <span className="unread-badge">NEW</span>}
                 <div className="student-info">
                   <strong>{item.student_name}</strong>
                   <div className="session-details">

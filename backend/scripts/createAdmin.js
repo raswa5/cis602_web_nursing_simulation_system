@@ -18,7 +18,7 @@ function arg(name) {
 }
 
 function fail(message) {
-  console.error(`❌ ${message}`);
+  console.error(`${message}`);
   process.exit(1);
 }
 
@@ -43,7 +43,7 @@ async function main() {
   if (result.status !== 'OK') fail(`SuperTokens rejected the sign-up: ${result.status}`);
   const userId = result.user.user_id;
 
-  console.log(`✅ Admin created: ${name} <${email}> (${userId}). You can now sign in on the website.`);
+  console.log(`Admin created: ${name} <${email}> (${userId}). You can now sign in on the website.`);
 }
 
 main()

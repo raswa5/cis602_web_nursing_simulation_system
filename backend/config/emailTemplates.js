@@ -1,10 +1,10 @@
 // HTML email templates; each returns { subject, html }.
 
-const APP_NAME = process.env.APP_NAME || 'Nursing_simulation_system';
+const APP_NAME = process.env.APP_NAME || 'Nursing Simulation System';
 const WEBSITE_URL = process.env.WEBSITE_DOMAIN || 'http://localhost:3000';
 
 const getSignupConfirmationTemplate = (data) => {
-  const subject = `✅ Enrollment Confirmed: ${data.sessionTitle}`;
+  const subject = `Enrollment Confirmed: ${data.sessionTitle}`;
 
   const html = `
     <!DOCTYPE html>
@@ -25,7 +25,7 @@ const getSignupConfirmationTemplate = (data) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>🏥 ${APP_NAME}</h1>
+          <h1>${APP_NAME}</h1>
           <h2>Enrollment Confirmed!</h2>
         </div>
 
@@ -36,10 +36,10 @@ const getSignupConfirmationTemplate = (data) => {
 
           <div class="session-details">
             <h3>${data.sessionTitle}</h3>
-            <p><strong>📅 Date:</strong> ${data.sessionDate}</p>
-            <p><strong>🕐 Time:</strong> ${data.sessionTime}</p>
-            <p><strong>🏢 Room:</strong> ${data.roomName}</p>
-            <p><strong>👨‍⚕️ Instructor:</strong> ${data.instructorName}</p>
+            <p><strong>Date:</strong> ${data.sessionDate}</p>
+            <p><strong>Time:</strong> ${data.sessionTime}</p>
+            <p><strong>Room:</strong> ${data.roomName}</p>
+            <p><strong>Instructor:</strong> ${data.instructorName}</p>
           </div>
 
           <p><strong>What to expect:</strong></p>
@@ -53,7 +53,7 @@ const getSignupConfirmationTemplate = (data) => {
 
           <p>If you need to cancel or have questions, please contact us at your earliest convenience.</p>
 
-          <p class="highlight">See you at the simulation! 💉📚</p>
+          <p class="highlight">See you at the simulation!</p>
         </div>
 
         <div class="footer">
@@ -69,7 +69,7 @@ const getSignupConfirmationTemplate = (data) => {
 };
 
 const get24HourReminderTemplate = (data) => {
-  const subject = `⏰ 24-Hour Reminder: ${data.sessionTitle} Tomorrow`;
+  const subject = `24-Hour Reminder: ${data.sessionTitle} Tomorrow`;
 
   const html = `
     <!DOCTYPE html>
@@ -91,7 +91,7 @@ const get24HourReminderTemplate = (data) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>⏰ 24-Hour Reminder</h1>
+          <h1>24-Hour Reminder</h1>
           <h2>Your Session is Tomorrow!</h2>
         </div>
 
@@ -99,28 +99,28 @@ const get24HourReminderTemplate = (data) => {
           <p>Hi <strong>${data.studentName}</strong>,</p>
 
           <div class="urgent">
-            <strong>🚨 REMINDER:</strong> Your nursing simulation session is scheduled for <strong>tomorrow</strong>!
+            <strong>REMINDER:</strong> Your nursing simulation session is scheduled for <strong>tomorrow</strong>!
           </div>
 
           <div class="session-details">
             <h3>${data.sessionTitle}</h3>
-            <p><strong>📅 Date:</strong> ${data.sessionDate}</p>
-            <p><strong>🕐 Time:</strong> ${data.sessionTime}</p>
-            <p><strong>🏢 Room:</strong> ${data.roomName}</p>
-            <p><strong>👨‍⚕️ Instructor:</strong> ${data.instructorName}</p>
+            <p><strong>Date:</strong> ${data.sessionDate}</p>
+            <p><strong>Time:</strong> ${data.sessionTime}</p>
+            <p><strong>Room:</strong> ${data.roomName}</p>
+            <p><strong>Instructor:</strong> ${data.instructorName}</p>
           </div>
 
           <p><strong>Don't forget to:</strong></p>
           <ul>
-            <li>✅ Review session materials beforehand</li>
-            <li>✅ Bring your student ID</li>
-            <li>✅ Arrive 15 minutes early</li>
-            <li>✅ Wear comfortable, professional attire</li>
+            <li>Review session materials beforehand</li>
+            <li>Bring your student ID</li>
+            <li>Arrive 15 minutes early</li>
+            <li>Wear comfortable, professional attire</li>
           </ul>
 
           <p>You'll receive one final reminder 1 hour before the session.</p>
 
-          <p class="highlight">Get ready for an amazing learning experience! 📚💪</p>
+          <p class="highlight">Get ready for an amazing learning experience!</p>
         </div>
 
         <div class="footer">
@@ -135,7 +135,7 @@ const get24HourReminderTemplate = (data) => {
 };
 
 const get1HourReminderTemplate = (data) => {
-  const subject = `🚨 Final Reminder: ${data.sessionTitle} in 1 Hour!`;
+  const subject = `Final Reminder: ${data.sessionTitle} in 1 Hour!`;
 
   const html = `
     <!DOCTYPE html>
@@ -158,7 +158,7 @@ const get1HourReminderTemplate = (data) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>🚨 FINAL REMINDER</h1>
+          <h1>FINAL REMINDER</h1>
           <h2>Your Session Starts in 1 Hour!</h2>
         </div>
 
@@ -166,29 +166,29 @@ const get1HourReminderTemplate = (data) => {
           <p>Hi <strong>${data.studentName}</strong>,</p>
 
           <div class="urgent">
-            <div class="countdown">⏰ 1 HOUR REMAINING ⏰</div>
+            <div class="countdown">1 HOUR REMAINING</div>
             <strong>Your nursing simulation session begins soon!</strong>
           </div>
 
           <div class="session-details">
             <h3>${data.sessionTitle}</h3>
-            <p><strong>📅 Date:</strong> ${data.sessionDate}</p>
-            <p><strong>🕐 Time:</strong> ${data.sessionTime}</p>
-            <p><strong>🏢 Room:</strong> ${data.roomName}</p>
-            <p><strong>👨‍⚕️ Instructor:</strong> ${data.instructorName}</p>
+            <p><strong>Date:</strong> ${data.sessionDate}</p>
+            <p><strong>Time:</strong> ${data.sessionTime}</p>
+            <p><strong>Room:</strong> ${data.roomName}</p>
+            <p><strong>Instructor:</strong> ${data.instructorName}</p>
           </div>
 
           <p><strong>Final preparations:</strong></p>
           <ul>
-            <li>🏃‍♀️ Head to the nursing center now</li>
-            <li>📝 Complete any pre-session checklists</li>
-            <li>🤝 Check in with your instructor upon arrival</li>
-            <li>📱 Put devices on silent</li>
+            <li>Head to the nursing center now</li>
+            <li>Complete any pre-session checklists</li>
+            <li>Check in with your instructor upon arrival</li>
+            <li>Put devices on silent</li>
           </ul>
 
           <p>We're excited to see you and wish you the best in your simulation!</p>
 
-          <p class="highlight">Break a leg (but not really - safety first!) 🏥🤞</p>
+          <p class="highlight">Break a leg (but not really - safety first!)</p>
         </div>
 
         <div class="footer">
@@ -203,7 +203,7 @@ const get1HourReminderTemplate = (data) => {
 };
 
 const getWelcomeEmailTemplate = (data) => {
-  const subject = `🏥 Welcome to ${APP_NAME}!`;
+  const subject = `Welcome to ${APP_NAME}!`;
 
   const html = `
     <!DOCTYPE html>
@@ -227,25 +227,25 @@ const getWelcomeEmailTemplate = (data) => {
     <body>
       <div class="container">
         <div class="header">
-          <h1>🏥 ${APP_NAME}</h1>
+          <h1>${APP_NAME}</h1>
           <h2>Welcome Aboard!</h2>
         </div>
 
         <div class="content">
           <div class="welcome-message">
-            <h2>Hi ${data.userName}! 👋</h2>
+            <h2>Hi ${data.userName}!</h2>
             <p>Thank you for signing up for the <strong>${APP_NAME}</strong> platform! We're excited to have you join our community of healthcare professionals and students.</p>
 
             <p>Your account has been successfully created and you can now access our comprehensive simulation training portal.</p>
           </div>
 
           <div class="login-info">
-            <h3>🚀 Ready to Get Started?</h3>
+            <h3>Ready to Get Started?</h3>
             <p>You can now log in to your account using the portal:</p>
 
             <div style="text-align: center; margin: 20px 0;">
               <a href="${WEBSITE_URL}/" class="portal-link">
-                🌐 Access Portal
+                Access Portal
               </a>
             </div>
 
@@ -255,16 +255,16 @@ const getWelcomeEmailTemplate = (data) => {
           <div class="welcome-message">
             <h3>What You Can Do:</h3>
             <ul>
-              <li><strong>📅 Browse Sessions:</strong> View available simulation training sessions</li>
-              <li><strong>🎓 Enroll & Learn:</strong> Register for sessions and track your progress</li>
-              <li><strong>👨‍🏫 Faculty Tools:</strong> Create and manage training sessions (if you're an instructor)</li>
-              <li><strong>⚙️ Admin Features:</strong> System management tools (if you're an administrator)</li>
+              <li><strong>Browse Sessions:</strong> View available simulation training sessions</li>
+              <li><strong>Enroll & Learn:</strong> Register for sessions and track your progress</li>
+              <li><strong>Faculty Tools:</strong> Create and manage training sessions (if you're an instructor)</li>
+              <li><strong>Admin Features:</strong> System management tools (if you're an administrator)</li>
             </ul>
           </div>
 
           <p>If you have any questions or need assistance, please don't hesitate to reach out to our support team.</p>
 
-          <p class="highlight">Welcome to the future of nursing education! 🏥💉</p>
+          <p class="highlight">Welcome to the future of nursing education!</p>
         </div>
 
         <div class="footer">

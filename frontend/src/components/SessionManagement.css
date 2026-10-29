@@ -358,20 +358,6 @@
   color: #1f2937;
 }
 
-.modal-close {
-  background: none;
-  border: none;
-  font-size: 24px;
-  cursor: pointer;
-  padding: 0;
-  color: #6b7280;
-  line-height: 1;
-}
-
-.modal-close:hover {
-  color: #374151;
-}
-
 .modal-body {
   padding: 24px 32px;
   flex: 1;

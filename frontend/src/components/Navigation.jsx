@@ -25,7 +25,7 @@ function Navigation() {
     <nav className="navigation">
       <div className="nav-container">
         <Link to="/dashboard" className="nav-brand">
-          Nursing_simulation_system
+          Nursing Simulation System
         </Link>
 
         <div className="nav-menu">

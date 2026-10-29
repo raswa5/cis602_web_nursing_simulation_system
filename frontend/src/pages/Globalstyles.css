@@ -293,6 +293,24 @@ h1, h2, h3, h4, h5, h6 {
   cursor: not-allowed;
 }
 
+/* Inherits the header text color so it works on both purple and white modal headers. */
+.modal-close {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: inherit;
+  padding: 6px 12px;
+  border-radius: var(--radius-small);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.modal-close:hover {
+  background: rgba(127, 127, 127, 0.15);
+}
+
 /* Danger Small Button */
 .btn-danger-small {
   padding: 6px 16px;

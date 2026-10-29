@@ -47,8 +47,8 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content feedback-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h3>📝 Submit Feedback</h3>
-          <button className="modal-close" onClick={onClose}>✕</button>
+          <h3>Submit Feedback</h3>
+          <button className="modal-close" onClick={onClose}>Close</button>
         </div>
 
         <div className="modal-body">
@@ -57,7 +57,7 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
             <div className="session-details-grid">
               {sessionDate && (
                 <div className="detail-item">
-                  <span className="detail-label">📅 Date:</span>
+                  <span className="detail-label">Date:</span>
                   <span className="detail-value">
                     {new Date(sessionDate).toLocaleDateString('en-US', {
                       weekday: 'long',
@@ -70,7 +70,7 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
               )}
               {sessionTime && (
                 <div className="detail-item">
-                  <span className="detail-label">⏰ Time:</span>
+                  <span className="detail-label">Time:</span>
                   <span className="detail-value">
                     {new Date(`2000-01-01T${sessionTime}`).toLocaleTimeString('en-US', {
                       hour: '2-digit',
@@ -81,13 +81,13 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
               )}
               {instructorName && (
                 <div className="detail-item">
-                  <span className="detail-label">👨‍🏫 Instructor:</span>
+                  <span className="detail-label">Instructor:</span>
                   <span className="detail-value">{instructorName}</span>
                 </div>
               )}
               {sessionScenario && (
                 <div className="detail-item">
-                  <span className="detail-label">📋 Type:</span>
+                  <span className="detail-label">Type:</span>
                   <span className="detail-value">{sessionScenario}</span>
                 </div>
               )}
@@ -105,8 +105,10 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
                     type="button"
                     className={`star ${star <= rating ? 'active' : ''}`}
                     onClick={() => handleStarClick(star)}
+                    aria-label={`Rate ${star} out of 5`}
+                    aria-pressed={star === rating}
                   >
-                    ⭐
+                    {star}
                   </button>
                 ))}
               </div>
@@ -136,7 +138,7 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
 
             {error && (
               <div className="error-message">
-                <p>❌ {error}</p>
+                <p>{error}</p>
               </div>
             )}
 

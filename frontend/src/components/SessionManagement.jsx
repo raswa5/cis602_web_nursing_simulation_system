@@ -442,7 +442,7 @@ function SessionManagement() {
       <div className="page-content">
         <div className="page-header">
           <div className="header-info">
-            <h1>📅 Session Management</h1>
+            <h1>Session Management</h1>
             <p>Manage simulation sessions and student enrollments</p>
           </div>
         </div>
@@ -457,7 +457,7 @@ function SessionManagement() {
                   className={`filter-btn ${ownershipFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setOwnershipFilter('all')}
                 >
-                  📊 All ({getStatusCount('all')})
+                  All ({getStatusCount('all')})
                 </button>
                 {userProfile?.role === 'faculty' && (
                   <>
@@ -465,13 +465,13 @@ function SessionManagement() {
                       className={`filter-btn ${ownershipFilter === 'my-sessions' ? 'active' : ''}`}
                       onClick={() => setOwnershipFilter('my-sessions')}
                     >
-                      👤 My Sessions ({getMySessionsCount()})
+                      My Sessions ({getMySessionsCount()})
                     </button>
                     <button
                       className={`filter-btn ${ownershipFilter === 'student-sessions' ? 'active' : ''}`}
                       onClick={() => setOwnershipFilter('student-sessions')}
                     >
-                      👨‍🎓 Student Sessions ({getStudentSessionsCount()})
+                      Student Sessions ({getStudentSessionsCount()})
                     </button>
                   </>
                 )}
@@ -481,13 +481,13 @@ function SessionManagement() {
                       className={`filter-btn ${ownershipFilter === 'faculty-sessions' ? 'active' : ''}`}
                       onClick={() => setOwnershipFilter('faculty-sessions')}
                     >
-                      👨‍🏫 Faculty Sessions ({getFacultySessionsCount()})
+                      Faculty Sessions ({getFacultySessionsCount()})
                     </button>
                     <button
                       className={`filter-btn ${ownershipFilter === 'student-sessions' ? 'active' : ''}`}
                       onClick={() => setOwnershipFilter('student-sessions')}
                     >
-                      👨‍🎓 Student Sessions ({getStudentSessionsCount()})
+                      Student Sessions ({getStudentSessionsCount()})
                     </button>
                   </>
                 )}
@@ -504,31 +504,31 @@ function SessionManagement() {
                   className={`filter-btn ${statusFilter === 'scheduled' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('scheduled')}
                 >
-                  📅 Scheduled ({getStatusCount('scheduled')})
+                  Scheduled ({getStatusCount('scheduled')})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'in-progress' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('in-progress')}
                 >
-                  ⏱️ In Progress ({getStatusCount('in-progress')})
+                  In Progress ({getStatusCount('in-progress')})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'completed' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('completed')}
                 >
-                  ✅ Completed ({getStatusCount('completed')})
+                  Completed ({getStatusCount('completed')})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'cancelled' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('cancelled')}
                 >
-                  ❌ Cancelled ({getStatusCount('cancelled')})
+                  Cancelled ({getStatusCount('cancelled')})
                 </button>
               </div>
             </div>
 
             <button className="btn-primary" onClick={handleCreateNew}>
-              ➕ Create Session
+              Create Session
             </button>
           </div>
         </div>
@@ -573,7 +573,7 @@ function SessionManagement() {
                                 title="View enrolled students"
                                 disabled={enrollmentsLoading}
                               >
-                                👥
+                                Students
                               </button>
                             )}
                             {(userProfile?.role === 'admin' ||
@@ -584,7 +584,7 @@ function SessionManagement() {
                                 onClick={() => handleEdit(session)}
                                 title="Edit session"
                               >
-                                ✏️
+                                Edit
                               </button>
                             )}
                             {(userProfile?.role === 'faculty' ||
@@ -596,7 +596,7 @@ function SessionManagement() {
                                 onClick={() => handleCancel(session.session_detail_id)}
                                 title="Cancel session"
                               >
-                                ❌
+                                Cancel
                               </button>
                             )}
                             {userProfile?.role === 'admin' && (
@@ -605,7 +605,7 @@ function SessionManagement() {
                                 onClick={() => handleDelete(session.session_detail_id)}
                                 title="Delete session"
                               >
-                                🗑️
+                                Delete
                               </button>
                             )}
                           </div>
@@ -627,12 +627,12 @@ function SessionManagement() {
           <div className="modal-overlay" onClick={() => setShowModal(false)}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
               <div className="modal-header">
-                <h3>{editingSession ? '✏️ Edit Session' : '➕ Create New Session'}</h3>
+                <h3>{editingSession ? 'Edit Session' : 'Create New Session'}</h3>
                 <button
                   className="modal-close"
                   onClick={() => setShowModal(false)}
                 >
-                  ✕
+                  Close
                 </button>
               </div>
 
@@ -877,7 +877,7 @@ function SessionManagement() {
                     className="btn-primary"
                     disabled={formLoading}
                   >
-                    {formLoading ? 'Saving...' : editingSession ? '💾 Save Changes' : '➕ Create Session'}
+                    {formLoading ? 'Saving...' : editingSession ? 'Save Changes' : 'Create Session'}
                   </button>
                 </div>
               </form>
@@ -894,7 +894,7 @@ function SessionManagement() {
                   className="modal-close"
                   onClick={() => setShowEnrollments(false)}
                 >
-                  ×
+                  Close
                 </button>
               </div>
               <div className="modal-body">
@@ -935,9 +935,9 @@ function SessionManagement() {
                               </td>
                               <td>
                                 {enrollment.feedback_submitted ? (
-                                  <span className="feedback-submitted">✅ Submitted</span>
+                                  <span className="feedback-submitted">Submitted</span>
                                 ) : (
-                                  <span className="feedback-pending">⏳ Pending</span>
+                                  <span className="feedback-pending">Pending</span>
                                 )}
                               </td>
                             </tr>
