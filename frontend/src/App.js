@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Layout from './components/Layout';
@@ -13,6 +13,7 @@ import MySessionsPage from './pages/MySessionsPage';
 import AdminPage from './pages/AdminPage';
 import FeedbackPage from './pages/FeedbackPage';
 import RegistrationSuccess from './pages/RegistrationSuccess';
+import ChangePasswordPage from './pages/ChangePasswordPage';
 
 import SessionCalendar from './components/SessionCalendar';
 import StudentEnrollment from './components/StudentEnrollment';
@@ -27,7 +28,8 @@ import './App.css';
 
 // Checks authentication only; a requireRole prop is ignored, so roles must be enforced server-side.
 function ProtectedRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, userProfile } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -39,6 +41,10 @@ function ProtectedRoute({ children }) {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (userProfile?.must_change_password && location.pathname !== '/change-password') {
+    return <Navigate to="/change-password" replace />;
   }
 
   return children;
@@ -77,6 +83,15 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/registration-success" element={<RegistrationSuccess />} />
+
+          <Route
+            path="/change-password"
+            element={
+              <ProtectedRoute>
+                <ChangePasswordPage />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/dashboard"

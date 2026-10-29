@@ -1,11 +1,33 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL } from '../services/api';
+import { API_BASE_URL, bulkCreateUsers, resetUserPassword } from '../services/api';
 import './UserManagement.css';
+
+const MAX_BULK_USERS = 500;
+const BULK_ROLES = ['student', 'faculty'];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TEMPLATE = [
+  { name: 'Jane Doe', email: 'jane.doe@school.edu', role: 'student', department: 'Nursing' },
+  { name: 'Dr. John Smith', email: 'john.smith@school.edu', role: 'faculty', department: 'Nursing' }
+];
+
+// Same rules as the server; the server remains the source of truth.
+const validateRow = (row) => {
+  const str = (v) => (typeof v === 'string' ? v.trim() : '');
+  if (!str(row?.name)) return 'Missing name';
+  if (!EMAIL_RE.test(str(row?.email))) return 'Invalid email';
+  if (!BULK_ROLES.includes(str(row?.role).toLowerCase())) return 'Role must be student or faculty';
+  return null;
+};
 
 function UserManagement() {
   const { currentUser } = useAuth();
+  const fileInputRef = useRef(null);
+  const [uploadPreview, setUploadPreview] = useState(null);
+  const [uploadResult, setUploadResult] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [issuedPassword, setIssuedPassword] = useState(null);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -156,6 +178,76 @@ function UserManagement() {
     }));
   };
 
+  const downloadTemplate = () => {
+    const blob = new Blob([JSON.stringify(TEMPLATE, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'users-template.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleFileSelected = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const parsed = JSON.parse(await file.text());
+      const rows = Array.isArray(parsed) ? parsed : parsed?.users;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        throw new Error('File must contain a JSON array of users (or { "users": [...] })');
+      }
+      if (rows.length > MAX_BULK_USERS) {
+        throw new Error(`At most ${MAX_BULK_USERS} users per upload`);
+      }
+      setUploadPreview({ fileName: file.name, rows: rows.map((row) => ({ row, error: validateRow(row) })) });
+    } catch (err) {
+      toast.error(err instanceof SyntaxError ? 'Invalid JSON file' : err.message);
+    }
+  };
+
+  const handleConfirmUpload = async () => {
+    setUploading(true);
+    try {
+      const token = await currentUser.getIdToken();
+      const result = await bulkCreateUsers(uploadPreview.rows.map((r) => r.row), token);
+      setUploadPreview(null);
+      setUploadResult(result);
+      loadUsers();
+    } catch (err) {
+      toast.error(err.message || 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleResetPassword = async (user) => {
+    if (!window.confirm(`Issue a new temporary password for ${user.name}? Their current password will stop working.`)) {
+      return;
+    }
+    try {
+      const token = await currentUser.getIdToken();
+      const result = await resetUserPassword(user.user_id, token);
+      if (result.emailSent) {
+        toast.success(`Temporary password emailed to ${user.email}`);
+      } else {
+        setIssuedPassword({ email: user.email, tempPassword: result.tempPassword });
+      }
+      loadUsers();
+    } catch (err) {
+      toast.error(err.message || 'Failed to reset password');
+    }
+  };
+
+  const copy = (text) => {
+    navigator.clipboard?.writeText(text).then(() => toast.success('Copied'));
+  };
+
+  const validCount = uploadPreview ? uploadPreview.rows.filter((r) => !r.error).length : 0;
+  const unsentPasswords = uploadResult ? uploadResult.created.filter((u) => !u.emailSent) : [];
+
   if (loading) {
     return (
       <div className="page-container">
@@ -183,6 +275,21 @@ function UserManagement() {
       <div className="page-header">
         <h1>👥 User Management</h1>
         <p>Edit and manage existing user accounts</p>
+        <div className="header-actions">
+          <button type="button" className="btn-primary" onClick={() => fileInputRef.current?.click()}>
+            📤 Upload Users (JSON)
+          </button>
+          <button type="button" className="btn-secondary" onClick={downloadTemplate}>
+            Download template
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleFileSelected}
+            hidden
+          />
+        </div>
       </div>
 
       <div className="filters-box">
@@ -238,6 +345,9 @@ function UserManagement() {
                     <span className={`badge badge-${user.role}`}>
                       {user.role}
                     </span>
+                    {Boolean(user.must_change_password) && (
+                      <span className="badge badge-pending" title="Has not set a password yet">pending</span>
+                    )}
                   </td>
                   <td className="col-actions">
                     <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
@@ -247,6 +357,13 @@ function UserManagement() {
                         title="Edit User"
                       >
                         ✏️
+                      </button>
+                      <button
+                        className="btn-action-edit"
+                        onClick={() => handleResetPassword(user)}
+                        title="Send new temporary password"
+                      >
+                        🔑
                       </button>
                       <button
                         className="btn-action-delete"
@@ -347,6 +464,127 @@ function UserManagement() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {uploadPreview && (
+        <div className="modal-overlay">
+          <div className="modal-content modal-wide">
+            <div className="modal-header">
+              <h3>Review upload: {uploadPreview.fileName}</h3>
+              <button className="modal-close" onClick={() => setUploadPreview(null)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <p className="upload-summary">
+                {validCount} of {uploadPreview.rows.length} rows look valid. Invalid rows will be reported and skipped.
+                Each new user receives an email with a temporary password.
+              </p>
+              <div className="table-container upload-table">
+                <table className="data-table">
+                  <thead>
+                    <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th></tr>
+                  </thead>
+                  <tbody>
+                    {uploadPreview.rows.map(({ row, error }, i) => (
+                      <tr key={i} className={error ? 'row-error' : ''}>
+                        <td>{i + 1}</td>
+                        <td>{String(row?.name ?? '')}</td>
+                        <td>{String(row?.email ?? '')}</td>
+                        <td>{String(row?.role ?? '')}</td>
+                        <td>{String(row?.department ?? 'Nursing')}</td>
+                        <td>{error || 'OK'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="btn-secondary" onClick={() => setUploadPreview(null)}>Cancel</button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={uploading || validCount === 0}
+                  onClick={handleConfirmUpload}
+                >
+                  {uploading ? 'Creating users...' : `Create ${validCount} user(s)`}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {uploadResult && (
+        <div className="modal-overlay">
+          <div className="modal-content modal-wide">
+            <div className="modal-header">
+              <h3>Upload complete</h3>
+              <button className="modal-close" onClick={() => setUploadResult(null)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <p className="upload-summary">
+                ✅ {uploadResult.created.length} created · ⏭️ {uploadResult.skipped.length} skipped · ❌ {uploadResult.failed.length} failed
+              </p>
+
+              {unsentPasswords.length > 0 && (
+                <div className="temp-password-warning">
+                  <strong>{unsentPasswords.length} email(s) could not be sent.</strong> Give these temporary passwords
+                  to the users securely. They are shown only once.
+                  <table className="data-table">
+                    <thead><tr><th>Email</th><th>Temporary password</th><th></th></tr></thead>
+                    <tbody>
+                      {unsentPasswords.map((u) => (
+                        <tr key={u.email}>
+                          <td>{u.email}</td>
+                          <td><code>{u.tempPassword}</code></td>
+                          <td><button type="button" className="btn-secondary" onClick={() => copy(u.tempPassword)}>Copy</button></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {[...uploadResult.skipped, ...uploadResult.failed].length > 0 && (
+                <table className="data-table">
+                  <thead><tr><th>Row</th><th>Email</th><th>Reason</th></tr></thead>
+                  <tbody>
+                    {[...uploadResult.skipped, ...uploadResult.failed]
+                      .sort((a, b) => a.row - b.row)
+                      .map((r) => (
+                        <tr key={r.row}><td>{r.row}</td><td>{r.email || '—'}</td><td>{r.reason}</td></tr>
+                      ))}
+                  </tbody>
+                </table>
+              )}
+
+              <div className="modal-actions">
+                <button type="button" className="btn-primary" onClick={() => setUploadResult(null)}>Done</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {issuedPassword && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3>Temporary password issued</h3>
+              <button className="modal-close" onClick={() => setIssuedPassword(null)}>✕</button>
+            </div>
+            <div className="modal-body">
+              <div className="temp-password-warning">
+                The email to <strong>{issuedPassword.email}</strong> could not be sent. Give the user this temporary
+                password securely. It is shown only once.
+              </div>
+              <p><code className="temp-password">{issuedPassword.tempPassword}</code></p>
+              <div className="modal-actions">
+                <button type="button" className="btn-secondary" onClick={() => copy(issuedPassword.tempPassword)}>Copy</button>
+                <button type="button" className="btn-primary" onClick={() => setIssuedPassword(null)}>Done</button>
+              </div>
+            </div>
           </div>
         </div>
       )}

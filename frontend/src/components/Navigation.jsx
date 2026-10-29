@@ -88,6 +88,9 @@ function Navigation() {
             <span className="user-name">{userProfile?.name}</span>
             <span className="user-role">{userProfile?.role}</span>
           </div>
+          <Link to="/change-password" className="nav-link" title="Change password">
+            🔒
+          </Link>
           <button onClick={handleLogout} className="btn-logout">
             Logout
           </button>

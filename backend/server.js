@@ -36,7 +36,8 @@ app.use(cors({
 // Serves /auth/* (signup, signin, session refresh); must precede the routes below.
 app.use(supertokensMiddleware());
 
-app.use(express.json());
+// Raised from the 100kb default to fit bulk user uploads (up to 500 users).
+app.use(express.json({ limit: '1mb' }));
 
 app.use(express.urlencoded({ extended: true }));
 

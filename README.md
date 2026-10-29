@@ -68,6 +68,23 @@ self-register, so create one:
 make admin         # prompts for email, name and a hidden password
 ```
 
+### 6. Onboard students and faculty
+
+In **Manage Users**, click **Upload Users (JSON)** (use **Download template** for the format):
+
+```json
+[
+  { "name": "Jane Doe", "email": "jane.doe@school.edu", "role": "student", "department": "Nursing" },
+  { "name": "Dr. John Smith", "email": "john.smith@school.edu", "role": "faculty" }
+]
+```
+
+- Up to 500 users per file; `role` is `student` or `faculty`; `department` defaults to Nursing.
+- Existing emails and invalid rows are skipped and reported; the rest are created.
+- Each new user is emailed a temporary password (valid `TEMP_PASSWORD_DAYS`, default 7) and must set a
+  new password at first sign-in. If email is not configured, the admin is shown the temporary passwords once.
+- The 🔑 button on a user issues a new temporary password (e.g. after it expired).
+
 ## Commands
 
 | Command      | What it does |

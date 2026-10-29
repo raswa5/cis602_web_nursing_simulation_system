@@ -279,11 +279,62 @@ const getWelcomeEmailTemplate = (data) => {
   return { subject, html };
 };
 
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const getTempPasswordEmailTemplate = ({ name, email, role, tempPassword, expiresAt }) => {
+  const subject = `Your ${APP_NAME} account`;
+  const expires = new Date(expiresAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>${subject}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #1e3a8a; color: white; padding: 24px; text-align: center; border-radius: 8px 8px 0 0; }
+        .content { background: #f9fafb; padding: 24px; border-radius: 0 0 8px 8px; }
+        .credentials { background: white; padding: 16px; border-radius: 6px; border-left: 4px solid #1e3a8a; margin: 16px 0; }
+        .password { font-family: monospace; font-size: 18px; letter-spacing: 1px; }
+        .button { display: inline-block; background: #1e3a8a; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; }
+        .footer { text-align: center; margin-top: 24px; color: #666; font-size: 13px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header"><h2>${APP_NAME}</h2></div>
+        <div class="content">
+          <p>Hi ${escapeHtml(name)},</p>
+          <p>An administrator created a <strong>${escapeHtml(role)}</strong> account for you.</p>
+          <div class="credentials">
+            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+            <p><strong>Temporary password:</strong> <span class="password">${escapeHtml(tempPassword)}</span></p>
+            <p><strong>Expires:</strong> ${expires}</p>
+          </div>
+          <p>You will be asked to choose a new password the first time you sign in.</p>
+          <p style="text-align: center;"><a href="${WEBSITE_URL}/login" class="button">Sign in</a></p>
+          <p>If the temporary password has expired, ask an administrator to send a new one.</p>
+        </div>
+        <div class="footer">
+          <p>This is an automated message. Please do not reply.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return { subject, html };
+};
+
 module.exports = {
   getSignupConfirmationTemplate,
   get24HourReminderTemplate,
   get1HourReminderTemplate,
   getWelcomeEmailTemplate,
+  getTempPasswordEmailTemplate,
 };
 
 

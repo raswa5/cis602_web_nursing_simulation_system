@@ -3,6 +3,12 @@
 const { verifySession } = require('supertokens-node/recipe/session/framework/express');
 const db = require('../config/db');
 
+const ALLOWED_WITH_TEMP_PASSWORD = new Set([
+  'GET /api/users/profile',
+  'POST /api/users/change-password',
+  'POST /api/users/logout'
+]);
+
 // Resolves the SuperTokens session to the local users row and sets req.user.
 function authenticateUser(req, res, next) {
   verifySession()(req, res, async (err) => {
@@ -14,7 +20,7 @@ function authenticateUser(req, res, next) {
       const authUserId = req.session.getUserId();
 
       let users = await db.query(
-        'SELECT user_id, auth_user_id, name, email, role, department FROM users WHERE auth_user_id = ? LIMIT 1',
+        'SELECT user_id, auth_user_id, name, email, role, department, must_change_password FROM users WHERE auth_user_id = ? LIMIT 1',
         [authUserId]
       );
 
@@ -25,7 +31,15 @@ function authenticateUser(req, res, next) {
         });
       }
 
-      req.user = users[0];
+      req.user = { ...users[0], must_change_password: Boolean(users[0].must_change_password) };
+
+      if (req.user.must_change_password
+          && !ALLOWED_WITH_TEMP_PASSWORD.has(`${req.method} ${req.baseUrl}${req.path}`)) {
+        return res.status(403).json({
+          error: 'PASSWORD_CHANGE_REQUIRED',
+          message: 'Change your temporary password to continue'
+        });
+      }
 
       next();
 

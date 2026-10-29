@@ -8,8 +8,8 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
-const EmailPassword = require('supertokens-node/recipe/emailpassword');
-const { initSuperTokens, generateUserId } = require('../config/supertokens');
+const { initSuperTokens } = require('../config/supertokens');
+const { createAccount } = require('../services/userAccounts');
 const db = require('../config/db');
 
 function arg(name) {
@@ -39,14 +39,9 @@ async function main() {
   const existing = await db.query('SELECT user_id FROM users WHERE email = ?', [email]);
   if (existing.length > 0) fail(`A user with ${email} already exists (${existing[0].user_id})`);
 
-  const result = await EmailPassword.signUp('public', email, password);
+  const result = await createAccount({ name, email, role: 'admin', department: 'Nursing', password });
   if (result.status !== 'OK') fail(`SuperTokens rejected the sign-up: ${result.status}`);
-
-  const userId = generateUserId('admin');
-  await db.query(
-    'INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES (?, ?, ?, ?, ?, ?)',
-    [userId, result.user.id, name, email, 'admin', 'Nursing']
-  );
+  const userId = result.user.user_id;
 
   console.log(`✅ Admin created: ${name} <${email}> (${userId}). You can now sign in on the website.`);
 }

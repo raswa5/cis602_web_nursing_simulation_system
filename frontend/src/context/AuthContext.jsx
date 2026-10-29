@@ -150,6 +150,9 @@ export const AuthProvider = ({ children }) => {
   }, [session.doesSessionExist, session.userId, userProfile]);
 
   const loading = session.loading || profileLoading;
+  const markPasswordChanged = () =>
+    setUserProfile((profile) => profile && { ...profile, must_change_password: false });
+
   const value = {
     currentUser,
     userProfile,
@@ -158,6 +161,7 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     forgotPassword,
+    markPasswordChanged,
     isAuthenticated: session.doesSessionExist,
     isStudent: userProfile?.role === 'student',
     isFaculty: userProfile?.role === 'faculty',

@@ -47,6 +47,12 @@ const REQUIRED_TABLES = [
   'session_detail_rooms', 'session_enrollments', 'session_feedback'
 ];
 
+// create.sql only runs on an empty volume, so columns added later are applied here.
+const COLUMN_MIGRATIONS = [
+  ['users', 'must_change_password', 'BOOLEAN NOT NULL DEFAULT FALSE'],
+  ['users', 'temp_password_expires_at', 'TIMESTAMP NULL']
+];
+
 // MySQL can take a while to run init scripts on first boot, so retry before giving up.
 async function waitForDb({ retries = 30, delayMs = 2000 } = {}) {
   for (let attempt = 1; attempt <= retries; attempt++) {
@@ -72,6 +78,17 @@ async function waitForDb({ retries = 30, delayMs = 2000 } = {}) {
   if (missing.length > 0) {
     console.error(`❌ Database schema incomplete, missing tables: ${missing.join(', ')}. Load database/create.sql (or run \`make reset\`).`);
     process.exit(1);
+  }
+
+  for (const [table, column, definition] of COLUMN_MIGRATIONS) {
+    const found = await db.query(
+      'SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
+      [table, column]
+    );
+    if (found.length === 0) {
+      await db.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`);
+      console.log(`🛠️  Added column ${table}.${column}`);
+    }
   }
 }
 

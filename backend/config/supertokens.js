@@ -6,13 +6,7 @@ const EmailPassword = require('supertokens-node/recipe/emailpassword');
 const db = require('./db');
 const { sendEmail } = require('./email');
 const { getWelcomeEmailTemplate } = require('./emailTemplates');
-
-// App-level user_id, e.g. NUR1234 / FAC1234 / ADM1234.
-function generateUserId(role) {
-  const timestamp = Date.now().toString().slice(-4);
-  const prefix = role === 'student' ? 'NUR' : role === 'faculty' ? 'FAC' : 'ADM';
-  return `${prefix}${timestamp}`;
-}
+const { insertUserRow } = require('../services/userAccounts');
 
 function initSuperTokens() {
   const apiKey = process.env.SUPERTOKENS_API_KEY;
@@ -45,6 +39,33 @@ function initSuperTokens() {
         override: {
           apis: (originalImplementation) => ({
             ...originalImplementation,
+            signInPOST: async function (input) {
+              const getField = (id) =>
+                input.formFields.find((f) => f.id === id)?.value;
+              const email = String(getField('email') || '').trim().toLowerCase();
+              const password = getField('password');
+
+              const rows = await db.query(
+                'SELECT must_change_password, temp_password_expires_at FROM users WHERE email = ? LIMIT 1',
+                [email]
+              );
+              const row = rows[0];
+              const expired = row?.must_change_password && row.temp_password_expires_at
+                && new Date(row.temp_password_expires_at) < new Date();
+
+              // Only reveal the expiry to someone who knows the temporary password.
+              if (expired) {
+                const check = await EmailPassword.verifyCredentials(input.tenantId, email, password, input.userContext);
+                if (check.status === 'OK') {
+                  return {
+                    status: 'SIGN_IN_NOT_ALLOWED',
+                    reason: 'Your temporary password has expired. Ask an administrator to send a new one.'
+                  };
+                }
+              }
+
+              return originalImplementation.signInPOST(input);
+            },
             signUpPOST: async function (input) {
               const getField = (id) =>
                 input.formFields.find((f) => f.id === id)?.value;
@@ -74,12 +95,13 @@ function initSuperTokens() {
                 const authUserId = response.user.id;
                 const email = response.user.emails[0];
                 const department = getField('department') || 'Nursing';
-                const userId = generateUserId(role);
 
-                await db.query(
-                  'INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES (?, ?, ?, ?, ?, ?)',
-                  [userId, authUserId, name, email, role, department]
-                );
+                try {
+                  await insertUserRow({ authUserId, name, email, role, department });
+                } catch (err) {
+                  await supertokens.deleteUser(authUserId);
+                  throw err;
+                }
 
                 // Best-effort: email failure must not block sign-up.
                 try {
@@ -109,4 +131,4 @@ function initSuperTokens() {
   });
 }
 
-module.exports = { initSuperTokens, generateUserId };
+module.exports = { initSuperTokens };

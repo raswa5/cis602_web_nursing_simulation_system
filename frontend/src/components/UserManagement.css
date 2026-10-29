@@ -678,3 +678,51 @@
     width: 100%;
   }
 }
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.badge-pending {
+  margin-left: 6px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.modal-content.modal-wide {
+  max-width: 900px;
+  width: 95%;
+}
+
+.upload-summary {
+  margin: 0 0 12px;
+  color: #374151;
+}
+
+.upload-table {
+  max-height: 50vh;
+  overflow: auto;
+  margin-bottom: 16px;
+}
+
+.row-error td {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.temp-password-warning {
+  padding: 12px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+}
+
+.temp-password {
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+}

@@ -173,6 +173,26 @@ export const getUserProfile = (token) =>
     headers: { Authorization: `Bearer ${token}` },
   });
 
+export const changePassword = (currentPassword, newPassword, token) =>
+  apiCall('/users/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, newPassword }),
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+export const bulkCreateUsers = (users, token) =>
+  apiCall('/users/admin/users/bulk', {
+    method: 'POST',
+    body: JSON.stringify({ users }),
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+export const resetUserPassword = (userId, token) =>
+  apiCall(`/users/admin/users/${encodeURIComponent(userId)}/reset-password`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
 export const getMySessions = (token) =>
   apiCall('/enrollments/my-enrollments', {
     headers: token ? { Authorization: `Bearer ${token}` } : {}
