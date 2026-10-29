@@ -609,19 +609,3 @@
   border-top: 1px solid #e5e7eb;
   margin-top: 20px;
 }
-
-.btn-secondary {
-  padding: 10px 20px;
-  background: #6b7280;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-secondary:hover {
-  background: #4b5563;
-}

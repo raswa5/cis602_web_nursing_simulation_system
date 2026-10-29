@@ -28,8 +28,8 @@ function ProtectedRoute({ children, requireRole }) {
           maxWidth: '600px',
           margin: '0 auto'
         }}>
-          <h2 style={{ fontSize: '24px', marginBottom: '10px' }}>❌ Access Denied</h2>
-          <p style={{ fontSize: '16px', color: '#6b7280' }}>
+          <h2 style={{ fontSize: '24px', marginBottom: '10px', color: 'var(--brand-purple)' }}>Access Denied</h2>
+          <p style={{ fontSize: '16px', color: 'var(--text-light)' }}>
             This page is restricted to {requireRole.join(', ')} only.
           </p>
         </div>

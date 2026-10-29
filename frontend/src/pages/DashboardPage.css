@@ -418,36 +418,3 @@
   border-top: 1px solid var(--border-color);
   margin-top: 20px;
 }
-
-.btn-secondary {
-  padding: 10px 20px;
-  background: #6b7280;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-secondary:hover {
-  background: #4b5563;
-}
-
-.btn-primary {
-  padding: 10px 20px;
-  background: var(--primary-blue);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-primary:hover {
-  background: var(--primary-purple);
-  box-shadow: 0 4px 8px rgba(42, 57, 144, 0.3);
-}

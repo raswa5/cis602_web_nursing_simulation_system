@@ -10,6 +10,8 @@
   --brand-gold: #febd11;
   --brand-gold-dark: #e0a600;
   --brand-gold-light: #fff4d6;
+  --danger: #b91c1c;
+  --danger-dark: #991b1b;
 
   /* Quatro fonts apply automatically if licensed web fonts are added; Kanit and Roboto Slab are the approved alternates. */
   --font-body: 'Quatro', 'Kanit', 'Helvetica Neue', Arial, sans-serif;
@@ -180,12 +182,24 @@ h1, h2, h3, h4, h5, h6 {
    ======================================== */
 
 /* Primary Button */
+.btn-primary,
+.btn-accent,
+.btn-secondary,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
 .btn-primary {
   padding: 12px 24px;
-  background: var(--primary-gradient);
+  background: var(--brand-purple);
   color: var(--white);
   border: none;
   border-radius: var(--radius-small);
+  font-family: inherit;
   font-size: var(--font-size-body);
   font-weight: 500;
   cursor: pointer;
@@ -193,9 +207,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-primary:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  background: var(--brand-purple-dark);
+  box-shadow: 0 4px 12px rgba(73, 48, 110, 0.3);
 }
 
 .btn-primary:disabled {
@@ -203,13 +216,32 @@ h1, h2, h3, h4, h5, h6 {
   cursor: not-allowed;
 }
 
+/* Accent Button: gold with purple text (6.5:1 contrast); never white text on gold. */
+.btn-accent {
+  padding: 12px 24px;
+  background: var(--brand-gold);
+  color: var(--brand-purple);
+  border: none;
+  border-radius: var(--radius-small);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: var(--brand-gold-dark);
+}
+
 /* Primary Large Button */
 .btn-primary-large {
   padding: 16px 32px;
-  background: var(--primary-gradient);
+  background: var(--brand-purple);
   color: var(--white);
   border: none;
   border-radius: 10px;
+  font-family: inherit;
   font-size: var(--font-size-body);
   font-weight: 600;
   cursor: pointer;
@@ -217,17 +249,18 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-primary-large:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  background: var(--brand-purple-dark);
+  box-shadow: 0 8px 20px rgba(73, 48, 110, 0.25);
 }
 
 /* Secondary Button */
 .btn-secondary {
   padding: 12px 24px;
   background: var(--white);
-  color: var(--primary-blue);
-  border: 2px solid var(--primary-blue);
+  color: var(--brand-purple);
+  border: 2px solid var(--brand-purple);
   border-radius: var(--radius-small);
+  font-family: inherit;
   font-size: var(--font-size-body);
   font-weight: 500;
   cursor: pointer;
@@ -235,23 +268,24 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-secondary:hover {
-  background: #f3f4ff;
+  background: var(--brand-purple-light);
 }
 
 /* Danger Button */
 .btn-danger {
   padding: 12px 24px;
-  background-color: #dc3545;
+  background-color: var(--danger);
   color: var(--white);
   border: none;
   border-radius: var(--radius-small);
+  font-family: inherit;
   font-weight: 600;
   cursor: pointer;
   transition: background var(--transition-fast);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #c82333;
+  background-color: var(--danger-dark);
 }
 
 .btn-danger:disabled {
@@ -312,7 +346,8 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--primary-gradient);
+  background: var(--brand-purple-light);
+  color: var(--brand-purple);
   border-radius: var(--radius-medium);
 }
 
@@ -346,9 +381,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .action-card:hover {
-  border-color: var(--primary-blue);
+  border-color: var(--brand-purple);
   transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(102, 126, 234, 0.2);
+  box-shadow: 0 8px 16px rgba(73, 48, 110, 0.15);
 }
 
 .action-icon {
@@ -405,13 +440,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .badge-faculty {
-  background-color: var(--success-bg);
-  color: var(--success-text);
+  background-color: var(--brand-gold-light);
+  color: #6b4e00;
 }
 
 .badge-admin {
-  background-color: var(--warning-bg);
-  color: var(--warning-text);
+  background-color: var(--brand-purple-light);
+  color: var(--brand-purple);
 }
 
 /* Status Badges */
@@ -442,7 +477,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .badge-primary {
-  background-color: var(--primary-gradient);
+  background-color: var(--brand-purple);
   color: white;
 }
 

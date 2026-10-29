@@ -228,60 +228,6 @@
   justify-content: center;
 }
 
-.btn-primary,
-.btn-secondary,
-.btn-danger {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  font-size: var(--font-size-small);
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-  min-height: 40px;
-}
-
-.btn-primary {
-  background: var(--primary-gradient);
-  color: white;
-  box-shadow: 0 2px 6px rgba(42, 57, 144, 0.25);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(42, 57, 144, 0.35);
-}
-
-.btn-secondary {
-  background: var(--secondary-bg);
-  color: var(--secondary-text);
-  border: 1px solid var(--border-color);
-}
-
-.btn-secondary:hover {
-  background: #d6d8db;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-.btn-danger {
-  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-  color: white;
-  box-shadow: 0 2px 6px rgba(220, 53, 69, 0.25);
-}
-
-.btn-danger:hover {
-  background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.35);
-}
-
 .btn-primary-small,
 .btn-secondary-small,
 .btn-danger-small {
