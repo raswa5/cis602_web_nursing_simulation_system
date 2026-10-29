@@ -66,7 +66,7 @@ function App() {
             success: {
               duration: 3000,
               iconTheme: {
-                primary: '#6f42c1',
+                primary: '#49306e',
                 secondary: '#fff',
               },
             },
