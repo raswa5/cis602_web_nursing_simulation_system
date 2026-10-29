@@ -83,7 +83,7 @@ function LoginPage() {
     <div className="login-page">
       <div className="login-container">
         <div className="login-header">
-          <h1><img src="/favicon.ico" alt="Nursing_simulation_system" className="header-icon" /> Nursing_simulation_system</h1>
+          <h1>Nursing_simulation_system</h1>
           <p>Healthcare Simulation Scheduling Platform</p>
           <Link to="/" className="back-to-home-link">Back to Home</Link>
         </div>
@@ -162,7 +162,7 @@ function LoginPage() {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? "🙈" : "👽"}
+                {showPassword ? 'Hide' : 'Show'}
               </button>
             </div>
             {isLogin && (
