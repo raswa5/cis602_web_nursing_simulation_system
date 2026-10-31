@@ -3,7 +3,7 @@
 const APP_NAME = process.env.APP_NAME || 'Nursing Simulation System';
 const WEBSITE_URL = process.env.WEBSITE_DOMAIN || 'http://localhost:3000';
 
-const getSignupConfirmationTemplate = (data) => {
+const getEnrollmentConfirmationTemplate = (data) => {
   const subject = `Enrollment Confirmed: ${data.sessionTitle}`;
 
   const html = `
@@ -58,7 +58,7 @@ const getSignupConfirmationTemplate = (data) => {
 
         <div class="footer">
           <p>${APP_NAME} - Healthcare Simulation Excellence</p>
-          <p>If you have any questions, contact us at support@mavericknursing.com</p>
+          <p>If you have any questions, contact us at support@cis602.edu</p>
         </div>
       </div>
     </body>
@@ -202,83 +202,6 @@ const get1HourReminderTemplate = (data) => {
   return { subject, html };
 };
 
-const getWelcomeEmailTemplate = (data) => {
-  const subject = `Welcome to ${APP_NAME}!`;
-
-  const html = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>Welcome to ${APP_NAME}</title>
-      <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 30px; text-align: center; border-radius: 10px 10px 0 0; }
-        .content { background: #f9f9f9; padding: 40px 30px; border-radius: 0 0 10px 10px; }
-        .welcome-message { background: white; padding: 25px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #667eea; }
-        .login-info { background: #e8f4f8; padding: 20px; border-radius: 6px; margin: 25px 0; }
-        .portal-link { display: inline-block; background: #667eea; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 15px 0; }
-        .footer { text-align: center; margin-top: 40px; color: #666; font-size: 14px; }
-        .highlight { color: #667eea; font-weight: bold; }
-        h2 { color: #667eea; margin-top: 0; }
-      </style>
-    </head>
-    <body>
-      <div class="container">
-        <div class="header">
-          <h1>${APP_NAME}</h1>
-          <h2>Welcome Aboard!</h2>
-        </div>
-
-        <div class="content">
-          <div class="welcome-message">
-            <h2>Hi ${data.userName}!</h2>
-            <p>Thank you for signing up for the <strong>${APP_NAME}</strong> platform! We're excited to have you join our community of healthcare professionals and students.</p>
-
-            <p>Your account has been successfully created and you can now access our comprehensive simulation training portal.</p>
-          </div>
-
-          <div class="login-info">
-            <h3>Ready to Get Started?</h3>
-            <p>You can now log in to your account using the portal:</p>
-
-            <div style="text-align: center; margin: 20px 0;">
-              <a href="${WEBSITE_URL}/" class="portal-link">
-                Access Portal
-              </a>
-            </div>
-
-            <p>Use the email address and password you registered with to log in.</p>
-          </div>
-
-          <div class="welcome-message">
-            <h3>What You Can Do:</h3>
-            <ul>
-              <li><strong>Browse Sessions:</strong> View available simulation training sessions</li>
-              <li><strong>Enroll & Learn:</strong> Register for sessions and track your progress</li>
-              <li><strong>Faculty Tools:</strong> Create and manage training sessions (if you're an instructor)</li>
-              <li><strong>Admin Features:</strong> System management tools (if you're an administrator)</li>
-            </ul>
-          </div>
-
-          <p>If you have any questions or need assistance, please don't hesitate to reach out to our support team.</p>
-
-          <p class="highlight">Welcome to the future of nursing education!</p>
-        </div>
-
-        <div class="footer">
-          <p>${APP_NAME} - Healthcare Simulation Scheduling Platform for Nursing Students</p>
-          <p>This is an automated message. Please do not reply to this email.</p>
-        </div>
-      </div>
-    </body>
-    </html>
-  `;
-
-  return { subject, html };
-};
-
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -330,10 +253,9 @@ const getTempPasswordEmailTemplate = ({ name, email, role, tempPassword, expires
 };
 
 module.exports = {
-  getSignupConfirmationTemplate,
+  getEnrollmentConfirmationTemplate,
   get24HourReminderTemplate,
   get1HourReminderTemplate,
-  getWelcomeEmailTemplate,
   getTempPasswordEmailTemplate,
 };
 

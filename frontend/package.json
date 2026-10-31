@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Healthcare Simulation Scheduling Platform - Frontend Application",
   "private": true,
-  "author": "CIS 583 Team - Minnesota State University, Mankato",
+  "author": "Nursing Simulation System - Minnesota State University, Mankato",
   "engines": {
     "node": "22.x"
   },

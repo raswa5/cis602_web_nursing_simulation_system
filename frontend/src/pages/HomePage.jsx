@@ -7,14 +7,6 @@ function HomePage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 
-  const handleGetStarted = () => {
-    if (isAuthenticated) {
-      navigate('/dashboard');
-    } else {
-      navigate('/login', { state: { showSignup: true } });
-    }
-  };
-
   return (
     <div className="home-page">
       <nav className="home-nav">
@@ -25,14 +17,9 @@ function HomePage() {
               Go to Dashboard
             </button>
           ) : (
-            <>
-              <button onClick={handleGetStarted} className="btn-outline-light">
-                Get Started
-              </button>
-              <button onClick={() => navigate('/login')} className="btn-accent">
-                Login
-              </button>
-            </>
+            <button onClick={() => navigate('/login')} className="btn-accent">
+              Login
+            </button>
           )}
         </div>
       </nav>
@@ -53,14 +40,9 @@ function HomePage() {
                 Go to Dashboard
               </button>
             ) : (
-              <>
-                <button onClick={handleGetStarted} className="btn-accent btn-lg">
-                  Get Started
-                </button>
-                <button onClick={() => navigate('/login')} className="btn-outline-light btn-lg">
-                  Login
-                </button>
-              </>
+              <button onClick={() => navigate('/login')} className="btn-accent btn-lg">
+                Login
+              </button>
             )}
           </div>
         </div>
@@ -83,7 +65,7 @@ function HomePage() {
 
       <footer className="home-footer">
         <p>Nursing Simulation System - Healthcare Simulation Scheduling Platform for Nursing Students</p>
-        <p>CIS 583 Final Project - Minnesota State University, Mankato</p>
+        <p>Minnesota State University, Mankato</p>
       </footer>
     </div>
   );

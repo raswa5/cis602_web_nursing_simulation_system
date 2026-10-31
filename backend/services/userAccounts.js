@@ -1,4 +1,4 @@
-// Account creation shared by admin create, bulk upload, self sign-up and the create-admin script.
+// Account creation shared by admin create, bulk upload and the create-admin script.
 
 const crypto = require('crypto');
 const supertokens = require('supertokens-node');

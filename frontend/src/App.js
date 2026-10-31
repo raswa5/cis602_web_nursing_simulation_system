@@ -11,7 +11,6 @@ import DashboardPage from './pages/DashboardPage';
 import BrowseSessionsPage from './pages/BrowseSessionsPage';
 import MySessionsPage from './pages/MySessionsPage';
 import FeedbackPage from './pages/FeedbackPage';
-import RegistrationSuccess from './pages/RegistrationSuccess';
 import ChangePasswordPage from './pages/ChangePasswordPage';
 
 import SessionCalendar from './components/SessionCalendar';
@@ -78,7 +77,6 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/registration-success" element={<RegistrationSuccess />} />
 
           <Route
             path="/change-password"

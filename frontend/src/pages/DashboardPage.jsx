@@ -474,7 +474,7 @@ function DashboardPage() {
                     <p><strong>Room:</strong> {roomNames}</p>
                     <p><strong>Description:</strong> {session.session_description}</p>
                   </div>
-                  {session.status === 'scheduled' && (
+                  {session.status === 'scheduled' && session.user_id === userProfile?.user_id && (
                     <button 
                       className="btn-start-session-dashboard"
                       onClick={() => handleStartSession(session)}
@@ -483,7 +483,7 @@ function DashboardPage() {
                       Start Session
                     </button>
                   )}
-                  {session.status === 'in-progress' && (
+                  {session.status === 'in-progress' && session.user_id === userProfile?.user_id && (
                     <>
                       <button 
                         className="btn-secondary"

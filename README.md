@@ -61,8 +61,8 @@ Then browse to http://localhost:3000.
 
 ### 5. Create the first admin and sign in
 
-The seed data contains rooms and session templates only; there are no users. Admins cannot
-self-register, so create one:
+The seed data contains rooms and session templates only; there are no users. There is no
+self sign-up: every account is created by an administrator, so create the first admin:
 
 ```bash
 make admin         # prompts for email, name and a hidden password
@@ -74,8 +74,8 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 
 ```json
 [
-  { "name": "Jane Doe", "email": "jane.doe@school.edu", "role": "student", "department": "Nursing" },
-  { "name": "Dr. John Smith", "email": "john.smith@school.edu", "role": "faculty" }
+  { "name": "Jane Doe", "email": "jane.doe@cis602.edu", "role": "student", "department": "Nursing" },
+  { "name": "Dr. John Smith", "email": "john.smith@cis602.edu", "role": "faculty" }
 ]
 ```
 

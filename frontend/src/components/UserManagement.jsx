@@ -9,8 +9,8 @@ const MAX_BULK_USERS = 500;
 const BULK_ROLES = ['student', 'faculty'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TEMPLATE = [
-  { name: 'Jane Doe', email: 'jane.doe@school.edu', role: 'student', department: 'Nursing' },
-  { name: 'Dr. John Smith', email: 'john.smith@school.edu', role: 'faculty', department: 'Nursing' }
+  { name: 'Jane Doe', email: 'jane.doe@cis602.edu', role: 'student', department: 'Nursing' },
+  { name: 'Dr. John Smith', email: 'john.smith@cis602.edu', role: 'faculty', department: 'Nursing' }
 ];
 
 // Same rules as the server; the server remains the source of truth.
@@ -417,7 +417,7 @@ function UserManagement() {
                   id="user_email"
                   value={userForm.email}
                   onChange={(e) => handleFormChange('email', e.target.value)}
-                  placeholder="john.doe@example.com"
+                  placeholder="john.doe@cis602.edu"
                   required
                   disabled={editingUser} // email is the login identifier and is immutable
                 />

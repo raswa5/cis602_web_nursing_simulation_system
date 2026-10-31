@@ -61,39 +61,6 @@
   outline-color: var(--brand-gold);
 }
 
-/* Login/Signup Tabs */
-.login-tabs {
-  display: flex;
-  background: var(--bg-light);
-  padding: 0;
-  margin: 0;
-}
-
-.login-tab {
-  flex: 1;
-  padding: 16px 24px;
-  background: none;
-  border: none;
-  border-bottom: 3px solid transparent;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-light);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.login-tab:hover {
-  color: var(--brand-purple);
-  background: var(--brand-purple-light);
-}
-
-.login-tab.active {
-  color: var(--brand-purple);
-  background: white;
-  border-bottom-color: var(--brand-purple);
-}
-
 /* Form Styles */
 .login-form {
   padding: 40px;
@@ -129,31 +96,6 @@
 
 .password-toggle:hover {
   background: var(--brand-purple-light);
-}
-
-.forgot-password-link {
-  background: none;
-  border: none;
-  color: var(--brand-purple);
-  font-size: 14px;
-  cursor: pointer;
-  padding: 4px 0;
-  text-decoration: none;
-  font-family: inherit;
-  margin-top: 8px;
-  display: block;
-  text-align: left;
-  transition: color 0.2s;
-}
-
-.forgot-password-link:hover:not(:disabled) {
-  color: var(--brand-purple-dark);
-  text-decoration: underline;
-}
-
-.forgot-password-link:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* Submit Button */
@@ -195,22 +137,6 @@
   margin: 0;
 }
 
-.link-button {
-  background: none;
-  border: none;
-  color: var(--brand-purple);
-  font-family: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0;
-  font-size: inherit;
-  text-decoration: none;
-}
-
-.link-button:hover {
-  text-decoration: underline;
-}
-
 /* Responsive */
 @media (max-width: 480px) {
   .login-page {
@@ -235,11 +161,6 @@
 
   .login-footer {
     padding: 15px 20px 30px;
-  }
-
-  .login-tab {
-    padding: 12px 16px;
-    font-size: 14px;
   }
 
   .password-toggle {

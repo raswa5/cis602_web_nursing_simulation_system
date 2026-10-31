@@ -33,7 +33,7 @@ app.use(cors({
   credentials: true
 }));
 
-// Serves /auth/* (signup, signin, session refresh); must precede the routes below.
+// Serves /auth/* (sign-in, sign-out, session refresh); must precede the routes below.
 app.use(supertokensMiddleware());
 
 // Raised from the 100kb default to fit bulk user uploads (up to 500 users).
@@ -59,7 +59,6 @@ app.use('/api/session-details', sessionDetailsRouter); // scheduled instances (s
 
 const db = require('./config/db');
 const { waitForDb } = db;
-const { seedDemoUsers } = require('./scripts/seedDemoUsers');
 
 // getUserCount needs a reachable core AND a valid API key, so it checks both.
 async function waitForSuperTokens({ retries = 30, delayMs = 2000 } = {}) {
@@ -125,14 +124,6 @@ app.use((err, req, res, next) => {
 async function start() {
   await waitForDb();
   await waitForSuperTokens();
-
-  if (process.env.SEED_DEMO_USERS === 'true') {
-    try {
-      await seedDemoUsers();
-    } catch (err) {
-      console.error('Demo user seeding failed:', err.message);
-    }
-  }
 
   app.listen(PORT, () => {
     console.log('Nursing Simulation System - Backend Server');

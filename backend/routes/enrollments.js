@@ -5,7 +5,7 @@ const router = express.Router();
 const db = require('../config/db');
 const { authenticateUser } = require('../middleware/auth');
 const { sendEmail } = require('../config/email');
-const { getSignupConfirmationTemplate } = require('../config/emailTemplates');
+const { getEnrollmentConfirmationTemplate } = require('../config/emailTemplates');
 const { scheduleReminderEmails } = require('../services/emailScheduler');
 
 router.get('/my-enrollments', authenticateUser, async (req, res) => {
@@ -124,7 +124,7 @@ router.post('/', authenticateUser, async (req, res) => {
           instructorName: data.instructor_name || 'TBD',
         };
 
-        const { subject, html } = getSignupConfirmationTemplate(templateData);
+        const { subject, html } = getEnrollmentConfirmationTemplate(templateData);
         const emailResult = await sendEmail({
           to: data.student_email,
           subject,

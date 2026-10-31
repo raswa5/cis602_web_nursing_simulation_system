@@ -1,6 +1,6 @@
 /**
  * Create an application admin (SuperTokens login + users row).
- * Usage: ADMIN_PASSWORD=... node scripts/createAdmin.js --email you@school.edu --name "Full Name"
+ * Usage: ADMIN_PASSWORD=... node scripts/createAdmin.js --email you@cis602.edu --name "Full Name"
  * Normally run via `make admin`, which prompts for these; the password is passed via env, not argv.
  */
 

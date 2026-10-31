@@ -15,7 +15,7 @@
     "scheduling",
     "education"
   ],
-  "author": "CIS 583 Team - Minnesota State University, Mankato",
+  "author": "Nursing Simulation System - Minnesota State University, Mankato",
   "license": "MIT",
   "dependencies": {
     "cors": "^2.8.5",

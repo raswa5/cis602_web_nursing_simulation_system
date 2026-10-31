@@ -1,12 +1,9 @@
-// SuperTokens setup; sign-up also creates the matching local users row.
+// SuperTokens setup. Accounts are created only by administrators (see services/userAccounts.js).
 
 const supertokens = require('supertokens-node');
 const Session = require('supertokens-node/recipe/session');
 const EmailPassword = require('supertokens-node/recipe/emailpassword');
 const db = require('./db');
-const { sendEmail } = require('./email');
-const { getWelcomeEmailTemplate } = require('./emailTemplates');
-const { insertUserRow } = require('../services/userAccounts');
 
 function initSuperTokens() {
   const apiKey = process.env.SUPERTOKENS_API_KEY;
@@ -29,16 +26,15 @@ function initSuperTokens() {
     },
     recipeList: [
       EmailPassword.init({
-        signUpFeature: {
-          formFields: [
-            { id: 'name' },
-            { id: 'role' },
-            { id: 'department', optional: true },
-          ],
-        },
         override: {
           apis: (originalImplementation) => ({
             ...originalImplementation,
+            // Undefined APIs are not exposed: no self sign-up, no email lookup,
+            // and password resets go through an administrator.
+            signUpPOST: undefined,
+            emailExistsGET: undefined,
+            generatePasswordResetTokenPOST: undefined,
+            passwordResetPOST: undefined,
             signInPOST: async function (input) {
               const getField = (id) =>
                 input.formFields.find((f) => f.id === id)?.value;
@@ -65,63 +61,6 @@ function initSuperTokens() {
               }
 
               return originalImplementation.signInPOST(input);
-            },
-            signUpPOST: async function (input) {
-              const getField = (id) =>
-                input.formFields.find((f) => f.id === id)?.value;
-              const role = getField('role') || 'student';
-              const name = getField('name')?.trim() || '';
-
-              if (!name) {
-                return {
-                  status: 'FIELD_ERROR',
-                  formFields: [{ id: 'name', error: 'Name is required' }]
-                };
-              }
-              if (role !== 'student') {
-                return {
-                  status: 'FIELD_ERROR',
-                  formFields: [{
-                    id: 'role',
-                    error: 'Self-registration is only available for students'
-                  }]
-                };
-              }
-
-              const response = await originalImplementation.signUpPOST(input);
-
-              // Every SuperTokens identity needs a local profile row.
-              if (response.status === 'OK') {
-                const authUserId = response.user.id;
-                const email = response.user.emails[0];
-                const department = getField('department') || 'Nursing';
-
-                try {
-                  await insertUserRow({ authUserId, name, email, role, department });
-                } catch (err) {
-                  await supertokens.deleteUser(authUserId);
-                  throw err;
-                }
-
-                // Best-effort: email failure must not block sign-up.
-                try {
-                  const welcomeTemplate = getWelcomeEmailTemplate({
-                    userName: name,
-                    userEmail: email,
-                    userRole: role
-                  });
-
-                  await sendEmail({
-                    to: email,
-                    subject: welcomeTemplate.subject,
-                    html: welcomeTemplate.html
-                  });
-                } catch (emailError) {
-                  console.error('Failed to send welcome email:', emailError);
-                }
-              }
-
-              return response;
             },
           }),
         },

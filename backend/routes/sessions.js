@@ -116,6 +116,7 @@ router.get('/my-teaching-sessions', authenticateUser, async (req, res) => {
         sd.end_time,
         sd.max_students,
         sd.status,
+        sd.user_id,
         u.name AS instructor_name,
         u.role AS instructor_role,
         COUNT(DISTINCT e.enrollment_id) as enrolled_count,
@@ -128,7 +129,7 @@ router.get('/my-teaching-sessions', authenticateUser, async (req, res) => {
       LEFT JOIN session_feedback f ON e.enrollment_id = f.enrollment_id
       WHERE sd.user_id = ?
       GROUP BY sd.session_detail_id, ses.name, ses.description, sd.session_date,
-               sd.start_time, sd.end_time, sd.max_students, sd.status, u.name, u.role
+               sd.start_time, sd.end_time, sd.max_students, sd.status, sd.user_id, u.name, u.role
       ORDER BY sd.session_date ASC, sd.start_time ASC
     `, [user_id]);
     

@@ -1,5 +1,4 @@
-// User profile and admin user management. Self sign-up is handled by the
-// signUpPOST override in config/supertokens.js, not here.
+// User profile and admin user management. Accounts are created only by administrators.
 
 const express = require('express');
 const router = express.Router();

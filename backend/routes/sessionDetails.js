@@ -346,6 +346,13 @@ router.put('/:id', authenticateUser, async (req, res) => {
     if (!canManage(req.user, current)) {
       return res.status(403).json({ error: 'You can only modify sessions you created or instruct' });
     }
+
+    // Running a session (start, revert to scheduled, complete) is reserved for its owner.
+    const isRunTransition = status && status !== current.status &&
+      (['in-progress', 'completed'].includes(status) || current.status === 'in-progress');
+    if (isRunTransition && status !== 'cancelled' && current.user_id !== req.user.user_id) {
+      return res.status(403).json({ error: 'Only the session owner can start, revert or complete it' });
+    }
     const newDate = session_date || current.session_date;
     const newStartTime = start_time || current.start_time;
     const newEndTime = end_time || current.end_time;
