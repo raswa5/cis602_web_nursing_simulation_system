@@ -2,15 +2,9 @@ import React from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import PublicHeader from '../components/PublicHeader';
+import PublicFooter from '../components/PublicFooter';
+import Icon, { ArrowRight } from '../components/Icon';
 import './HomePage.css';
-
-// Inline SVG icons (Feather-style strokes) so the page needs no icon package.
-const Icon = ({ children }) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {children}
-  </svg>
-);
 
 const FEATURES = [
   {
@@ -51,7 +45,7 @@ function HomePage() {
           </p>
           <button onClick={() => navigate('/login')} className="btn-accent btn-lg home-login">
             Login
-            <Icon><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+            <ArrowRight />
           </button>
           <p className="hero-hint">Access your simulation schedule</p>
         </div>
@@ -67,12 +61,7 @@ function HomePage() {
         </div>
       </main>
 
-      <footer className="home-footer">
-        <div className="home-footer-inner">
-          <span className="home-footer-name">Nursing Simulation System</span>
-          <span>Minnesota State University, Mankato</span>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

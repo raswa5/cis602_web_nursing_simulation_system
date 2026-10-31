@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import PublicHeader from '../components/PublicHeader';
+import PublicFooter from '../components/PublicFooter';
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from '../components/Icon';
 import './LoginPage.css';
 
 function LoginPage() {
@@ -41,64 +43,72 @@ function LoginPage() {
       <PublicHeader />
 
       <main className="login-main">
-      <div className="login-container">
-        <div className="login-header">
-          <h1>Sign in</h1>
-          <p>Use the email and password from your administrator.</p>
-          <Link to="/" className="login-back-link">Back to home</Link>
-        </div>
+        <div className="login-wrap">
+          <Link to="/" className="login-back-link">
+            <ArrowLeft />
+            Back to home
+          </Link>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          {error && <div className="error-message">{error}</div>}
+          <div className="login-card">
+            <h1>Sign in</h1>
+            <p className="login-intro">Use the email and password from your administrator.</p>
 
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@cis602.edu"
-              autoComplete="username"
-              required
-            />
-          </div>
+            <form onSubmit={handleSubmit}>
+              {error && <div className="error-message">{error}</div>}
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <div className="password-input-container">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? 'Hide' : 'Show'}
+              <div className="form-group">
+                <label htmlFor="email">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="you@cis602.edu"
+                  autoComplete="username"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="password">Password</label>
+                <div className="password-input-container">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" className="btn-accent login-submit" disabled={loading}>
+                {loading ? 'Signing in...' : <>Login <ArrowRight /></>}
               </button>
+            </form>
+
+            <div className="login-help">
+              <strong>Forgot your password?</strong>
+              <p>Ask an administrator for a new one.</p>
             </div>
           </div>
-
-          <button type="submit" className="btn-submit" disabled={loading}>
-            {loading ? 'Please wait...' : 'Login'}
-          </button>
-        </form>
-
-        <div className="login-footer">
-          <p>Forgot your password? Ask an administrator for a new one.</p>
         </div>
-      </div>
       </main>
+
+      <PublicFooter />
     </div>
   );
 }
