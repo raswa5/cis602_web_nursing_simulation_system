@@ -27,17 +27,6 @@
   border-color: #cbd5e0;
 }
 
-/* Sessions Title */
-.sessions-title {
-  color: #2d3748;
-  margin-bottom: 20px;
-  font-size: 1.8rem;
-  text-align: center;
-  font-weight: 600;
-}
-
-/* Filter Buttons */
-
 .no-sessions {
   text-align: center;
   padding: 60px 20px;
@@ -128,10 +117,6 @@
 }
 
 /* Admin Feedback View */
-.admin-feedback-view {
-  width: 100%;
-}
-
 .access-denied {
   text-align: center;
   padding: 60px 20px;

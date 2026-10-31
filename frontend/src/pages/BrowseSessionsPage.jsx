@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
-import { API_BASE_URL, getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
+import { getAvailableSessions, enrollInSession, getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
 import './BrowseSessionsPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
 
@@ -64,18 +64,7 @@ function BrowseSessionsPage() {
       }
       
       const token = await currentUser.getIdToken();
-      const response = await fetch(`${API_BASE_URL}/enrollments/available`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      
-      const data = await response.json();
-      setSessions(data);
+      setSessions(await getAvailableSessions(token));
     } catch (error) {
       console.error('Error fetching sessions:', error);
       setLoadFailed(true);
@@ -98,22 +87,7 @@ function BrowseSessionsPage() {
     try {
       setEnrolling(sessionDetailId);
       const token = await currentUser.getIdToken();
-      
-      const response = await fetch(`${API_BASE_URL}/enrollments`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          session_detail_id: sessionDetailId
-        })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
-      }
+      await enrollInSession(sessionDetailId, token);
       
       toast.success('Successfully enrolled!');
       fetchAvailableSessions();

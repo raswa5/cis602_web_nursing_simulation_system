@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import logo from '../assets/mnsu-logo.png';
 import './Navigation.css';
 
 // Titles such as "Dr." or "Prof." are skipped so "Dr. Casey Patel" becomes "CP".
@@ -56,6 +57,7 @@ function Navigation() {
     <nav className="navigation">
       <div className="nav-container">
         <Link to="/dashboard" className="nav-brand">
+          <img src={logo} alt="" className="nav-logo" />
           Nursing Simulation System
         </Link>
 

@@ -1,9 +1,3 @@
-
-
-/* ==================== ACTION BUTTONS ==================== */
-
-/* ==================== TABLE COLUMNS ==================== */
-
 .rooms-table .col-room-name {
   font-weight: 600;
 }
@@ -12,17 +6,3 @@
 .rooms-table .col-description {
   line-height: 1.4;
 }
-
-/* ==================== ROOM FILTERS ==================== */
-
-.room-filters {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-/* ==================== RESPONSIVE DESIGN ==================== */
-

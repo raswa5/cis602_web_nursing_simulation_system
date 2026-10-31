@@ -26,12 +26,6 @@
   flex: 1;
 }
 
-.completed-text {
-  color: #6c757d;
-  font-weight: 500;
-  font-size: 0.9rem;
-}
-
 .tab-description {
   margin: 0 0 24px 0;
   color: #6c757d;
@@ -71,36 +65,15 @@
   gap: 20px;
 }
 
-/* Enhanced feedback button for completed sessions */
-.completed-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-
 .btn-feedback {
-  padding: 10px 20px;
-  font-size: 0.9rem;
-  border-radius: 8px;
-  font-weight: 600;
-  box-shadow: 0 2px 4px rgba(42, 57, 144, 0.2);
-  transition: all 0.3s ease;
-}
-
-.btn-feedback:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(42, 57, 144, 0.3);
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  margin-top: 8px;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .session-tabs {
-    padding: 4px;
-    margin-bottom: 20px;
-  }
-
   .tab-description {
     font-size: 0.9rem;
     padding: 10px 14px;
@@ -120,31 +93,11 @@
     padding: 20px;
   }
 
-  .completed-actions {
-    gap: 10px;
-    width: 100%;
-  }
-
   .btn-feedback {
     padding: 10px 18px;
     font-size: 0.9rem;
     width: 100%;
   }
-}
-
-/* Feedback Styles */
-.completed-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-feedback {
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  border-radius: 6px;
-  margin-top: 8px;
 }
 
 .in-progress-text {

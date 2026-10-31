@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL, bulkCreateUsers, resetUserPassword } from '../services/api';
+import { getAllUsers, saveUser, deleteUser, bulkCreateUsers, resetUserPassword } from '../services/api';
 import './UserManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
@@ -74,17 +74,7 @@ function UserManagement() {
       setError(null);
 
       const token = await currentUser.getIdToken();
-      const response = await fetch(`${API_BASE_URL}/users/admin/users`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to load users');
-      }
-
-      const data = await response.json();
+      const data = await getAllUsers(token);
       setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Error loading users:', err);
@@ -117,23 +107,11 @@ function UserManagement() {
 
     try {
       const token = await currentUser.getIdToken();
-
-      const response = await fetch(`${API_BASE_URL}/users/admin/users/${userId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (response.ok) {
-        toast.success('User deleted successfully! ');
-        loadUsers();
-      } else {
-        const error = await response.json();
-        toast.error('Failed to delete user: ' + (error.message || error.error));
-      }
+      await deleteUser(userId, token);
+      toast.success('User deleted');
+      loadUsers();
     } catch (error) {
-      toast.error('Error: ' + error.message);
+      toast.error('Failed to delete user: ' + error.message);
     }
   };
 
@@ -150,48 +128,22 @@ function UserManagement() {
       return;
     }
 
+    const isEditing = !!editingUser;
     try {
       const token = await currentUser.getIdToken();
-      const isEditing = !!editingUser;
+      await saveUser({
+        name: userForm.name.trim(),
+        email: userForm.email.trim().toLowerCase(),
+        role: userForm.role,
+        department: userForm.department.trim(),
+        semester: userForm.role === 'student' && userForm.semester !== '' ? Number(userForm.semester) : null
+      }, token, editingUser?.user_id);
 
-      const url = isEditing
-        ? `${API_BASE_URL}/users/admin/users/${editingUser.user_id}`
-        : `${API_BASE_URL}/users/admin/users`;
-
-      const method = isEditing ? 'PUT' : 'POST';
-
-      const response = await fetch(url, {
-        method,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          name: userForm.name.trim(),
-          email: userForm.email.trim().toLowerCase(),
-          role: userForm.role,
-          department: userForm.department.trim(),
-          semester: userForm.role === 'student' && userForm.semester !== '' ? Number(userForm.semester) : null
-        })
-      });
-
-      if (response.ok) {
-        toast.success(`User ${isEditing ? 'updated' : 'created'} successfully`);
-        setShowModal(false);
-        setUserForm({
-          name: '',
-          email: '',
-          role: 'student',
-          department: 'Nursing',
-          semester: ''
-        });
-        loadUsers();
-      } else {
-        const error = await response.json();
-        toast.error(`Failed to ${isEditing ? 'update' : 'create'} user: ${error.message || error.error}`);
-      }
+      toast.success(`User ${isEditing ? 'updated' : 'created'}`);
+      setShowModal(false);
+      loadUsers();
     } catch (error) {
-      toast.error('Error: ' + error.message);
+      toast.error(`Failed to ${isEditing ? 'update' : 'create'} user: ${error.message}`);
     }
   };
 

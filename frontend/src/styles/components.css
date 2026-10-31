@@ -46,8 +46,6 @@
 }
 
 .content-card,
-.simple-header,
-.actions-bar,
 .filters-box {
   background: var(--white);
   border: 1px solid var(--border-color);
@@ -55,20 +53,6 @@
   box-shadow: var(--shadow-small);
   padding: var(--spacing-card);
   margin-bottom: var(--spacing-section);
-}
-
-.simple-header,
-.actions-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.simple-header h2 {
-  margin: 0;
-  font-size: var(--font-size-card-title);
 }
 
 /* ---------- Filters ---------- */
@@ -127,8 +111,7 @@
 .btn-primary,
 .btn-accent,
 .btn-secondary,
-.btn-danger,
-.btn-primary-large {
+.btn-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -142,22 +125,15 @@
   transition: background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.btn-primary,
-.btn-primary-large {
+.btn-primary {
   background: var(--brand-purple);
   color: var(--white);
   border: 2px solid var(--brand-purple);
 }
 
-.btn-primary:hover:not(:disabled),
-.btn-primary-large:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled) {
   background: var(--brand-purple-dark);
   border-color: var(--brand-purple-dark);
-}
-
-.btn-primary-large {
-  padding: 14px 28px;
-  font-size: var(--font-size-body);
 }
 
 /* Gold with purple text (6.5:1 contrast). */
@@ -182,17 +158,6 @@
   background: var(--brand-purple-light);
 }
 
-/* For use on purple backgrounds. */
-.btn-outline-light {
-  background: transparent;
-  color: var(--white);
-  border: 2px solid var(--white);
-}
-
-.btn-outline-light:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
-}
-
 .btn-lg {
   padding: 14px 36px;
   font-size: 18px;
@@ -212,14 +177,11 @@
 .btn-primary:disabled,
 .btn-accent:disabled,
 .btn-secondary:disabled,
-.btn-danger:disabled,
-.btn-primary-large:disabled {
+.btn-danger:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.btn-primary-small,
-.btn-secondary-small,
 .btn-danger-small {
   padding: 6px 12px;
   border-radius: var(--radius-small);
@@ -227,44 +189,18 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-}
-
-.btn-primary-small {
-  background: var(--brand-purple);
-  color: var(--white);
-  border: 1px solid var(--brand-purple);
-}
-
-.btn-secondary-small {
-  background: var(--white);
-  color: var(--brand-purple);
-  border: 1px solid var(--brand-purple);
-}
-
-.btn-danger-small {
   background: var(--white);
   color: var(--danger);
   border: 1px solid var(--danger);
 }
 
-.btn-primary-small:hover { background: var(--brand-purple-dark); }
-.btn-secondary-small:hover { background: var(--brand-purple-light); }
 .btn-danger-small:hover { background: var(--error-bg); }
-
-.action-buttons {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-}
 
 /* Table row actions */
 .btn-action-view,
 .btn-action-edit,
 .btn-action-cancel,
-.btn-action-delete,
-.btn-action-start {
+.btn-action-delete {
   padding: 6px 12px;
   border: 1px solid var(--brand-purple);
   border-radius: var(--radius-small);
@@ -280,15 +216,6 @@
 .btn-action-view:hover,
 .btn-action-edit:hover {
   background: var(--brand-purple-light);
-}
-
-.btn-action-start {
-  background: var(--brand-purple);
-  color: var(--white);
-}
-
-.btn-action-start:hover {
-  background: var(--brand-purple-dark);
 }
 
 .btn-action-cancel {
@@ -312,8 +239,7 @@
 .btn-action-view:disabled,
 .btn-action-edit:disabled,
 .btn-action-cancel:disabled,
-.btn-action-delete:disabled,
-.btn-action-start:disabled {
+.btn-action-delete:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -394,8 +320,7 @@
 
 /* ---------- Stat cards ---------- */
 
-.stats-grid,
-.stats-overview {
+.stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--spacing-gap);
@@ -417,25 +342,7 @@
   flex: 1;
 }
 
-.stat-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-medium);
-  background: var(--brand-purple-light);
-  color: var(--brand-purple);
-}
-
-.stat-title {
-  margin-bottom: 8px;
-  font-size: var(--font-size-card-title);
-  font-weight: 600;
-}
-
-.stat-number,
-.stat-value {
+.stat-number {
   margin: 0 0 4px;
   color: var(--brand-purple);
   font-size: 28px;
@@ -449,40 +356,6 @@
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-}
-
-/* ---------- Action cards ---------- */
-
-.actions-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--spacing-gap);
-}
-
-.action-card {
-  padding: var(--spacing-card);
-  background: var(--white);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-medium);
-  text-align: center;
-  cursor: pointer;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.action-card:hover {
-  border-color: var(--brand-purple);
-  box-shadow: var(--shadow-medium);
-}
-
-.action-title {
-  margin-bottom: 8px;
-  font-size: var(--font-size-card-title);
-  font-weight: 600;
-}
-
-.action-description {
-  color: var(--text-light);
-  font-size: var(--font-size-small);
 }
 
 /* ---------- Search, sortable headers, progress ---------- */
@@ -564,11 +437,6 @@
 .badge-info { background: var(--info-bg); color: var(--info-text); }
 .badge-secondary { background: var(--bg-muted); color: var(--text-medium); }
 
-.badge-status-scheduled { background: var(--info-bg); color: var(--info-text); }
-.badge-status-in-progress { background: var(--warning-bg); color: var(--warning-text); }
-.badge-status-completed { background: var(--success-bg); color: var(--success-text); }
-.badge-status-cancelled { background: var(--error-bg); color: var(--error-text); }
-
 /* Both "status-x" and bare "x" modifiers are used in pages. */
 .status-badge {
   display: inline-block;
@@ -587,38 +455,6 @@
 .status-badge.completed { background: var(--success-bg); color: var(--success-text); }
 .status-badge.status-cancelled,
 .status-badge.cancelled { background: var(--error-bg); color: var(--error-text); }
-
-/* ---------- Tabs ---------- */
-
-.tabs-container {
-  display: flex;
-  gap: 8px;
-  margin-bottom: var(--spacing-section);
-  border-bottom: 2px solid var(--border-color);
-  overflow-x: auto;
-}
-
-.tab-button {
-  padding: 12px 20px;
-  margin-bottom: -2px;
-  background: none;
-  border: none;
-  border-bottom: 3px solid transparent;
-  color: var(--text-light);
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.tab-button:hover {
-  color: var(--brand-purple);
-}
-
-.tab-button.active {
-  color: var(--brand-purple);
-  border-bottom-color: var(--brand-purple);
-}
 
 .tab-content h2 {
   margin: 0 0 16px;
@@ -799,23 +635,16 @@
 
 /* ---------- Messages and states ---------- */
 
-.error-message,
-.success-message,
-.warning-message,
-.info-message {
+.error-message {
   margin: 0 0 16px;
   padding: 12px 14px;
-  border-left: 4px solid;
+  background: var(--error-bg);
+  border-left: 4px solid var(--error-border);
   border-radius: var(--radius-small);
+  color: var(--error-text);
   font-size: var(--font-size-small);
 }
 
-.error-message { background: var(--error-bg); color: var(--error-text); border-color: var(--error-border); }
-.success-message { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
-.warning-message { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
-.info-message { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
-
-.loading-state,
 .error-state,
 .empty-state {
   padding: 48px 24px;
@@ -983,8 +812,7 @@
   box-shadow: var(--shadow-medium);
 }
 
-.session-header,
-.card-header {
+.session-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -994,8 +822,7 @@
   border-bottom: 1px solid var(--border-color);
 }
 
-.session-header h3,
-.card-header h3 {
+.session-header h3 {
   flex: 1;
   margin: 0;
   color: var(--text-dark);
@@ -1025,8 +852,7 @@
   font-weight: 600;
 }
 
-.session-actions,
-.card-footer {
+.session-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
@@ -1094,8 +920,7 @@
 /* ---------- Responsive ---------- */
 
 @media (max-width: 768px) {
-  .stats-grid,
-  .stats-overview {
+  .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 

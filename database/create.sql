@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- Step 5: Create rooms table (with room_type)
+-- Physical rooms; room_type decides which booking slot (sim lab, debrief, ...) a room can fill.
 CREATE TABLE IF NOT EXISTS rooms (
     room_id INT AUTO_INCREMENT PRIMARY KEY,
     room_name VARCHAR(100) NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS rooms (
     description VARCHAR(200) DEFAULT NULL
 );
 
--- Step 6: Create sessions table (with student_schedulable and required_room_types)
+-- Session templates (shown as "Templates" in the UI); scheduled instances live in session_details.
 CREATE TABLE IF NOT EXISTS sessions (
     session_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(200) NOT NULL UNIQUE,
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- Step 7: Create session_details table
+-- One scheduled occurrence of a template; user_id is the owner/instructor.
 CREATE TABLE IF NOT EXISTS session_details (
     session_detail_id INT AUTO_INCREMENT PRIMARY KEY,
     session_id INT NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS session_details (
     CHECK (end_time > start_time)
 );
 
--- Step 8: Create session_detail_rooms table
+-- Rooms booked for a session, at most one per purpose.
 CREATE TABLE IF NOT EXISTS session_detail_rooms (
     id INT AUTO_INCREMENT PRIMARY KEY,
     session_detail_id INT NOT NULL,
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS session_detail_rooms (
     UNIQUE KEY unique_session_room (session_detail_id, room_purpose)
 );
 
--- Step 9: Create session_enrollments table
+-- Student sign-ups for a scheduled session, with attendance.
 CREATE TABLE IF NOT EXISTS session_enrollments (
     enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
     session_detail_id INT NOT NULL,
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS session_enrollments (
     UNIQUE KEY unique_enrollment (session_detail_id, user_id)
 );
 
--- Step 10: Create session_feedback table
+-- One feedback entry per enrollment; viewed_at marks when the instructor read it.
 CREATE TABLE IF NOT EXISTS session_feedback (
     feedback_id INT AUTO_INCREMENT PRIMARY KEY,
     enrollment_id INT NOT NULL UNIQUE,
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS session_feedback (
     FOREIGN KEY (enrollment_id) REFERENCES session_enrollments(enrollment_id) ON DELETE CASCADE
 );
 
--- Step 11: Create indexes
+-- Indexes for the calendar, per-instructor and status filters.
 CREATE INDEX idx_session_details_date ON session_details(session_date);
 CREATE INDEX idx_session_details_user ON session_details(user_id);
 CREATE INDEX idx_session_details_status ON session_details(status);

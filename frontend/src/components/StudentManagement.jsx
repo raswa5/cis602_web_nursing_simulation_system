@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL } from '../services/api';
+import { getStudentStatistics } from '../services/api';
 import './StudentManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
@@ -28,19 +28,7 @@ function StudentManagement() {
       }
 
       const token = await currentUser.getIdToken();
-      const response = await fetch(`${API_BASE_URL}/users/admin/students/statistics`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        const errorMessage = errorData.error || errorData.message || `HTTP ${response.status}: ${response.statusText}`;
-        throw new Error(errorMessage);
-      }
-
-      const data = await response.json();
+      const data = await getStudentStatistics(token);
       setStudents(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Load students error:', err);

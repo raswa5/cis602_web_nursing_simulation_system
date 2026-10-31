@@ -64,7 +64,7 @@ function HomePage() {
       </div>
 
       <footer className="home-footer">
-        <p>Nursing Simulation System - Healthcare Simulation Scheduling Platform for Nursing Students</p>
+        <p>Nursing Simulation System</p>
         <p>Minnesota State University, Mankato</p>
       </footer>
     </div>

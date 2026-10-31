@@ -1,36 +1,3 @@
-
-
-/* ==================== ACTION BUTTONS ==================== */
-
-/* ==================== ROLE FILTERS ==================== */
-
-.role-filters {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* ==================== RESPONSIVE DESIGN ==================== */
-
 .badge-pending {
   background: #fef3c7;
   color: #92400e;

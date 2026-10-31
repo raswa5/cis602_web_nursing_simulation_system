@@ -1,27 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL, getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
+import { getAllUsers, getRooms, getStudentOptions, getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
 import './DashboardPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
-
-const getUsers = async (token) => {
-  const response = await fetch(`${API_BASE_URL}/users/admin/users`, {
-    headers: { 'Authorization': `Bearer ${token}` }
-  });
-  if (!response.ok) throw new Error('Failed to fetch users');
-  return response.json();
-};
-
-const getRooms = async (token) => {
-  const response = await fetch(`${API_BASE_URL}/rooms`, {
-    headers: { 'Authorization': `Bearer ${token}` }
-  });
-  if (!response.ok) throw new Error('Failed to fetch rooms');
-  return response.json();
-};
 
 function DashboardPage() {
   const { userProfile, currentUser } = useAuth();
@@ -180,7 +164,7 @@ function DashboardPage() {
         try {
           const adminToken = await currentUser.getIdToken();
           const [usersRes, roomsRes] = await Promise.all([
-            getUsers(adminToken),
+            getAllUsers(adminToken),
             getRooms(adminToken)
           ]);
 
@@ -227,19 +211,7 @@ function DashboardPage() {
         attendance: 'present'
       })));
       
-      try {
-        const resp = await fetch(`${API_BASE_URL}/users`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (resp.ok) {
-          const users = await resp.json();
-          setStudentOptions(Array.isArray(users) ? users.filter(u => u.role === 'student') : []);
-        } else {
-          setStudentOptions([]);
-        }
-      } catch (err) {
-        setStudentOptions([]);
-      }
+      setStudentOptions(await getStudentOptions(token).catch(() => []));
       
       setShowAttendanceModal(true);
     } catch (error) {

@@ -1,21 +1,3 @@
-.templates-actions {
-  margin-bottom: 1.5rem;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.filters-section {
-  margin-bottom: 2rem;
-}
-
-
-
-.category-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .templates-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));

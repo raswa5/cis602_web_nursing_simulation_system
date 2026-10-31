@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL, getMyTeachingSessions } from '../services/api';
+import { getFaculty, getAllTeachingSessions, getMyTeachingSessions } from '../services/api';
 import FeedbackView from '../components/FeedbackView';
 import './FeedbackPage.css';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -33,22 +33,11 @@ function FeedbackPage() {
       let sessionsData = [];
 
       if (userProfile.role === 'admin') {
-        const facultyResponse = await fetch(`${API_BASE_URL}/users/admin/faculty`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (facultyResponse.ok) {
-          const faculty = await facultyResponse.json();
-          setAllFaculty(faculty);
-        }
-        
-        const response = await fetch(`${API_BASE_URL}/sessions/all-teaching-sessions`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch sessions: ${response.status}`);
-        }
-        const allSessions = await response.json();
+        const [faculty, allSessions] = await Promise.all([
+          getFaculty(token).catch(() => []),
+          getAllTeachingSessions(token)
+        ]);
+        setAllFaculty(faculty);
         
         // Feedback is only accepted for completed sessions.
         sessionsData = allSessions

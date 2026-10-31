@@ -1,8 +1,3 @@
-/**
- * Feedback View Styles
- * Display styling for feedback viewing
- */
-
 .feedback-container {
   background: var(--white);
   border-radius: 12px;
@@ -156,12 +151,6 @@
 .session-value {
   color: var(--text-dark);
   flex: 1;
-}
-
-.session-title-small {
-  color: var(--text-medium);
-  font-size: 0.9rem;
-  font-weight: normal;
 }
 
 .feedback-meta {

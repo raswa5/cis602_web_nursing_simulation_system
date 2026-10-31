@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE_URL, getMySessions, unenrollFromSession, getMyTeachingSessions } from '../services/api';
+import { getFaculty, getMySessions, unenrollFromSession, getMyTeachingSessions } from '../services/api';
 import FeedbackForm from '../components/FeedbackForm';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
@@ -30,13 +30,7 @@ function MySessionsPage() {
         const token = await currentUser.getIdToken();
 
         if (userProfile?.role === 'admin') {
-          const facultyResponse = await fetch(`${API_BASE_URL}/users/admin/users`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          if (facultyResponse.ok) {
-            const users = await facultyResponse.json();
-            setAllFaculty(users.filter(u => u.role === 'faculty'));
-          }
+          setAllFaculty(await getFaculty(token).catch(() => []));
         }
 
         const [enrolledData, createdData] = await Promise.all([

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL } from '../services/api';
+import { getRooms, saveRoom, deleteRoom } from '../services/api';
 import './RoomManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
@@ -35,17 +35,7 @@ function RoomManagement() {
       setError(null);
 
       const token = await currentUser.getIdToken();
-      const response = await fetch(`${API_BASE_URL}/rooms`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to load rooms');
-      }
-
-      const data = await response.json();
+      const data = await getRooms(token);
       setRooms(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Error loading rooms:', err);
@@ -90,21 +80,9 @@ function RoomManagement() {
 
     try {
       const token = await currentUser.getIdToken();
-
-      const response = await fetch(`${API_BASE_URL}/rooms/${roomId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (response.ok) {
-        toast.success('Room deleted');
-        loadRooms();
-      } else {
-        const error = await response.json();
-        toast.error('Failed to delete room: ' + (error.message || error.error));
-      }
+      await deleteRoom(roomId, token);
+      toast.success('Room deleted');
+      loadRooms();
     } catch (error) {
       toast.error('Failed to delete room: ' + error.message);
     }
@@ -123,46 +101,22 @@ function RoomManagement() {
       return;
     }
 
+    const isEditing = !!editingRoom;
     try {
       const token = await currentUser.getIdToken();
-      const isEditing = !!editingRoom;
+      await saveRoom({
+        room_name: roomForm.room_name.trim(),
+        room_type: roomForm.room_type,
+        capacity: parseInt(roomForm.capacity, 10),
+        location: roomForm.location.trim() || null,
+        description: roomForm.description.trim() || null
+      }, token, editingRoom?.room_id);
 
-      const url = isEditing
-        ? `${API_BASE_URL}/rooms/${editingRoom.room_id}`
-        : `${API_BASE_URL}/rooms`;
-
-      const method = isEditing ? 'PUT' : 'POST';
-
-      const response = await fetch(url, {
-        method,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          room_name: roomForm.room_name.trim(),
-          capacity: parseInt(roomForm.capacity),
-          location: roomForm.location.trim() || null,
-          description: roomForm.description.trim() || null
-        })
-      });
-
-      if (response.ok) {
-        toast.success(`Room ${isEditing ? 'updated' : 'created'}`);
-        setShowModal(false);
-        setRoomForm({
-          room_name: '',
-          capacity: '',
-          location: '',
-          description: ''
-        });
-        loadRooms();
-      } else {
-        const error = await response.json();
-        toast.error(`Failed to ${isEditing ? 'update' : 'create'} room: ${error.message || error.error}`);
-      }
+      toast.success(`Room ${isEditing ? 'updated' : 'created'}`);
+      setShowModal(false);
+      loadRooms();
     } catch (error) {
-      toast.error('Failed to save room: ' + error.message);
+      toast.error(`Failed to ${isEditing ? 'update' : 'create'} room: ${error.message}`);
     }
   };
 

@@ -1,8 +1,3 @@
-/**
- * Navigation Styles
- * Consistent with global design system
- */
-
 .navigation {
   background: var(--brand-purple);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -24,6 +19,9 @@
 }
 
 .nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 700;
@@ -32,6 +30,15 @@
   transition: opacity 0.2s;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+/* The logo file has a white background, so it sits on a white tile instead of the purple bar. */
+.nav-logo {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  background: white;
+  border-radius: var(--radius-small);
 }
 
 .nav-brand:hover {
@@ -215,6 +222,12 @@
 
   .nav-brand {
     font-size: 18px;
+    gap: 8px;
+  }
+
+  .nav-logo {
+    width: 32px;
+    height: 32px;
   }
 
   .nav-menu {

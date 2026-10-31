@@ -126,10 +126,7 @@ async function start() {
   await waitForSuperTokens();
 
   app.listen(PORT, () => {
-    console.log('Nursing Simulation System - Backend Server');
-    console.log(`Server running on http://localhost:${PORT}`);
-    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-    console.log('━'.repeat(50));
+    console.log(`Nursing Simulation System API listening on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
   });
 }
 
