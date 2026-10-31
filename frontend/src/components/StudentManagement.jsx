@@ -247,17 +247,17 @@ function StudentManagement() {
                 </th>
                 <th>STUDENT ID</th>
                 <th>EMAIL</th>
-                <th onClick={() => handleSortChange('enrollments')} className="sortable">
+                <th onClick={() => handleSortChange('enrollments')} className="sortable col-number">
                   ENROLLMENTS {sortBy === 'enrollments' && (sortOrder === 'asc' ? '▲' : '▼')}
                 </th>
                 <th onClick={() => handleSortChange('attendance')} className="sortable">
                   ATTENDANCE {sortBy === 'attendance' && (sortOrder === 'asc' ? '▲' : '▼')}
                 </th>
-                <th onClick={() => handleSortChange('feedback')} className="sortable">
+                <th onClick={() => handleSortChange('feedback')} className="sortable col-number">
                   FEEDBACK {sortBy === 'feedback' && (sortOrder === 'asc' ? '▲' : '▼')}
                 </th>
                 <th>ENGAGEMENT</th>
-                <th>ACTIONS</th>
+                <th className="col-actions">ACTIONS</th>
               </tr>
             </thead>
             <tbody>
@@ -265,10 +265,10 @@ function StudentManagement() {
                 const engagement = getEngagementLevel(student.total_enrollments);
                 return (
                   <tr key={student.user_id}>
-                    <td>{student.name}</td>
+                    <td><strong>{student.name}</strong></td>
                     <td>{student.user_id}</td>
                     <td>{student.email}</td>
-                    <td>{student.total_enrollments}</td>
+                    <td className="col-number">{student.total_enrollments}</td>
                     <td>
                       <div className="progress-container">
                         <div className="progress-track">
@@ -277,13 +277,13 @@ function StudentManagement() {
                         <span className="progress-text">{student.attendance_rate}%</span>
                       </div>
                     </td>
-                    <td>{student.feedback_count || 0}</td>
+                    <td className="col-number">{student.feedback_count || 0}</td>
                     <td>
                       <span className={`badge ${engagement.badge}`}>
                         {engagement.label}
                       </span>
                     </td>
-                    <td>
+                    <td className="col-actions">
                       <button
                         className="btn-action-view"
                         onClick={() => setShowDetails(student)}

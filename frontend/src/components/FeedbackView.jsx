@@ -3,6 +3,7 @@ import { getSessionFeedback, getAllFeedback, markFeedbackViewed } from '../servi
 import { useAuth } from '../context/AuthContext';
 import './FeedbackView.css';
 import LoadingSpinner from './LoadingSpinner';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   const { currentUser, userProfile } = useAuth();
@@ -139,16 +140,8 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
                       <div className="session-info-row">
                         <span className="session-label">Date:</span>
                         <span className="session-value">
-                          {new Date(item.session_date).toLocaleDateString('en-US', {
-                            weekday: 'long',
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })}
-                          {item.start_time && ` at ${new Date(`2000-01-01T${item.start_time}`).toLocaleTimeString('en-US', {
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}`}
+                          {formatDate(item.session_date)}
+                          {item.start_time && ` at ${formatTime(item.start_time)}`}
                         </span>
                       </div>
                     )}

@@ -4,6 +4,7 @@ import { API_BASE_URL, getMyTeachingSessions } from '../services/api';
 import FeedbackView from '../components/FeedbackView';
 import './FeedbackPage.css';
 import LoadingSpinner from '../components/LoadingSpinner';
+import { formatDate } from '../utils/dateTime';
 
 function FeedbackPage() {
   const { userProfile, currentUser } = useAuth();
@@ -195,7 +196,7 @@ function FeedbackPage() {
                       <div className="session-card-header">
                         <h3>{session.session_name}</h3>
                         <span className="session-date">
-                          {new Date(session.session_date).toLocaleDateString()}
+                          {formatDate(session.session_date)}
                         </span>
                       </div>
 

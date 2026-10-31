@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getSessionDetails, enrollInSession, unenrollFromSession, getMySessions } from '../services/api';
 import './StudentEnrollment.css';
 import LoadingSpinner from './LoadingSpinner';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function StudentEnrollment() {
   const [sessions, setSessions] = useState([]);
@@ -72,43 +73,7 @@ function StudentEnrollment() {
     }
   };
 
-  const formatDate = (dateString) => {
-    try {
-      if (!dateString) return 'No date';
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return 'Invalid date';
-      
-      return date.toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      });
-    } catch (error) {
-      console.warn('Error formatting date:', dateString, error);
-      return 'Invalid date';
-    }
-  };
 
-  const formatTime = (timeString) => {
-    try {
-      if (!timeString) return 'N/A';
-      // MySQL TIME columns arrive as 'HH:MM[:SS]' strings, not datetimes.
-      if (typeof timeString === 'string' && timeString.match(/^\d{2}:\d{2}(:\d{2})?$/)) {
-        return timeString.slice(0, 5) || 'N/A';
-      }
-      const date = new Date(timeString);
-      if (isNaN(date.getTime())) return 'Invalid time';
-      
-      return date.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch (error) {
-      console.warn('Error formatting time:', timeString, error);
-      return 'N/A';
-    }
-  };
 
   if (loading) {
     return (

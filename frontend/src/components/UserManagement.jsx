@@ -276,21 +276,6 @@ function UserManagement() {
       <div className="page-header">
         <h1>User Management</h1>
         <p>Edit and manage existing user accounts</p>
-        <div className="header-actions">
-          <button type="button" className="btn-primary" onClick={() => fileInputRef.current?.click()}>
-            Upload Users (JSON)
-          </button>
-          <button type="button" className="btn-secondary" onClick={downloadTemplate}>
-            Download template
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={handleFileSelected}
-            hidden
-          />
-        </div>
       </div>
 
       <div className="filters-box">
@@ -322,6 +307,21 @@ function UserManagement() {
                 Admins ({users.filter(u => u.role === 'admin').length})
               </button>
             </div>
+          </div>
+          <div className="row-actions">
+            <button type="button" className="btn-secondary" onClick={downloadTemplate}>
+              Download template
+            </button>
+            <button type="button" className="btn-primary" onClick={() => fileInputRef.current?.click()}>
+              Upload Users (JSON)
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleFileSelected}
+              hidden
+            />
           </div>
         </div>
       </div>

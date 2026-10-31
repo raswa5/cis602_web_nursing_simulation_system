@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import './DashboardPage.css';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 const getUsers = async (token) => {
   const response = await fetch(`${API_BASE_URL}/users/admin/users`, {
@@ -328,35 +329,7 @@ function DashboardPage() {
     }
   };
 
-  const formatDate = (dateString) => {
-    try {
-      if (!dateString) return 'No date';
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return 'Invalid date';
-      return date.toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric'
-      });
-    } catch (error) {
-      return 'Invalid date';
-    }
-  };
 
-  const formatTime = (timeString) => {
-    try {
-      if (!timeString) return 'N/A';
-      const [hours, minutes] = timeString.split(':');
-      const hour = parseInt(hours, 10);
-      const minute = parseInt(minutes, 10);
-      if (isNaN(hour) || isNaN(minute)) return 'Invalid time';
-      const period = hour >= 12 ? 'PM' : 'AM';
-      const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-      return `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
-    } catch (error) {
-      return 'N/A';
-    }
-  };
 
   if (loading) {
     return (
@@ -415,7 +388,7 @@ function DashboardPage() {
             <div className="stat-card">
               <div className="stat-content">
                 <div className="stat-number">{adminStats.faculty}</div>
-                <div className="stat-label">Faculty Count</div>
+                <div className="stat-label">Faculty</div>
               </div>
             </div>
 

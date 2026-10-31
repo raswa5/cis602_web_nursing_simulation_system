@@ -5,6 +5,7 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { getCalendarSessions } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { formatDate, formatTime } from '../utils/dateTime';
 import './SessionCalendar.css';
 import LoadingSpinner from './LoadingSpinner';
 
@@ -36,7 +37,10 @@ function SessionCalendar() {
             instructor: session.instructor_name,
             status: session.status,
             description: session.description,
-            maxStudents: session.max_students
+            maxStudents: session.max_students,
+            sessionDate: session.session_date,
+            startTime: session.start_time,
+            endTime: session.end_time
           }
         };
       });
@@ -160,15 +164,13 @@ function SessionCalendar() {
             <div className="modal-details">
               <div className="detail-row">
                 <strong>Date:</strong>
-                <span>{new Date(selectedSession.start).toLocaleDateString()}</span>
+                <span>{formatDate(selectedSession.sessionDate)}</span>
               </div>
               
               <div className="detail-row">
                 <strong>Time:</strong>
                 <span>
-                  {new Date(selectedSession.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  {' - '}
-                  {new Date(selectedSession.end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {formatTime(selectedSession.startTime)} - {formatTime(selectedSession.endTime)}
                 </span>
               </div>
               

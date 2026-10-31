@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { API_BASE_URL, getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
 import './BrowseSessionsPage.css';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function BrowseSessionsPage() {
   const [sessions, setSessions] = useState([]);
@@ -121,49 +122,7 @@ function BrowseSessionsPage() {
     }
   };
 
-  const formatDate = (dateString) => {
-    try {
-      if (!dateString) return 'No date';
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return 'Invalid date';
-      
-      return date.toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    } catch (error) {
-      console.warn('Error formatting date:', dateString, error);
-      return 'Invalid date';
-    }
-  };
 
-  const formatTime = (timeString) => {
-    try {
-      if (!timeString) return 'No time';
-      // MySQL TIME columns arrive as 'HH:MM[:SS]' strings, not datetimes.
-      if (typeof timeString === 'string' && timeString.match(/^\d{2}:\d{2}(:\d{2})?$/)) {
-        const [hours, minutes] = timeString.split(':');
-        const date = new Date();
-        date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-        return date.toLocaleTimeString('en-US', {
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      }
-      const date = new Date(timeString);
-      if (isNaN(date.getTime())) return 'Invalid time';
-      
-      return date.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch (error) {
-      console.warn('Error formatting time:', timeString, error);
-      return 'Invalid time';
-    }
-  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

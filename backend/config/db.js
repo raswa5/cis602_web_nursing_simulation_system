@@ -11,7 +11,9 @@ const db = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'CIS602NURSSIM',
   waitForConnections: true,
-  connectionLimit: Number(process.env.DB_POOL_SIZE) || 10
+  connectionLimit: Number(process.env.DB_POOL_SIZE) || 10,
+  // DATE columns have no time zone; as JS Dates they shift a day for users west of UTC.
+  dateStrings: ['DATE']
 });
 
 db.query = util.promisify(db.query);

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from './LoadingSpinner';
 import toast from 'react-hot-toast';
 import './SessionManagement.css';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function SessionManagement() {
   const [sessions, setSessions] = useState([]);
@@ -430,12 +431,6 @@ function SessionManagement() {
 
   if (loading) return <LoadingSpinner />;
 
-  const formatDate = (date) => new Date(date).toLocaleDateString();
-  const formatTime = (time) => {
-    if (!time) return '';
-    const [hours, minutes] = time.split(':');
-    return `${hours}:${minutes}`;
-  };
 
   return (
     <div className="page-container">

@@ -6,6 +6,7 @@ import { API_BASE_URL, getMySessions, unenrollFromSession, getMyTeachingSessions
 import FeedbackForm from '../components/FeedbackForm';
 import LoadingSpinner from '../components/LoadingSpinner';
 import './MySessionsPage.css';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function MySessionsPage() {
   const [sessions, setSessions] = useState([]);
@@ -93,38 +94,7 @@ function MySessionsPage() {
   };
 
 
-  const formatDate = (dateString) => {
-    try {
-      if (!dateString) return 'No date';
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return 'Invalid date';
-      
-      return date.toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    } catch (error) {
-      console.warn('Error formatting date:', dateString, error);
-      return 'Invalid date';
-    }
-  };
 
-  const formatTime = (timeString) => {
-    try {
-      if (!timeString) return 'N/A';
-      const [hours, minutes] = timeString.split(':');
-      const hour = parseInt(hours, 10);
-      const minute = parseInt(minutes, 10);
-      if (isNaN(hour) || isNaN(minute)) return 'Invalid time';
-      const period = hour >= 12 ? 'PM' : 'AM';
-      const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-      return `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
-    } catch (error) {
-      return 'N/A';
-    }
-  };
 
   const getUpcomingSessions = () => {
     return sessions

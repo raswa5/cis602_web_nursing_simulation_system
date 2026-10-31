@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { submitFeedback } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { formatDate, formatTime } from '../utils/dateTime';
 import './FeedbackForm.css';
 
 function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, instructorName, sessionScenario, onClose, onSuccess }) {
@@ -59,12 +60,7 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
                 <div className="detail-item">
                   <span className="detail-label">Date:</span>
                   <span className="detail-value">
-                    {new Date(sessionDate).toLocaleDateString('en-US', {
-                      weekday: 'long',
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
+                    {formatDate(sessionDate)}
                   </span>
                 </div>
               )}
@@ -72,10 +68,7 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
                 <div className="detail-item">
                   <span className="detail-label">Time:</span>
                   <span className="detail-value">
-                    {new Date(`2000-01-01T${sessionTime}`).toLocaleTimeString('en-US', {
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
+                    {formatTime(sessionTime)}
                   </span>
                 </div>
               )}
