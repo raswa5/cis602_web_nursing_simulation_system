@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '../services/api';
 import './StudentManagement.css';
+import LoadingSpinner from './LoadingSpinner';
 
 function StudentManagement() {
   const { currentUser } = useAuth();
@@ -136,10 +137,10 @@ function StudentManagement() {
   };
 
   const getEngagementLevel = (enrollments) => {
-    if (enrollments === 0) return { label: 'None', color: 'grey' };
-    if (enrollments <= 3) return { label: 'Low', color: 'yellow' };
-    if (enrollments <= 6) return { label: 'Medium', color: 'blue' };
-    return { label: 'High', color: 'green' };
+    if (enrollments === 0) return { label: 'None', badge: 'badge-secondary' };
+    if (enrollments <= 3) return { label: 'Low', badge: 'badge-warning' };
+    if (enrollments <= 6) return { label: 'Medium', badge: 'badge-info' };
+    return { label: 'High', badge: 'badge-success' };
   };
 
   const getStats = () => {
@@ -163,7 +164,7 @@ function StudentManagement() {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading students...</div>
+        <LoadingSpinner message="Loading students..." />
       </div>
     );
   }
@@ -174,7 +175,7 @@ function StudentManagement() {
         <div className="error-state">
           <h3>Error Loading Students</h3>
           <p>{error}</p>
-          <button onClick={loadStudents} className="btn-retry">
+          <button onClick={loadStudents} className="btn-primary">
             Try Again
           </button>
         </div>
@@ -184,32 +185,27 @@ function StudentManagement() {
 
   return (
     <div className="page-container">
-      <div className="student-header">
-        <div className="header-content">
-          <h1>Student Management</h1>
-          <p>Monitor student enrollments, attendance, and feedback</p>
-        </div>
+      <div className="page-header">
+        <h1>Student Management</h1>
+        <p>Monitor student enrollments, attendance, and feedback</p>
       </div>
 
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-content">
+            <div className="stat-number">{stats.total}</div>
             <div className="stat-label">Total Students</div>
-            <div className="stat-value">{stats.total}</div>
           </div>
         </div>
         <div className="stat-card">
           <div className="stat-content">
+            <div className="stat-number">{stats.active}</div>
             <div className="stat-label">Active Students</div>
-            <div className="stat-value">{stats.active}</div>
           </div>
         </div>
       </div>
 
-      <div className="filters-card">
-        <div className="filters-header">
-          <h2>Student Filters</h2>
-        </div>
+      <div className="filters-box">
         <div className="filters-content">
           <input
             type="text"
@@ -218,7 +214,7 @@ function StudentManagement() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <div className="filter-buttons">
+          <div className="filter-row">
             <button
               className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
               onClick={() => setStatusFilter('all')}
@@ -241,8 +237,9 @@ function StudentManagement() {
         </div>
       </div>
 
-      <div className="table-card">
-        <table className="students-table">
+      <div className="content-card">
+        <div className="table-container">
+        <table className="data-table">
             <thead>
               <tr>
                 <th onClick={() => handleSortChange('name')} className="sortable">
@@ -271,30 +268,24 @@ function StudentManagement() {
                     <td>{student.name}</td>
                     <td>{student.user_id}</td>
                     <td>{student.email}</td>
-                    <td>
-                      <span className="badge badge-blue">
-                        {student.total_enrollments}
-                      </span>
-                    </td>
+                    <td>{student.total_enrollments}</td>
                     <td>
                       <div className="progress-container">
-                        <div className="progress-bar" style={{width: `${student.attendance_rate}%`}}></div>
+                        <div className="progress-track">
+                          <div className="progress-fill" style={{width: `${student.attendance_rate}%`}}></div>
+                        </div>
                         <span className="progress-text">{student.attendance_rate}%</span>
                       </div>
                     </td>
+                    <td>{student.feedback_count || 0}</td>
                     <td>
-                      <span className="badge badge-green">
-                        {student.feedback_count || 0}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`engagement-badge engagement-${engagement.color}`}>
+                      <span className={`badge ${engagement.badge}`}>
                         {engagement.label}
                       </span>
                     </td>
                     <td>
                       <button
-                        className="btn-view"
+                        className="btn-action-view"
                         onClick={() => setShowDetails(student)}
                         title="View Student Details"
                       >
@@ -306,6 +297,7 @@ function StudentManagement() {
               })}
             </tbody>
           </table>
+          </div>
 
           {filteredStudents.length === 0 && (
             <div className="empty-state">
@@ -340,8 +332,8 @@ function StudentManagement() {
                   <span className="label">Attendance Rate:</span>
                   <span className="value">{showDetails.attendance_rate}%</span>
                 </div>
-                <div className="attendance-progress">
-                  <div className="progress-bar" style={{width: `${showDetails.attendance_rate}%`}}></div>
+                <div className="progress-track">
+                  <div className="progress-fill" style={{width: `${showDetails.attendance_rate}%`}}></div>
                 </div>
                 <div className="detail-row">
                   <span className="label">Feedback Submitted:</span>
@@ -350,7 +342,7 @@ function StudentManagement() {
               </div>
               <div className="detail-section">
                 <h3>Engagement Level</h3>
-                <span className={`engagement-badge engagement-${getEngagementLevel(showDetails.total_enrollments).color} large`}>
+                <span className={`badge ${getEngagementLevel(showDetails.total_enrollments).badge}`}>
                   {getEngagementLevel(showDetails.total_enrollments).label}
                 </span>
               </div>

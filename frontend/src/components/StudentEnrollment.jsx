@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getSessionDetails, enrollInSession, unenrollFromSession, getMySessions } from '../services/api';
 import './StudentEnrollment.css';
+import LoadingSpinner from './LoadingSpinner';
 
 function StudentEnrollment() {
   const [sessions, setSessions] = useState([]);
@@ -112,7 +113,7 @@ function StudentEnrollment() {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading sessions...</div>
+        <LoadingSpinner message="Loading sessions..." />
       </div>
     );
   }

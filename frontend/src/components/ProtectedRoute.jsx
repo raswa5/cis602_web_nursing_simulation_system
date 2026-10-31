@@ -3,6 +3,7 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import LoadingSpinner from './LoadingSpinner';
 
 function ProtectedRoute({ children, requireRole }) {
   const { isAuthenticated, userProfile } = useAuth();
@@ -14,7 +15,7 @@ function ProtectedRoute({ children, requireRole }) {
   if (!userProfile) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading user profile...</div>
+        <LoadingSpinner message="Loading user profile..." />
       </div>
     );
   }

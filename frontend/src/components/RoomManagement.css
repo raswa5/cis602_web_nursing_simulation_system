@@ -2,43 +2,15 @@
 
 /* ==================== ACTION BUTTONS ==================== */
 
-/* ==================== TABLE COLUMN WIDTHS ==================== */
-
-.rooms-table .col-room-name {
-  width: 20% !important;
-}
-
-.rooms-table .col-capacity {
-  width: 15% !important;
-}
-
-.rooms-table .col-location {
-  width: 25% !important;
-}
-
-.rooms-table .col-description {
-  width: 30% !important;
-}
-
-.rooms-table .col-actions {
-  width: 10% !important;
-}
+/* ==================== TABLE COLUMNS ==================== */
 
 .rooms-table .col-room-name {
   font-weight: 600;
 }
 
-.rooms-table .col-capacity {
-  text-align: center;
-}
-
-.rooms-table .col-location {
-  line-height: 1.4;
-}
-
+.rooms-table .col-location,
 .rooms-table .col-description {
   line-height: 1.4;
-  max-width: 0; /* Prevents overflow */
 }
 
 /* ==================== ROOM FILTERS ==================== */

@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, bulkCreateUsers, resetUserPassword } from '../services/api';
 import './UserManagement.css';
+import LoadingSpinner from './LoadingSpinner';
 
 const MAX_BULK_USERS = 500;
 const BULK_ROLES = ['student', 'faculty'];
@@ -251,7 +252,7 @@ function UserManagement() {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading users...</div>
+        <LoadingSpinner message="Loading users..." />
       </div>
     );
   }
@@ -327,7 +328,7 @@ function UserManagement() {
 
       <div className="content-card">
         <div className="table-container">
-            <table className="data-table users-table" style={{ tableLayout: 'fixed' }}>
+            <table className="data-table users-table">
               <thead>
                 <tr>
                   <th className="col-name">Name</th>
@@ -342,15 +343,17 @@ function UserManagement() {
                   <td className="col-name"><strong>{user.name}</strong></td>
                   <td className="col-email">{user.email}</td>
                   <td className="col-role">
-                    <span className={`badge badge-${user.role}`}>
-                      {user.role}
-                    </span>
-                    {Boolean(user.must_change_password) && (
-                      <span className="badge badge-pending" title="Has not set a password yet">pending</span>
-                    )}
+                    <div className="row-actions">
+                      <span className={`badge badge-${user.role}`}>
+                        {user.role}
+                      </span>
+                      {Boolean(user.must_change_password) && (
+                        <span className="badge badge-pending" title="Has not set a password yet">pending</span>
+                      )}
+                    </div>
                   </td>
                   <td className="col-actions">
-                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                    <div className="row-actions">
                       <button
                         className="btn-action-edit"
                         onClick={() => handleEdit(user)}

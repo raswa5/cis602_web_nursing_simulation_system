@@ -6,6 +6,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import { getCalendarSessions } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import './SessionCalendar.css';
+import LoadingSpinner from './LoadingSpinner';
 
 function SessionCalendar() {
   const [events, setEvents] = useState([]);
@@ -87,7 +88,7 @@ function SessionCalendar() {
     return (
       <div className="page-container">
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-          <div className="loading-spinner">Loading calendar...</div>
+          <LoadingSpinner message="Loading calendar..." />
         </div>
       </div>
     );

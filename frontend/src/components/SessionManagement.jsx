@@ -542,9 +542,9 @@ function SessionManagement() {
                     <th>Session</th>
                     <th>Date & Time</th>
                     <th>Instructor</th>
-                    <th>Students</th>
+                    <th className="col-number">Capacity</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th className="col-actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -556,14 +556,14 @@ function SessionManagement() {
                           {formatDate(session.session_date)} • {formatTime(session.start_time)} - {formatTime(session.end_time)}
                         </td>
                         <td>{session.instructor_name}</td>
-                        <td style={{ textAlign: 'center' }}>{session.max_students}</td>
+                        <td className="col-number">{session.max_students}</td>
                         <td>
                           <span className={`status-badge status-${session.status}`}>
                             {session.status.charAt(0).toUpperCase() + session.status.slice(1)}
                           </span>
                         </td>
-                        <td>
-                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                        <td className="col-actions">
+                          <div className="row-actions">
                             {(userProfile?.role === 'admin' ||
                               (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
                               (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (

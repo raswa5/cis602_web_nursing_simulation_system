@@ -18,18 +18,18 @@ function HomePage() {
   return (
     <div className="home-page">
       <nav className="home-nav">
-        <div className="home-brand"><img src="/favicon.ico" alt="Nursing Simulation System" style={{width: '20px', height: '20px', marginRight: '6px'}} /> Nursing Simulation System</div>
+        <div className="home-brand">Nursing Simulation System</div>
         <div className="nav-links">
           {isAuthenticated ? (
-            <button onClick={() => navigate('/dashboard')} className="btn-nav-primary">
+            <button onClick={() => navigate('/dashboard')} className="btn-accent">
               Go to Dashboard
             </button>
           ) : (
             <>
-              <button onClick={handleGetStarted} className="btn-nav-secondary">
+              <button onClick={handleGetStarted} className="btn-outline-light">
                 Get Started
               </button>
-              <button onClick={() => navigate('/login')} className="btn-nav-primary">
+              <button onClick={() => navigate('/login')} className="btn-accent">
                 Login
               </button>
             </>
@@ -49,15 +49,15 @@ function HomePage() {
           </p>
           <div className="hero-buttons">
             {isAuthenticated ? (
-              <button onClick={() => navigate('/dashboard')} className="btn-hero-primary">
+              <button onClick={() => navigate('/dashboard')} className="btn-accent btn-lg">
                 Go to Dashboard
               </button>
             ) : (
               <>
-                <button onClick={handleGetStarted} className="btn-hero-primary">
+                <button onClick={handleGetStarted} className="btn-accent btn-lg">
                   Get Started
                 </button>
-                <button onClick={() => navigate('/login')} className="btn-hero-secondary">
+                <button onClick={() => navigate('/login')} className="btn-outline-light btn-lg">
                   Login
                 </button>
               </>

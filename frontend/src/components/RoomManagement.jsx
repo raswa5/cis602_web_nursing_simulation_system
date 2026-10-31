@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '../services/api';
 import './RoomManagement.css';
+import LoadingSpinner from './LoadingSpinner';
 
 function RoomManagement() {
   const { currentUser } = useAuth();
@@ -173,7 +174,7 @@ function RoomManagement() {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading rooms...</div>
+        <LoadingSpinner message="Loading rooms..." />
       </div>
     );
   }
@@ -249,11 +250,11 @@ function RoomManagement() {
 
       <div className="content-card">
         <div className="table-container">
-          <table className="data-table rooms-table" style={{ tableLayout: 'fixed' }}>
+          <table className="data-table rooms-table">
             <thead>
               <tr>
                 <th className="col-room-name">Room Name</th>
-                <th className="col-capacity">Capacity</th>
+                <th className="col-number">Capacity</th>
                 <th className="col-location">Location</th>
                 <th className="col-description">Description</th>
                 <th className="col-actions">Actions</th>
@@ -263,43 +264,21 @@ function RoomManagement() {
                   {getFilteredRooms().map(room => (
                 <tr key={room.room_id}>
                   <td className="col-room-name">
-                    <strong style={{ color: 'var(--primary-blue)', fontSize: '1.05em' }}>
-                      {room.room_name}
-                    </strong>
+                    <strong>{room.room_name}</strong>
                   </td>
-                  <td className="col-capacity" style={{ textAlign: 'center', fontWeight: '600', fontSize: '1.1em' }}>
-                    {room.capacity}
-                    <span style={{ fontSize: '0.85em', color: 'var(--text-medium)', fontWeight: '400' }}>
-                      {' '}students
-                    </span>
-                  </td>
+                  <td className="col-number">{room.capacity}</td>
                   <td className="col-location">
-                    {room.location ? (
-                      <span style={{ color: 'var(--success-text)', fontWeight: '500' }}>
-                        {room.location}
-                      </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-light)', fontStyle: 'italic' }}>
-                        No location set
-                      </span>
-                    )}
+                    {room.location || <span className="text-muted">Not set</span>}
                   </td>
                   <td className="col-description">
-                    {room.description ? (
-                      <span style={{ lineHeight: '1.4' }}>
-                        {room.description.length > 60
+                    {room.description
+                      ? (room.description.length > 60
                           ? `${room.description.substring(0, 60)}...`
-                          : room.description
-                        }
-                      </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-light)', fontStyle: 'italic' }}>
-                        No description
-                      </span>
-                    )}
+                          : room.description)
+                      : <span className="text-muted">None</span>}
                   </td>
                   <td className="col-actions">
-                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                    <div className="row-actions">
                       <button
                         className="btn-action-edit"
                         onClick={() => handleEdit(room)}

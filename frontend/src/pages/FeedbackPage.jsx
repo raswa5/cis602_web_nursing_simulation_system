@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getMyTeachingSessions } from '../services/api';
 import FeedbackView from '../components/FeedbackView';
 import './FeedbackPage.css';
+import LoadingSpinner from '../components/LoadingSpinner';
 
 function FeedbackPage() {
   const { userProfile, currentUser } = useAuth();
@@ -78,7 +79,7 @@ function FeedbackPage() {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading feedback...</div>
+        <LoadingSpinner message="Loading feedback..." />
       </div>
     );
   }

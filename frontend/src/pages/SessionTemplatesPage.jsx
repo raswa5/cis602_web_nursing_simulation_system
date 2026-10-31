@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getSessionTemplates, createSessionTemplate, updateSessionTemplate, deleteSessionTemplate } from '../services/api';
+import LoadingSpinner from '../components/LoadingSpinner';
 import './SessionTemplatesPage.css';
 
 function SessionTemplatesPage() {
@@ -153,7 +154,7 @@ function SessionTemplatesPage() {
   const facultySchedulableCount = templates.filter(t => t.faculty_schedulable).length;
 
   if (loading) {
-    return <div className="page-container"><p>Loading...</p></div>;
+    return <div className="page-container"><LoadingSpinner message="Loading templates..." /></div>;
   }
 
   return (
@@ -225,15 +226,13 @@ function SessionTemplatesPage() {
               <div className="template-header">
                 <h3>{template.name}</h3>
                 <div className="template-badges">
-                  {template.student_schedulable && (
+                  {Boolean(template.student_schedulable) && (
                     <span className="badge badge-info">Student Schedulable</span>
                   )}
-                  {template.faculty_schedulable && (
+                  {Boolean(template.faculty_schedulable) && (
                     <span className="badge badge-success">Faculty Schedulable</span>
                   )}
-                  <span className="badge" style={{ backgroundColor: template.color }}>
-                    {template.category}
-                  </span>
+                  <span className="badge badge-secondary">{template.category}</span>
                 </div>
               </div>
               
@@ -245,11 +244,11 @@ function SessionTemplatesPage() {
               </div>
 
               <div className="template-actions">
-                <button className="btn-secondary" onClick={() => handleEdit(template)}>
+                <button className="btn-action-edit" onClick={() => handleEdit(template)}>
                   Edit
                 </button>
                 {userProfile?.role === 'admin' && (
-                  <button className="btn-danger" onClick={() => handleDelete(template)}>
+                  <button className="btn-action-delete" onClick={() => handleDelete(template)}>
                     Delete
                   </button>
                 )}

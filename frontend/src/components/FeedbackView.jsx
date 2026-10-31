@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { getSessionFeedback, getAllFeedback, markFeedbackViewed } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import './FeedbackView.css';
+import LoadingSpinner from './LoadingSpinner';
 
 function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   const { currentUser, userProfile } = useAuth();
@@ -82,7 +83,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   if (loading) {
     return (
       <div className="feedback-loading">
-        <p>Loading feedback...</p>
+        <LoadingSpinner message="Loading feedback..." />
       </div>
     );
   }

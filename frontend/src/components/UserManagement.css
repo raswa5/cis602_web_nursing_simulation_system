@@ -2,27 +2,6 @@
 
 /* ==================== ACTION BUTTONS ==================== */
 
-/* ==================== TABLE COLUMN WIDTHS ==================== */
-
-.users-table .col-name {
-  width: 25% !important;
-}
-
-.users-table .col-email {
-  width: 45% !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.users-table .col-role {
-  width: 15% !important;
-}
-
-.users-table .col-actions {
-  width: 15% !important;
-}
-
 /* ==================== ROLE FILTERS ==================== */
 
 .role-filters {
