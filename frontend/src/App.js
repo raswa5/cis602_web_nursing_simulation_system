@@ -14,36 +14,49 @@ import FeedbackPage from './pages/FeedbackPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
 
 import SessionCalendar from './components/SessionCalendar';
-import StudentEnrollment from './components/StudentEnrollment';
 import SessionManagement from './components/SessionManagement';
 import UserManagement from './components/UserManagement';
 import RoomManagement from './components/RoomManagement';
 import StudentManagement from './components/StudentManagement';
+import LoadingSpinner from './components/LoadingSpinner';
 import SessionTemplatesPage from './pages/SessionTemplatesPage';
 
-// Checks authentication only; a requireRole prop is ignored, so roles must be enforced server-side.
-function ProtectedRoute({ children }) {
+const STAFF = ['admin', 'faculty'];
+const ADMIN = ['admin'];
+
+// Hides pages a role cannot use; the API enforces the same roles independently.
+function ProtectedRoute({ children, roles }) {
   const { isAuthenticated, loading, userProfile } = useAuth();
   const location = useLocation();
 
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading...</div>
+        <LoadingSpinner />
       </div>
     );
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (userProfile?.must_change_password && location.pathname !== '/change-password') {
     return <Navigate to="/change-password" replace />;
   }
 
+  if (roles && !roles.includes(userProfile?.role)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   return children;
 }
+
+const page = (element, roles) => (
+  <ProtectedRoute roles={roles}>
+    <Layout>{element}</Layout>
+  </ProtectedRoute>
+);
 
 function App() {
   return (
@@ -77,136 +90,18 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/change-password" element={<ProtectedRoute><ChangePasswordPage /></ProtectedRoute>} />
 
-          <Route
-            path="/change-password"
-            element={
-              <ProtectedRoute>
-                <ChangePasswordPage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <DashboardPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/calendar"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <SessionCalendar />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/browse"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <BrowseSessionsPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/my-sessions"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <MySessionsPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/feedback"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <FeedbackPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/enrollments"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <StudentEnrollment />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/manage-sessions"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <SessionManagement />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/session-templates"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <SessionTemplatesPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/manage-users"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <UserManagement />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/manage-students"
-            element={
-              <ProtectedRoute requireRole={['admin', 'faculty']}>
-                <Layout>
-                  <StudentManagement />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/manage-rooms"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <RoomManagement />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/dashboard" element={page(<DashboardPage />)} />
+          <Route path="/calendar" element={page(<SessionCalendar />)} />
+          <Route path="/browse" element={page(<BrowseSessionsPage />)} />
+          <Route path="/my-sessions" element={page(<MySessionsPage />)} />
+          <Route path="/manage-sessions" element={page(<SessionManagement />, STAFF)} />
+          <Route path="/manage-students" element={page(<StudentManagement />, STAFF)} />
+          <Route path="/session-templates" element={page(<SessionTemplatesPage />, STAFF)} />
+          <Route path="/feedback" element={page(<FeedbackPage />, STAFF)} />
+          <Route path="/manage-users" element={page(<UserManagement />, ADMIN)} />
+          <Route path="/manage-rooms" element={page(<RoomManagement />, ADMIN)} />
 
           <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
 

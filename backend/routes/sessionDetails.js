@@ -19,6 +19,39 @@ const roomConflictMessage = (c) =>
 const instructorConflictMessage = (c) =>
   `${c.instructor_name} is already teaching "${c.session_name}" from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)}. Choose another instructor or time.`;
 
+// Returns a 409 response body if any room or the instructor is double-booked, otherwise null.
+// excludeId skips the session being edited; non-cancelled sessions on the same date count as busy.
+async function findConflict({ rooms, userId, date, start, end, excludeId = 0 }) {
+  const overlap = `sd.session_date = ? AND sd.status != 'cancelled' AND sd.session_detail_id != ?
+    AND sd.start_time < ? AND sd.end_time > ?`;
+  const slot = [date, excludeId, end, start];
+
+  for (const room of rooms) {
+    const [hit] = await db.query(`
+      SELECT s.name AS session_name, sd.start_time, sd.end_time, r.room_name
+      FROM session_detail_rooms sdr
+      JOIN session_details sd ON sdr.session_detail_id = sd.session_detail_id
+      JOIN sessions s ON sd.session_id = s.session_id
+      JOIN rooms r ON sdr.room_id = r.room_id
+      WHERE sdr.room_id = ? AND ${overlap}
+      LIMIT 1`, [room.room_id, ...slot]);
+    if (hit) return { error: 'Room conflict detected', message: roomConflictMessage(hit), conflictingSession: hit };
+  }
+
+  if (userId) {
+    const [hit] = await db.query(`
+      SELECT s.name AS session_name, sd.start_time, sd.end_time, u.name AS instructor_name
+      FROM session_details sd
+      JOIN sessions s ON sd.session_id = s.session_id
+      LEFT JOIN users u ON sd.user_id = u.user_id
+      WHERE sd.user_id = ? AND ${overlap}
+      LIMIT 1`, [userId, ...slot]);
+    if (hit) return { error: 'Instructor conflict detected', message: instructorConflictMessage(hit), conflictingSession: hit };
+  }
+
+  return null;
+}
+
 router.get('/', authenticateUser, async (req, res) => {
   try {
     const { date_from, date_to } = req.query;
@@ -89,74 +122,8 @@ router.get('/', authenticateUser, async (req, res) => {
   }
 });
 
-router.get('/:id', authenticateUser, async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const rows = await db.query(`
-      SELECT
-        sd.session_detail_id,
-        sd.session_id,
-        s.name AS session_name,
-        s.description AS session_description,
-        s.category,
-        s.color,
-        sd.session_date,
-        sd.start_time,
-        sd.end_time,
-        sd.max_students,
-        sd.status,
-        sd.user_id,
-        u.name AS instructor_name,
-        u.role AS instructor_role,
-        sd.created_at,
-        sd.updated_at
-      FROM session_details sd
-      JOIN sessions s ON sd.session_id = s.session_id
-      LEFT JOIN users u ON sd.user_id = u.user_id
-      WHERE sd.session_detail_id = ?
-    `, [id]);
-
-    if (!rows || rows.length === 0) {
-      return res.status(404).json({ error: 'Session detail not found' });
-    }
-
-    const sessionDetail = rows[0];
-
-    const rooms = await db.query(`
-      SELECT
-        sdr.room_id,
-        sdr.room_purpose,
-        r.room_name,
-        r.room_type,
-        r.capacity
-      FROM session_detail_rooms sdr
-      JOIN rooms r ON sdr.room_id = r.room_id
-      WHERE sdr.session_detail_id = ?
-      ORDER BY 
-        CASE sdr.room_purpose
-          WHEN 'sim_lab' THEN 1
-          WHEN 'debrief_room' THEN 2
-          WHEN 'med_room' THEN 3
-          WHEN 'control_room' THEN 4
-          ELSE 5
-        END
-    `, [id]);
-
-    sessionDetail.rooms = rooms || [];
-
-    console.log(`User ${req.user.user_id} viewed session page`);
-    res.json(sessionDetail);
-  } catch (error) {
-    console.error('Get session detail error:', error);
-    res.status(500).json({ error: 'Failed to fetch session detail' });
-  }
-});
-
 router.post('/', authenticateUser, async (req, res) => {
   try {
-    console.log('POST /api/session-details - Creating new session detail:', req.body);
-    
     const {
       session_id,
       session_date,
@@ -190,80 +157,14 @@ router.post('/', authenticateUser, async (req, res) => {
       }
     }
 
-    // Reject overlaps with any non-cancelled session on the same date, per room and per instructor.
-    console.log('Checking conflicts for rooms:', rooms);
-
-    for (const room of rooms) {
-      const { room_id, room_purpose } = room;
-
-      if (!room_id || !room_purpose) {
-        return res.status(400).json({ error: 'Each room must have room_id and room_purpose' });
-      }
-
-      const roomConflicts = await db.query(`
-        SELECT
-          sd.session_detail_id,
-          s.name AS session_name,
-          sd.start_time,
-          sd.end_time,
-          r.room_name,
-          sdr.room_purpose
-        FROM session_detail_rooms sdr
-        JOIN session_details sd ON sdr.session_detail_id = sd.session_detail_id
-        JOIN sessions s ON sd.session_id = s.session_id
-        JOIN rooms r ON sdr.room_id = r.room_id
-        WHERE sdr.room_id = ?
-        AND sd.session_date = ?
-        AND sd.status != 'cancelled'
-        AND (
-          (sd.start_time < ? AND sd.end_time > ?) OR
-          (sd.start_time < ? AND sd.end_time > ?) OR
-          (sd.start_time >= ? AND sd.end_time <= ?)
-        )
-      `, [room_id, session_date, end_time, start_time, end_time, start_time, start_time, end_time]);
-
-      if (roomConflicts && roomConflicts.length > 0) {
-        console.log('BLOCKING: Room conflict detected!', roomConflicts[0]);
-        return res.status(409).json({
-          error: 'Room conflict detected',
-          message: roomConflictMessage(roomConflicts[0]),
-          conflictingSession: roomConflicts[0]
-        });
-      }
+    if (rooms.some((r) => !r.room_id || !r.room_purpose)) {
+      return res.status(400).json({ error: 'Each room must have room_id and room_purpose' });
     }
-    console.log('No room conflicts - proceeding');
 
-    if (session_user_id) {
-      const instructorConflicts = await db.query(`
-        SELECT
-          sd.session_detail_id,
-          s.name AS session_name,
-          sd.start_time,
-          sd.end_time,
-          u.name AS instructor_name
-        FROM session_details sd
-        JOIN sessions s ON sd.session_id = s.session_id
-        LEFT JOIN users u ON sd.user_id = u.user_id
-        WHERE sd.user_id = ?
-        AND sd.session_date = ?
-        AND sd.status != 'cancelled'
-        AND (
-          (sd.start_time < ? AND sd.end_time > ?) OR
-          (sd.start_time < ? AND sd.end_time > ?) OR
-          (sd.start_time >= ? AND sd.end_time <= ?)
-        )
-      `, [session_user_id, session_date, end_time, start_time, end_time, start_time, start_time, end_time]);
-
-      if (instructorConflicts && instructorConflicts.length > 0) {
-        console.log('BLOCKING: Instructor conflict detected!', instructorConflicts[0]);
-        return res.status(409).json({
-          error: 'Instructor conflict detected',
-          message: instructorConflictMessage(instructorConflicts[0]),
-          conflictingSession: instructorConflicts[0]
-        });
-      }
-    }
-    console.log('No instructor conflicts - proceeding');
+    const conflict = await findConflict({
+      rooms, userId: session_user_id, date: session_date, start: start_time, end: end_time
+    });
+    if (conflict) return res.status(409).json(conflict);
 
     const tx = await db.beginTransaction();
 
@@ -282,6 +183,14 @@ router.post('/', authenticateUser, async (req, res) => {
         await tx.query(
           `INSERT INTO session_detail_rooms (session_detail_id, room_id, room_purpose) VALUES (?, ?, ?)`,
           [insertedId, room.room_id, room.room_purpose]
+        );
+      }
+
+      // A student's own session is practice for them, so they are its first participant.
+      if (req.user.role === 'student' && session_user_id === creator_user_id) {
+        await tx.query(
+          'INSERT INTO session_enrollments (session_detail_id, user_id) VALUES (?, ?)',
+          [insertedId, creator_user_id]
         );
       }
 
@@ -381,75 +290,14 @@ router.put('/:id', authenticateUser, async (req, res) => {
 
     // Re-check conflicts only when schedule, rooms, or instructor change on a non-cancelled session.
     if ((session_date || start_time || end_time || instructor_name !== undefined || rooms) && newStatus !== 'cancelled') {
-      
       const roomsToCheck = rooms || await db.query(
         'SELECT room_id, room_purpose FROM session_detail_rooms WHERE session_detail_id = ?',
         [id]
       );
-
-      for (const room of roomsToCheck) {
-        const roomConflicts = await db.query(`
-          SELECT
-            sd.session_detail_id,
-            s.name AS session_name,
-            sd.start_time,
-            sd.end_time,
-            r.room_name,
-            sdr.room_purpose
-          FROM session_detail_rooms sdr
-          JOIN session_details sd ON sdr.session_detail_id = sd.session_detail_id
-          JOIN sessions s ON sd.session_id = s.session_id
-          JOIN rooms r ON sdr.room_id = r.room_id
-          WHERE sdr.room_id = ?
-          AND sd.session_date = ?
-          AND sd.status != 'cancelled'
-          AND sd.session_detail_id != ?
-          AND (
-            (sd.start_time < ? AND sd.end_time > ?) OR
-            (sd.start_time < ? AND sd.end_time > ?) OR
-            (sd.start_time >= ? AND sd.end_time <= ?)
-          )
-        `, [room.room_id, newDate, id, newEndTime, newStartTime, newEndTime, newStartTime, newStartTime, newEndTime]);
-
-        if (roomConflicts && roomConflicts.length > 0) {
-          return res.status(409).json({
-            error: 'Room conflict detected',
-            message: roomConflictMessage(roomConflicts[0]),
-            conflictingSession: roomConflicts[0]
-          });
-        }
-      }
-
-      if (newUserId) {
-        const instructorConflicts = await db.query(`
-          SELECT
-            sd.session_detail_id,
-            s.name AS session_name,
-            sd.start_time,
-            sd.end_time,
-            u.name AS instructor_name
-          FROM session_details sd
-          JOIN sessions s ON sd.session_id = s.session_id
-          LEFT JOIN users u ON sd.user_id = u.user_id
-          WHERE sd.user_id = ?
-          AND sd.session_date = ?
-          AND sd.status != 'cancelled'
-          AND sd.session_detail_id != ?
-          AND (
-            (sd.start_time < ? AND sd.end_time > ?) OR
-            (sd.start_time < ? AND sd.end_time > ?) OR
-            (sd.start_time >= ? AND sd.end_time <= ?)
-          )
-        `, [newUserId, newDate, id, newEndTime, newStartTime, newEndTime, newStartTime, newStartTime, newEndTime]);
-
-        if (instructorConflicts && instructorConflicts.length > 0) {
-          return res.status(409).json({
-            error: 'Instructor conflict detected',
-            message: instructorConflictMessage(instructorConflicts[0]),
-            conflictingSession: instructorConflicts[0]
-          });
-        }
-      }
+      const conflict = await findConflict({
+        rooms: roomsToCheck, userId: newUserId, date: newDate, start: newStartTime, end: newEndTime, excludeId: id
+      });
+      if (conflict) return res.status(409).json(conflict);
     }
 
     const tx = await db.beginTransaction();
@@ -610,34 +458,6 @@ router.get('/:id/enrollments', authenticateUser, async (req, res) => {
   } catch (error) {
     console.error('Get session detail enrollments error:', error);
     res.status(500).json({ error: 'Failed to fetch session detail enrollments' });
-  }
-});
-
-// Any enrolled participant may mark the session completed (used for student-run sessions).
-router.patch('/:id/complete', authenticateUser, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const userId = req.user?.user_id;
-
-    const enrollment = await db.query(
-      `SELECT e.enrollment_id FROM session_enrollments e
-       WHERE e.session_detail_id = ? AND e.user_id = ?`,
-      [id, userId]
-    );
-
-    if (!enrollment || enrollment.length === 0) {
-      return res.status(403).json({ error: 'You are not enrolled in this session' });
-    }
-
-    await db.query(
-      `UPDATE session_details SET status = 'completed' WHERE session_detail_id = ?`,
-      [id]
-    );
-
-    res.json({ message: 'Session marked as complete', session_detail_id: id });
-  } catch (error) {
-    console.error('Complete session error:', error);
-    res.status(500).json({ error: 'Failed to mark session as complete' });
   }
 });
 

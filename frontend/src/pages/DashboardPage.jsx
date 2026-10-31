@@ -1,27 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL, getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
+import { getAllUsers, getRooms, getStudentOptions, getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
 import './DashboardPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
-
-const getUsers = async (token) => {
-  const response = await fetch(`${API_BASE_URL}/users/admin/users`, {
-    headers: { 'Authorization': `Bearer ${token}` }
-  });
-  if (!response.ok) throw new Error('Failed to fetch users');
-  return response.json();
-};
-
-const getRooms = async (token) => {
-  const response = await fetch(`${API_BASE_URL}/rooms`, {
-    headers: { 'Authorization': `Bearer ${token}` }
-  });
-  if (!response.ok) throw new Error('Failed to fetch rooms');
-  return response.json();
-};
 
 function DashboardPage() {
   const { userProfile, currentUser } = useAuth();
@@ -41,8 +26,7 @@ function DashboardPage() {
   });
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [scheduledSessions, setScheduledSessions] = useState([]);
-  const [inProgressSessions, setInProgressSessions] = useState([]);
+  const [activeSessions, setActiveSessions] = useState([]);
   const [showAttendanceModal, setShowAttendanceModal] = useState(false);
   const [attendanceSession, setAttendanceSession] = useState(null);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
@@ -91,12 +75,8 @@ function DashboardPage() {
         const scheduled = allSessions.filter(s => s.status === 'scheduled');
         const inProgressFaculty = allSessions.filter(s => s.status === 'in-progress');
         const completed = allSessions.filter(s => s.status === 'completed');
-        
-        const allActive = [...scheduled, ...inProgressFaculty].sort((a, b) => 
-          new Date(a.session_date) - new Date(b.session_date)
-        );
-        setScheduledSessions(allActive);
-        setInProgressSessions([]);
+
+        setActiveSessions([...scheduled, ...inProgressFaculty].map(s => ({ ...s, owned: true })));
         
         setStats({
           inProgressSessions: inProgressFaculty.length,
@@ -110,10 +90,13 @@ function DashboardPage() {
       } else if (userProfile?.role === 'student') {
         // Students can both enroll in sessions and create their own.
         try {
-          const [enrollments, createdSessions] = await Promise.all([
+          const [allEnrollments, createdSessions] = await Promise.all([
             getMySessions(token),
             getMyTeachingSessions(token)
           ]);
+          // Students are enrolled in sessions they created; list those once, as created sessions.
+          const createdIds = new Set(createdSessions.map(s => s.session_detail_id));
+          const enrollments = allEnrollments.filter(e => !createdIds.has(e.session_detail_id));
           
           const enrolledScheduled = enrollments.filter(e => e.status === 'scheduled');
           const enrolledInProgress = enrollments.filter(e => e.status === 'in-progress');
@@ -122,20 +105,13 @@ function DashboardPage() {
           const createdScheduled = createdSessions.filter(s => s.status === 'scheduled');
           const createdInProgress = createdSessions.filter(s => s.status === 'in-progress');
           const createdCompleted = createdSessions.filter(s => s.status === 'completed');
-          
-          const allCreated = [...createdScheduled, ...createdInProgress].sort((a, b) => {
-            const dateA = new Date(a.session_date);
-            const dateB = new Date(b.session_date);
-            return dateA.getTime() - dateB.getTime();
-          });
-          setScheduledSessions(allCreated);
-          
-          const sortedEnrolledInProgress = [...enrolledInProgress].sort((a, b) => {
-            const dateA = new Date(a.session_date);
-            const dateB = new Date(b.session_date);
-            return dateA.getTime() - dateB.getTime();
-          });
-          setInProgressSessions(sortedEnrolledInProgress);
+
+          setActiveSessions(
+            [
+              ...enrollments.map(s => ({ ...s, owned: false })),
+              ...createdSessions.map(s => ({ ...s, owned: true }))
+            ].filter(s => s.status === 'scheduled' || s.status === 'in-progress')
+          );
           
           // Counts combine enrolled and self-created sessions.
           const totalInProgress = enrolledInProgress.length + createdInProgress.length;
@@ -164,8 +140,11 @@ function DashboardPage() {
         upcoming = allSessions.filter(s => s.status === 'scheduled').length;
         inProgress = allSessions.filter(s => s.status === 'in-progress').length;
         const completed = allSessions.filter(s => s.status === 'completed').length;
-        setScheduledSessions(allSessions.filter(s => s.status === 'scheduled' || s.status === 'in-progress'));
-        setInProgressSessions([]);
+        setActiveSessions(
+          allSessions
+            .filter(s => s.status === 'scheduled' || s.status === 'in-progress')
+            .map(s => ({ ...s, owned: s.user_id === userProfile.user_id }))
+        );
         
         setStats({
           inProgressSessions: inProgress,
@@ -180,7 +159,7 @@ function DashboardPage() {
         try {
           const adminToken = await currentUser.getIdToken();
           const [usersRes, roomsRes] = await Promise.all([
-            getUsers(adminToken),
+            getAllUsers(adminToken),
             getRooms(adminToken)
           ]);
 
@@ -227,19 +206,7 @@ function DashboardPage() {
         attendance: 'present'
       })));
       
-      try {
-        const resp = await fetch(`${API_BASE_URL}/users`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (resp.ok) {
-          const users = await resp.json();
-          setStudentOptions(Array.isArray(users) ? users.filter(u => u.role === 'student') : []);
-        } else {
-          setStudentOptions([]);
-        }
-      } catch (err) {
-        setStudentOptions([]);
-      }
+      setStudentOptions(await getStudentOptions(token).catch(() => []));
       
       setShowAttendanceModal(true);
     } catch (error) {
@@ -355,6 +322,64 @@ function DashboardPage() {
   }
 
   const displayName = userProfile?.name || userProfile?.email?.split('@')[0] || 'User';
+  const isStaff = userProfile?.role === 'faculty' || userProfile?.role === 'admin';
+  const byStart = (a, b) => `${a.session_date} ${a.start_time}`.localeCompare(`${b.session_date} ${b.start_time}`);
+  const happeningNow = activeSessions.filter(s => s.status === 'in-progress').sort(byStart);
+  const comingUp = activeSessions.filter(s => s.status === 'scheduled').sort(byStart).slice(0, 6);
+
+  const renderSessionCard = (session) => {
+    const rooms = Array.isArray(session.rooms) ? session.rooms : [];
+    return (
+      <div key={`${session.owned ? 'c' : 'e'}-${session.session_detail_id}`} className="session-card">
+        <div className="session-header">
+          <h3>{session.session_name}</h3>
+          <span className="session-date">{formatDate(session.session_date)}</span>
+        </div>
+        <div className="session-details">
+          <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+          <p><strong>Instructor:</strong> {session.owned ? 'You' : session.instructor_name}</p>
+          <p><strong>Room:</strong> {rooms.map(r => r.room_name).join(', ') || 'Not assigned'}</p>
+        </div>
+        {session.owned && (
+          <div className="session-actions">
+            {session.status === 'scheduled' ? (
+              <button
+                className="btn-primary-small"
+                onClick={() => handleStartSession(session)}
+                aria-label={`Start session: ${session.session_name}`}
+              >
+                Start
+              </button>
+            ) : (
+              <>
+                <button
+                  className="btn-secondary-small"
+                  onClick={() => handleRevertToScheduled(session)}
+                  aria-label={`Revert session to scheduled: ${session.session_name}`}
+                >
+                  Back to Scheduled
+                </button>
+                <button
+                  className="btn-primary-small"
+                  onClick={() => handleCompleteSession(session)}
+                  aria-label={`Complete session: ${session.session_name}`}
+                >
+                  Complete
+                </button>
+              </>
+            )}
+            <button
+              className="btn-danger-small"
+              onClick={() => handleCancelSession(session)}
+              aria-label={`Cancel session: ${session.session_name}`}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="page-container">
@@ -432,168 +457,29 @@ function DashboardPage() {
 
       </section>
 
-      {userProfile?.role === 'student' && inProgressSessions.length > 0 && (
+      {happeningNow.length > 0 && (
         <div className="scheduled-sessions-section">
-          <h2>In-Progress Sessions</h2>
-          <div className="sessions-list">
-            {inProgressSessions.map((session) => {
-              const rooms = Array.isArray(session.rooms) ? session.rooms : [];
-              const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
-              return (
-                <div key={session.enrollment_id} className="session-card">
-                  <div className="session-header">
-                    <h3>{session.session_name}</h3>
-                    <span className="status-badge in-progress">In Progress</span>
-                  </div>
-                  <div className="session-details">
-                    <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                    <p><strong>Instructor:</strong> {session.instructor_name}</p>
-                    <p><strong>Room:</strong> {roomNames}</p>
-                    <p><strong>Description:</strong> {session.session_description}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <h2>Happening Now</h2>
+          <div className="sessions-list">{happeningNow.map(renderSessionCard)}</div>
         </div>
       )}
 
-      {(userProfile?.role === 'faculty' || userProfile?.role === 'admin') && scheduledSessions.length > 0 && (
+      {comingUp.length > 0 && (
         <div className="scheduled-sessions-section">
-          <h2>{userProfile?.role === 'admin' ? 'Active Sessions' : 'Your Scheduled Sessions'}</h2>
-          <div className="sessions-list">
-            {scheduledSessions.map((session) => {
-              const roomNames = session.rooms ? session.rooms.map(r => r.room_name).join(', ') : 'N/A';
-              return (
-                <div key={session.session_detail_id} className="session-card">
-                  <div className="session-header">
-                    <h3>{session.session_name}</h3>
-                    <div className="session-status-group">
-                      {session.status === 'in-progress' && (
-                        <span className="status-badge in-progress">In Progress</span>
-                      )}
-                      {session.status === 'scheduled' && (
-                        <span className="status-badge scheduled">Scheduled</span>
-                      )}
-                      <span className="session-date">{formatDate(session.session_date)}</span>
-                    </div>
-                  </div>
-                  <div className="session-details">
-                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                    {userProfile?.role === 'admin' && (
-                      <p><strong>Instructor:</strong> {session.instructor_name || 'Unassigned'}</p>
-                    )}
-                    <p><strong>Room:</strong> {roomNames}</p>
-                    <p><strong>Description:</strong> {session.session_description}</p>
-                  </div>
-                  {session.status === 'scheduled' && session.user_id === userProfile?.user_id && (
-                    <button 
-                      className="btn-start-session-dashboard"
-                      onClick={() => handleStartSession(session)}
-                      aria-label={`Start session: ${session.session_name}`}
-                    >
-                      Start Session
-                    </button>
-                  )}
-                  {session.status === 'in-progress' && session.user_id === userProfile?.user_id && (
-                    <>
-                      <button 
-                        className="btn-secondary"
-                        onClick={() => handleRevertToScheduled(session)}
-                        aria-label={`Revert session to scheduled: ${session.session_name}`}
-                        style={{ marginRight: '10px' }}
-                      >
-                        Go Back to Scheduled
-                      </button>
-                      <button 
-                        className="btn-complete-session-dashboard"
-                        onClick={() => handleCompleteSession(session)}
-                        aria-label={`Complete session: ${session.session_name}`}
-                      >
-                        Complete Session
-                      </button>
-                    </>
-                  )}
-                </div>
-              );
-            })}
+          <div className="dashboard-section-header">
+            <h2>Coming Up</h2>
+            <Link to={isStaff ? '/manage-sessions' : '/my-sessions'}>View all</Link>
           </div>
+          <div className="sessions-list">{comingUp.map(renderSessionCard)}</div>
         </div>
       )}
 
-      {userProfile?.role === 'student' && scheduledSessions.length > 0 && (
-        <div className="scheduled-sessions-section">
-          <h2>Your Created Sessions</h2>
-          <div className="sessions-list">
-            {scheduledSessions.map((session) => {
-              const roomNames = session.rooms ? session.rooms.map(r => r.room_name).join(', ') : 'N/A';
-              return (
-                <div key={session.session_detail_id} className="session-card">
-                  <div className="session-header">
-                    <h3>{session.session_name}</h3>
-                    <div className="session-status-group">
-                      {session.status === 'in-progress' && (
-                        <span className="status-badge in-progress">In Progress</span>
-                      )}
-                      {session.status === 'scheduled' && (
-                        <span className="status-badge scheduled">Scheduled</span>
-                      )}
-                      <span className="session-date">{formatDate(session.session_date)}</span>
-                    </div>
-                  </div>
-                  <div className="session-details">
-                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                    <p><strong>Room:</strong> {roomNames}</p>
-                    <p><strong>Description:</strong> {session.session_description}</p>
-                  </div>
-                  {session.status === 'scheduled' && (
-                    <div className="session-actions">
-                      <button 
-                        className="btn-start-session-dashboard"
-                        onClick={() => handleStartSession(session)}
-                        aria-label={`Start session: ${session.session_name}`}
-                      >
-                        Start
-                      </button>
-                      <button 
-                        className="btn-danger-small"
-                        onClick={() => handleCancelSession(session)}
-                        aria-label={`Cancel session: ${session.session_name}`}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  )}
-                  {session.status === 'in-progress' && (
-                    <div className="session-actions">
-                      <button 
-                        className="btn-secondary"
-                        onClick={() => handleRevertToScheduled(session)}
-                        aria-label={`Revert session to scheduled: ${session.session_name}`}
-                      >
-                        Back
-                      </button>
-                      <button 
-                        className="btn-complete-session-dashboard"
-                        onClick={() => handleCompleteSession(session)}
-                        aria-label={`Complete session: ${session.session_name}`}
-                      >
-                        Complete
-                      </button>
-                      <button 
-                        className="btn-danger-small"
-                        onClick={() => handleCancelSession(session)}
-                        aria-label={`Cancel session: ${session.session_name}`}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+      {activeSessions.length === 0 && (
+        <div className="empty-state">
+          <p>You have no upcoming sessions.</p>
+          <Link to={isStaff ? '/manage-sessions' : '/browse'} className="btn-primary">
+            {isStaff ? 'Create Session' : 'Browse Sessions'}
+          </Link>
         </div>
       )}
 
@@ -614,9 +500,7 @@ function DashboardPage() {
               <div className="session-info">
                 <h4>{attendanceSession.session_name}</h4>
                 <p>
-                  {formatDate(attendanceSession.session_date)} • 
-                  {formatTime(attendanceSession.start_time)} - 
-                  {formatTime(attendanceSession.end_time)}
+                  {formatDate(attendanceSession.session_date)} • {formatTime(attendanceSession.start_time)} - {formatTime(attendanceSession.end_time)}
                 </p>
                 <p><strong>Room:</strong> {attendanceSession.rooms ? attendanceSession.rooms.map(r => r.room_name).join(', ') : 'N/A'}</p>
                 <p><strong>Description:</strong> {attendanceSession.session_description}</p>

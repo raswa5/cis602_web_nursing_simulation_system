@@ -3,52 +3,30 @@ export const API_BASE_URL = `${process.env.REACT_APP_API_URL || 'http://localhos
 // Throws an Error carrying status and parsed body on non-2xx responses.
 async function apiCall(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
-
   const hasBody = options.body !== undefined && options.body !== null;
-
-  const defaultHeaders = {
-    'Accept': 'application/json',
-    ...(hasBody ? { 'Content-Type': 'application/json' } : {})
-  };
-
-  const mergedHeaders = {
-    ...defaultHeaders,
-    ...(options.headers || {})
-  };
-
-  const fetchOptions = {
-    method: options.method || (hasBody ? 'POST' : 'GET'),
-    headers: mergedHeaders,
-    body: options.body,
-    credentials: 'include',
-  };
 
   let response;
   try {
-    response = await fetch(url, fetchOptions);
+    response = await fetch(url, {
+      method: options.method || (hasBody ? 'POST' : 'GET'),
+      headers: {
+        Accept: 'application/json',
+        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {})
+      },
+      body: options.body,
+      credentials: 'include'
+    });
   } catch (networkErr) {
     console.error('Network error calling', url, networkErr);
     throw new Error('Network error: backend unreachable or CORS blocked.');
   }
 
-  const contentType = response.headers.get('content-type') || '';
-  const isJSON = contentType.includes('application/json');
-
-  let data = null;
-  if (isJSON) {
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-  }
+  const isJSON = (response.headers.get('content-type') || '').includes('application/json');
+  const data = isJSON ? await response.json().catch(() => null) : null;
 
   if (!response.ok) {
-    const message =
-      (data && (data.error || data.message)) ||
-      `HTTP ${response.status} ${response.statusText}`;
-
-    const err = new Error(message);
+    const err = new Error((data && (data.message || data.error)) || `HTTP ${response.status} ${response.statusText}`);
     err.status = response.status;
     err.data = data;
     throw err;
@@ -57,212 +35,61 @@ async function apiCall(endpoint, options = {}) {
   return data;
 }
 
-export const getSessionTemplates = (token) => 
-  apiCall('/session-templates', {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
-export const getSessionTemplateById = (id, token) => 
-  apiCall(`/session-templates/${id}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
-export const createSessionTemplate = (templateData, token) => {
-  return apiCall('/session-templates', {
-    method: 'POST',
-    body: JSON.stringify(templateData),
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const updateSessionTemplate = (id, templateData, token) => {
-  return apiCall(`/session-templates/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(templateData),
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const deleteSessionTemplate = (id, token) =>
-  apiCall(`/session-templates/${id}`, {
-    method: 'DELETE',
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
-export const getSessionDetails = (token, filters = {}) => {
+const auth = (token) => (token ? { Authorization: `Bearer ${token}` } : {});
+const get = (endpoint, token) => apiCall(endpoint, { headers: auth(token) });
+const send = (method, endpoint, body, token) =>
+  apiCall(endpoint, { method, body: body === undefined ? undefined : JSON.stringify(body), headers: auth(token) });
+const withQuery = (endpoint, filters = {}) => {
   const params = new URLSearchParams(filters).toString();
-  const endpoint = `/session-details${params ? `?${params}` : ''}`;
-  return apiCall(endpoint, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
+  return params ? `${endpoint}?${params}` : endpoint;
 };
 
-export const getSessionDetailById = (id, token) => 
-  apiCall(`/session-details/${id}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
-export const createSessionDetail = (sessionData, token) => {
-  return apiCall('/session-details', {
-    method: 'POST',
-    body: JSON.stringify(sessionData),
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const updateSessionDetail = (id, sessionData, token) => {
-  return apiCall(`/session-details/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(sessionData),
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const deleteSessionDetail = (id, token) =>
-  apiCall(`/session-details/${id}`, {
-    method: 'DELETE',
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
-export const getSessionDetailEnrollments = (sessionDetailId, token) =>
-  apiCall(`/session-details/${sessionDetailId}/enrollments`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
-export const completeSession = (sessionDetailId, token) =>
-  apiCall(`/session-details/${sessionDetailId}/complete`, {
-    method: 'PATCH',
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
-export const getCalendarSessions = (token, filters = {}) => {
-  const params = new URLSearchParams(filters).toString();
-  const endpoint = `/sessions/calendar${params ? `?${params}` : ''}`;
-  return apiCall(endpoint, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const getMyTeachingSessions = (token) =>
-  apiCall('/sessions/my-teaching-sessions', {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
-export const getRooms = () => apiCall('/rooms');
-
-export const getFaculty = (token) => {
-  const response = fetch(`${API_BASE_URL}/users/admin/users`, {
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Accept': 'application/json'
-    }
-  });
-
-  return response.then(res => {
-    if (!res.ok) {
-      throw new Error(`API call failed: ${res.status} ${res.statusText}`);
-    }
-    return res.json().then(data => {
-      return Array.isArray(data) ? data.filter(user => user.role === 'faculty') : [];
-    });
-  });
-};
-
-export const getUserProfile = (token) =>
-  apiCall('/users/profile', {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-export const changePassword = (currentPassword, newPassword, token) =>
-  apiCall('/users/change-password', {
-    method: 'POST',
-    body: JSON.stringify({ currentPassword, newPassword }),
-    headers: { Authorization: `Bearer ${token}` }
-  });
-
-export const bulkCreateUsers = (users, token) =>
-  apiCall('/users/admin/users/bulk', {
-    method: 'POST',
-    body: JSON.stringify({ users }),
-    headers: { Authorization: `Bearer ${token}` }
-  });
-
+// Users
+export const getUserProfile = (token) => get('/users/profile', token);
+export const getAllUsers = (token) => get('/users/admin/users', token);
+export const getStudentOptions = (token) => get('/users', token).then((users) => users.filter((u) => u.role === 'student'));
+export const getFaculty = (token) => get('/users/admin/faculty', token);
+export const getStudentStatistics = (token) => get('/users/admin/students/statistics', token);
+export const saveUser = (user, token, userId) =>
+  userId ? send('PUT', `/users/admin/users/${encodeURIComponent(userId)}`, user, token) : send('POST', '/users/admin/users', user, token);
+export const deleteUser = (userId, token) => send('DELETE', `/users/admin/users/${encodeURIComponent(userId)}`, undefined, token);
+export const bulkCreateUsers = (users, token) => send('POST', '/users/admin/users/bulk', { users }, token);
 export const resetUserPassword = (userId, token) =>
-  apiCall(`/users/admin/users/${encodeURIComponent(userId)}/reset-password`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` }
-  });
+  send('POST', `/users/admin/users/${encodeURIComponent(userId)}/reset-password`, undefined, token);
+export const changePassword = (currentPassword, newPassword, token) =>
+  send('POST', '/users/change-password', { currentPassword, newPassword }, token);
 
-export const getMySessions = (token) =>
-  apiCall('/enrollments/my-enrollments', {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
+// Rooms
+export const getRooms = (token) => get('/rooms', token);
+export const saveRoom = (room, token, roomId) => (roomId ? send('PUT', `/rooms/${roomId}`, room, token) : send('POST', '/rooms', room, token));
+export const deleteRoom = (roomId, token) => send('DELETE', `/rooms/${roomId}`, undefined, token);
 
-export const enrollInSession = (sessionDetailId, token) =>
-  apiCall('/enrollments', {
-    method: 'POST',
-    body: JSON.stringify({ session_detail_id: sessionDetailId }),
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
+// Session templates (the `sessions` table)
+export const getSessionTemplates = (token) => get('/session-templates', token);
+export const createSessionTemplate = (template, token) => send('POST', '/session-templates', template, token);
+export const updateSessionTemplate = (id, template, token) => send('PUT', `/session-templates/${id}`, template, token);
+export const deleteSessionTemplate = (id, token) => send('DELETE', `/session-templates/${id}`, undefined, token);
 
-export const unenrollFromSession = (sessionId, token) =>
-  apiCall(`/enrollments/${sessionId}`, {
-    method: 'DELETE',
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
+// Scheduled sessions (the `session_details` table)
+export const getSessionDetails = (token, filters) => get(withQuery('/session-details', filters), token);
+export const createSessionDetail = (session, token) => send('POST', '/session-details', session, token);
+export const updateSessionDetail = (id, session, token) => send('PUT', `/session-details/${id}`, session, token);
+export const deleteSessionDetail = (id, token) => send('DELETE', `/session-details/${id}`, undefined, token);
+export const getSessionDetailEnrollments = (id, token) => get(`/session-details/${id}/enrollments`, token);
+export const getCalendarSessions = (token, filters) => get(withQuery('/sessions/calendar', filters), token);
+export const getMyTeachingSessions = (token) => get('/sessions/my-teaching-sessions', token);
+export const getAllTeachingSessions = (token) => get('/sessions/all-teaching-sessions', token);
 
-export const updateAttendance = (attendanceRecords, token) =>
-  apiCall('/enrollments/attendance', {
-    method: 'PUT',
-    body: JSON.stringify({ attendanceRecords }),
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-
+// Enrollments
+export const getMySessions = (token) => get('/enrollments/my-enrollments', token);
+export const getAvailableSessions = (token) => get('/enrollments/available', token);
+export const enrollInSession = (sessionDetailId, token) => send('POST', '/enrollments', { session_detail_id: sessionDetailId }, token);
+export const unenrollFromSession = (sessionDetailId, token) => send('DELETE', `/enrollments/${sessionDetailId}`, undefined, token);
+export const updateAttendance = (attendanceRecords, token) => send('PUT', '/enrollments/attendance', { attendanceRecords }, token);
 // payload: { session_detail_id, attendees: [{ user_id, attendance }] }
-export const enrollUsersInSessionBulk = (payload, token) =>
-  apiCall('/enrollments/bulk', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
+export const enrollUsersInSessionBulk = (payload, token) => send('POST', '/enrollments/bulk', payload, token);
 
-export const submitFeedback = (feedbackData, token) => {
-  return apiCall('/feedback', {
-    method: 'POST',
-    body: JSON.stringify(feedbackData),
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const getSessionFeedback = (sessionId, token) => {
-  return apiCall(`/feedback/session/${sessionId}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const getMyFeedback = (token) => {
-  return apiCall('/feedback/my-feedback', {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const getAllFeedback = (token) => {
-  return apiCall('/feedback/all', {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const checkFeedbackStatus = (enrollmentId, token) => {
-  return apiCall(`/feedback/status/${enrollmentId}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const markFeedbackViewed = (feedbackId, token) => {
-  return apiCall(`/feedback/${feedbackId}/mark-viewed`, {
-    method: 'PUT',
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
-  });
-};
-
-export const getApiBaseUrl = () => API_BASE_URL;
+// Feedback
+export const submitFeedback = (feedback, token) => send('POST', '/feedback', feedback, token);
+export const getSessionFeedback = (sessionId, token) => get(`/feedback/session/${sessionId}`, token);
+export const markFeedbackViewed = (feedbackId, token) => send('PUT', `/feedback/${feedbackId}/mark-viewed`, undefined, token);

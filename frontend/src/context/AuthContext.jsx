@@ -7,6 +7,7 @@ import React, {
   useMemo,
   useState
 } from 'react';
+import { useNavigate } from 'react-router-dom';
 import EmailPassword from 'supertokens-auth-react/recipe/emailpassword';
 import Session from 'supertokens-auth-react/recipe/session';
 import { getUserProfile } from '../services/api';
@@ -23,6 +24,7 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const session = Session.useSessionContext();
+  const navigate = useNavigate();
   const [userProfile, setUserProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
@@ -92,9 +94,14 @@ export const AuthProvider = ({ children }) => {
     return { success: true };
   };
 
+  // Every sign-out ends on the home page, even if the server call fails.
   const logout = async () => {
-    await Session.signOut();
-    setUserProfile(null);
+    try {
+      await Session.signOut();
+    } finally {
+      setUserProfile(null);
+      navigate('/', { replace: true });
+    }
   };
 
   const currentUser = useMemo(() => {

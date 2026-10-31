@@ -5,6 +5,9 @@ const router = express.Router();
 const db = require('../config/db');
 const { authenticateUser, requireRole } = require('../middleware/auth');
 
+// Must match the rooms.room_type ENUM in database/create.sql.
+const ROOM_TYPES = ['sim_lab', 'debrief_room', 'med_room', 'control_room', 'vr_lab', 'skills_lab', 'rec_room', 'other'];
+
 router.get('/', async (req, res) => {
   try {
     const rooms = await db.query(
@@ -17,33 +20,19 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/:id', async (req, res) => {
-  try {
-    const rooms = await db.query(
-      'SELECT * FROM rooms WHERE room_id = ?',
-      [req.params.id]
-    );
-    
-    if (!rooms || rooms.length === 0) {
-      return res.status(404).json({ error: 'Room not found' });
-    }
-    
-    res.json(rooms[0]);
-  } catch (error) {
-    console.error('Failed to fetch room:', error);
-    res.status(500).json({ error: 'Failed to fetch room details' });
-  }
-});
-
 router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
   try {
-    const { room_name, capacity, location, description } = req.body;
+    const { room_name, capacity, location, description, room_type = 'other' } = req.body;
 
     if (!room_name || !capacity) {
       return res.status(400).json({
         error: 'Missing required fields',
         message: 'room_name and capacity are required'
       });
+    }
+
+    if (!ROOM_TYPES.includes(room_type)) {
+      return res.status(400).json({ error: 'Invalid room type', message: `room_type must be one of: ${ROOM_TYPES.join(', ')}` });
     }
 
     if (capacity <= 0 || !Number.isInteger(capacity)) {
@@ -66,8 +55,8 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
     }
 
     const result = await db.query(
-      'INSERT INTO rooms (room_name, capacity, location, description) VALUES (?, ?, ?, ?)',
-      [room_name, capacity, location || null, description || null]
+      'INSERT INTO rooms (room_name, room_type, capacity, location, description) VALUES (?, ?, ?, ?, ?)',
+      [room_name, room_type, capacity, location || null, description || null]
     );
 
     console.log(`Room created: ${room_name} by ${req.user.user_id}`);
@@ -76,6 +65,7 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
       message: 'Room created successfully',
       room_id: result.insertId,
       room_name,
+      room_type,
       capacity,
       location,
       description
@@ -90,7 +80,11 @@ router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
 router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
   try {
     const roomId = req.params.id;
-    const { room_name, capacity, location, description } = req.body;
+    const { room_name, capacity, location, description, room_type } = req.body;
+
+    if (room_type !== undefined && !ROOM_TYPES.includes(room_type)) {
+      return res.status(400).json({ error: 'Invalid room type', message: `room_type must be one of: ${ROOM_TYPES.join(', ')}` });
+    }
 
     const existing = await db.query(
       'SELECT * FROM rooms WHERE room_id = ?',
@@ -140,6 +134,10 @@ router.put('/:id', authenticateUser, requireRole('admin'), async (req, res) => {
     if (description !== undefined) {
       updates.push('description = ?');
       values.push(description);
+    }
+    if (room_type !== undefined) {
+      updates.push('room_type = ?');
+      values.push(room_type);
     }
 
     if (updates.length === 0) {

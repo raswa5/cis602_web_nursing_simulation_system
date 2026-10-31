@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import PublicHeader from '../components/PublicHeader';
+import PublicFooter from '../components/PublicFooter';
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from '../components/Icon';
 import './LoginPage.css';
 
 function LoginPage() {
@@ -9,8 +12,12 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  if (isAuthenticated && !loading) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -32,65 +39,76 @@ function LoginPage() {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-container">
-        <div className="login-header">
-          <h1>Nursing Simulation System</h1>
-          <p>Healthcare Simulation Scheduling Platform</p>
-          <Link to="/" className="back-to-home-link">Back to Home</Link>
-        </div>
+    <div className="public-page">
+      <PublicHeader />
 
-        <form onSubmit={handleSubmit} className="login-form">
-          {error && <div className="error-message">{error}</div>}
+      <main className="public-main">
+        <div className="login-wrap">
+          <Link to="/" className="login-back-link">
+            <ArrowLeft />
+            Back to home
+          </Link>
 
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@cis602.edu"
-              autoComplete="username"
-              required
-            />
-          </div>
+          <div className="public-card">
+            <h1>Sign in</h1>
+            <p className="login-intro">Use the email and password from your administrator.</p>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <div className="password-input-container">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? 'Hide' : 'Show'}
+            <form onSubmit={handleSubmit}>
+              {error && <div className="error-message">{error}</div>}
+
+              <div className="form-group">
+                <label htmlFor="email">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="you@cis602.edu"
+                  autoComplete="username"
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="password">Password</label>
+                <div className="password-input-container">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff /> : <Eye />}
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" className="btn-accent login-submit" disabled={loading}>
+                {loading ? 'Signing in...' : <>Login <ArrowRight /></>}
               </button>
+            </form>
+
+            <div className="login-help">
+              <strong>Forgot your password?</strong>
+              <p>Ask an administrator for a new one.</p>
             </div>
           </div>
-
-          <button type="submit" className="btn-submit" disabled={loading}>
-            {loading ? 'Please wait...' : 'Login'}
-          </button>
-        </form>
-
-        <div className="login-footer">
-          <p>Accounts are created by an administrator.</p>
-          <p>Forgot your password? Ask an administrator to send you a new one.</p>
         </div>
-      </div>
+      </main>
+
+      <PublicFooter />
     </div>
   );
 }

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { changePassword } from '../services/api';
+import PublicHeader from '../components/PublicHeader';
+import PublicFooter from '../components/PublicFooter';
 import './ChangePasswordPage.css';
 
 // Mirrors SuperTokens' default password policy so most errors are caught before the request.
@@ -42,70 +44,79 @@ function ChangePasswordPage() {
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
+    await logout().catch((error) => console.error('Logout error:', error));
   };
 
   return (
-    <div className="change-password-page">
-      <form className="change-password-card" onSubmit={handleSubmit}>
-        <h1>{forced ? 'Set your password' : 'Change password'}</h1>
-        {forced && (
-          <p className="change-password-note">
-            You signed in with a temporary password. Choose a new password to continue.
-          </p>
-        )}
+    <div className="public-page">
+      <PublicHeader />
 
-        <div className="form-group">
-          <label htmlFor="currentPassword">{forced ? 'Temporary password' : 'Current password'}</label>
-          <input
-            id="currentPassword"
-            type="password"
-            autoComplete="current-password"
-            value={form.currentPassword}
-            onChange={update('currentPassword')}
-            required
-          />
-        </div>
+      <main className="public-main">
+        <form className="public-card change-password-card" onSubmit={handleSubmit}>
+          <h1>{forced ? 'Set your password' : 'Change password'}</h1>
+          {forced ? (
+            <p className="change-password-note">
+              You signed in with a temporary password. Choose a new password to continue.
+            </p>
+          ) : (
+            <p className="change-password-intro">Enter your current password, then choose a new one.</p>
+          )}
 
-        <div className="form-group">
-          <label htmlFor="newPassword">New password</label>
-          <input
-            id="newPassword"
-            type="password"
-            autoComplete="new-password"
-            value={form.newPassword}
-            onChange={update('newPassword')}
-            required
-          />
-          <small>At least 8 characters, including a letter and a number.</small>
-        </div>
+          <div className="form-group">
+            <label htmlFor="currentPassword">{forced ? 'Temporary password' : 'Current password'}</label>
+            <input
+              id="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              value={form.currentPassword}
+              onChange={update('currentPassword')}
+              required
+            />
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="confirmPassword">Confirm new password</label>
-          <input
-            id="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            value={form.confirmPassword}
-            onChange={update('confirmPassword')}
-            required
-          />
-        </div>
+          <div className="form-group">
+            <label htmlFor="newPassword">New password</label>
+            <input
+              id="newPassword"
+              type="password"
+              autoComplete="new-password"
+              value={form.newPassword}
+              onChange={update('newPassword')}
+              required
+            />
+            <small>At least 8 characters, including a letter and a number.</small>
+          </div>
 
-        <button type="submit" className="btn-primary" disabled={submitting}>
-          {submitting ? 'Saving...' : 'Save password'}
-        </button>
-        {forced ? (
-          <button type="button" className="btn-secondary" onClick={handleLogout}>
-            Log out
-          </button>
-        ) : (
-          <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>
-            Cancel
-          </button>
-        )}
-      </form>
+          <div className="form-group">
+            <label htmlFor="confirmPassword">Confirm new password</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              value={form.confirmPassword}
+              onChange={update('confirmPassword')}
+              required
+            />
+          </div>
+
+          <div className="change-password-actions">
+            <button type="submit" className="btn-accent" disabled={submitting}>
+              {submitting ? 'Saving...' : 'Save password'}
+            </button>
+            {forced ? (
+              <button type="button" className="btn-secondary" onClick={handleLogout}>
+                Log out
+              </button>
+            ) : (
+              <button type="button" className="btn-secondary" onClick={() => navigate(-1)}>
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+      </main>
+
+      <PublicFooter />
     </div>
   );
 }

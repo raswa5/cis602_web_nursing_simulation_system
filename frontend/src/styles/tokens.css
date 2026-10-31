@@ -42,6 +42,11 @@
   --status-completed: #10b981;
   --status-cancelled: #ef4444;
 
+  /* Row action icons; brand gold is too light on white, so edit uses a darker amber. */
+  --icon-edit: #d97706;
+  --icon-cancel: #c2410c;
+  --icon-cancel-bg: #ffedd5;
+
   --font-size-page-title: 28px;
   --font-size-section-title: 20px;
   --font-size-card-title: 18px;
@@ -50,8 +55,8 @@
   --font-size-tiny: 12px;
 
   --spacing-container: 32px;
-  /* "none" uses the full window width; set e.g. 1600px to cap it on very wide screens. */
-  --page-max-width: none;
+  /* Caps page content on wide screens; the nav bar stays full width. */
+  --page-max-width: 1280px;
   --spacing-section: 24px;
   --spacing-card: 24px;
   --spacing-gap: 20px;

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import { submitFeedback } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatTime } from '../utils/dateTime';
 import './FeedbackForm.css';
 
-function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, instructorName, sessionScenario, onClose, onSuccess }) {
+function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, sessionEndTime, instructorName, sessionScenario, onClose, onSuccess }) {
   const { currentUser } = useAuth();
   const [rating, setRating] = useState(0);
   const [comments, setComments] = useState('');
@@ -30,6 +31,7 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
         comments: comments.trim() || null
       }, token);
 
+      toast.success('Thank you! Your feedback was submitted.');
       onSuccess();
       onClose();
     } catch (err) {
@@ -68,7 +70,7 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
                 <div className="detail-item">
                   <span className="detail-label">Time:</span>
                   <span className="detail-value">
-                    {formatTime(sessionTime)}
+                    {formatTime(sessionTime)}{sessionEndTime && ` - ${formatTime(sessionEndTime)}`}
                   </span>
                 </div>
               )}
@@ -80,7 +82,7 @@ function FeedbackForm({ enrollmentId, sessionTitle, sessionDate, sessionTime, in
               )}
               {sessionScenario && (
                 <div className="detail-item">
-                  <span className="detail-label">Type:</span>
+                  <span className="detail-label">Scenario:</span>
                   <span className="detail-value">{sessionScenario}</span>
                 </div>
               )}

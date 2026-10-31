@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL } from '../services/api';
+import { getStudentStatistics } from '../services/api';
 import './StudentManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
+import { IdCard } from './Icon';
 
 function StudentManagement() {
   const { currentUser } = useAuth();
@@ -14,6 +15,7 @@ function StudentManagement() {
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'active', 'inactive'
+  const [semesterFilter, setSemesterFilter] = useState('all');
   const [sortBy, setSortBy] = useState('name'); // 'name', 'enrollments', 'attendance', 'feedback'
   const [sortOrder, setSortOrder] = useState('asc'); // 'asc' or 'desc'
   const [showDetails, setShowDetails] = useState(null);
@@ -28,19 +30,7 @@ function StudentManagement() {
       }
 
       const token = await currentUser.getIdToken();
-      const response = await fetch(`${API_BASE_URL}/users/admin/students/statistics`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        const errorMessage = errorData.error || errorData.message || `HTTP ${response.status}: ${response.statusText}`;
-        throw new Error(errorMessage);
-      }
-
-      const data = await response.json();
+      const data = await getStudentStatistics(token);
       setStudents(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Load students error:', err);
@@ -71,9 +61,19 @@ function StudentManagement() {
       filtered = filtered.filter(student => student.total_enrollments === 0);
     }
 
+    if (semesterFilter === 'none') {
+      filtered = filtered.filter(student => student.semester == null);
+    } else if (semesterFilter !== 'all') {
+      filtered = filtered.filter(student => String(student.semester) === semesterFilter);
+    }
+
     filtered.sort((a, b) => {
       let aVal, bVal;
       switch(sortBy) {
+        case 'semester':
+          aVal = a.semester ?? 99;
+          bVal = b.semester ?? 99;
+          break;
         case 'enrollments':
           aVal = a.total_enrollments;
           bVal = b.total_enrollments;
@@ -100,13 +100,14 @@ function StudentManagement() {
     });
 
     setFilteredStudents(filtered);
-  }, [students, searchQuery, statusFilter, sortBy, sortOrder]);
+  }, [students, searchQuery, statusFilter, semesterFilter, sortBy, sortOrder]);
 
   const handleExportCSV = () => {
-    const headers = ['Name', 'Email', 'Enrollments', 'Attendance Rate', 'Feedback Submitted'];
+    const headers = ['Name', 'Email', 'Semester', 'Enrollments', 'Attendance Rate', 'Feedback Submitted'];
     const rows = filteredStudents.map(s => [
       s.name,
       s.email,
+      s.semester ?? '',
       s.total_enrollments,
       `${s.attendance_rate}%`,
       s.feedback_count || 0
@@ -224,6 +225,18 @@ function StudentManagement() {
             >
               Inactive ({inactiveCount})
             </button>
+            <label className="filter-select students-semester-filter">
+              <span>Semester</span>
+              <select value={semesterFilter} onChange={(e) => setSemesterFilter(e.target.value)}>
+                <option value="all">All semesters</option>
+                {[1, 2, 3, 4].map(n => (
+                  <option key={n} value={String(n)}>
+                    Semester {n} ({students.filter(s => s.semester === n).length})
+                  </option>
+                ))}
+                <option value="none">Not set ({students.filter(s => s.semester == null).length})</option>
+              </select>
+            </label>
           </div>
         </div>
       </div>
@@ -237,6 +250,9 @@ function StudentManagement() {
                   NAME {sortBy === 'name' && (sortOrder === 'asc' ? '▲' : '▼')}
                 </th>
                 <th>EMAIL</th>
+                <th onClick={() => handleSortChange('semester')} className="sortable col-number">
+                  SEMESTER {sortBy === 'semester' && (sortOrder === 'asc' ? '▲' : '▼')}
+                </th>
                 <th onClick={() => handleSortChange('enrollments')} className="sortable col-number">
                   ENROLLMENTS {sortBy === 'enrollments' && (sortOrder === 'asc' ? '▲' : '▼')}
                 </th>
@@ -257,6 +273,7 @@ function StudentManagement() {
                   <tr key={student.user_id}>
                     <td><strong>{student.name}</strong></td>
                     <td>{student.email}</td>
+                    <td className="col-number">{student.semester ?? <span className="text-muted">Not set</span>}</td>
                     <td className="col-number">{student.total_enrollments}</td>
                     <td>
                       <div className="progress-container">
@@ -274,11 +291,12 @@ function StudentManagement() {
                     </td>
                     <td className="col-actions">
                       <button
-                        className="btn-action-view"
+                        className="icon-btn"
                         onClick={() => setShowDetails(student)}
-                        title="View Student Details"
+                        title="View student details"
+                        aria-label={`View details for ${student.name}`}
                       >
-                        View
+                        <IdCard />
                       </button>
                     </td>
                   </tr>
@@ -308,6 +326,10 @@ function StudentManagement() {
                 <div className="detail-row">
                   <span className="label">Email</span>
                   <span className="value">{showDetails.email}</span>
+                </div>
+                <div className="detail-row">
+                  <span className="label">Semester</span>
+                  <span className="value">{showDetails.semester ?? <span className="text-muted">Not set</span>}</span>
                 </div>
               </div>
               <div className="detail-section">

@@ -1,230 +1,278 @@
-/**
- * Session Calendar Styles
- * Styles for the calendar view component
- */
-
-/* Calendar Legend */
-.calendar-legend {
+.calendar-top {
   display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0 32px;
 }
 
-.legend-item {
+.calendar-legend {
+  margin-bottom: var(--spacing-section);
+}
+
+.calendar-legend-title {
+  margin: 0 0 8px;
+  color: var(--text-medium);
+  font-size: var(--font-size-tiny);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.calendar-legend-items {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.calendar-legend-item {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  font-weight: 500;
+  gap: 6px;
   color: var(--text-dark);
-  padding: 8px 14px;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-  min-height: 36px;
-  cursor: default;
+  font-size: var(--font-size-small);
 }
 
-.legend-item:hover {
-  border-color: var(--primary-blue);
-  background: #f8fafc;
-  transform: translateY(-1px);
-}
-
-.legend-dot {
-  width: 14px;
-  height: 14px;
+.calendar-legend-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-/* FullCalendar Overrides */
-.fc {
+/* FullCalendar injects its own CSS before the app's, so these same-specificity rules win without !important. */
+.calendar-card {
+  padding: 0;
+  overflow: hidden;
+  --fc-border-color: var(--border-color);
+  --fc-today-bg-color: var(--brand-purple-light);
+  --fc-neutral-bg-color: var(--bg-light);
+}
+
+.calendar-card .fc {
   font-family: inherit;
-  background: transparent;
 }
 
-.fc-header-toolbar {
-  margin-bottom: 12px !important;
+.calendar-card .fc .fc-toolbar.fc-header-toolbar {
+  margin: 0;
+  padding: 16px 20px;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 12px;
+}
+
+.calendar-card .fc .fc-toolbar-chunk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.calendar-card .fc-direction-ltr .fc-toolbar > * > :not(:first-child) {
+  margin-left: 0;
+}
+
+.calendar-card .fc .fc-toolbar-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--brand-purple);
+}
+
+.calendar-card .fc .fc-button-primary {
+  padding: 6px 12px;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-small);
+  color: var(--text-dark);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+  box-shadow: none;
+}
+
+.calendar-card .fc .fc-button-primary:hover {
+  background: var(--brand-purple-faint);
+  border-color: var(--border-color);
+  color: var(--brand-purple);
+}
+
+.calendar-card .fc .fc-button-primary:disabled {
+  background: var(--white);
+  border-color: var(--border-color);
+  color: var(--text-dark);
+  opacity: 0.6;
+}
+
+.calendar-card .fc .fc-button-primary:focus,
+.calendar-card .fc .fc-button-primary:not(:disabled):active:focus,
+.calendar-card .fc .fc-button-primary:not(:disabled).fc-button-active:focus {
+  box-shadow: var(--focus-ring);
+}
+
+.calendar-card .fc .fc-button .fc-icon {
+  font-size: 1.2em;
+}
+
+/* Month / Week / Day as a segmented control */
+.calendar-card .fc .fc-toolbar-chunk:last-child .fc-button-group {
+  padding: 3px;
+  background: var(--bg-muted);
+  border-radius: var(--radius-small);
+}
+
+.calendar-card .fc .fc-toolbar-chunk:last-child .fc-button-primary {
+  padding: 6px 16px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-medium);
+}
+
+.calendar-card .fc .fc-toolbar-chunk:last-child .fc-button-primary:hover {
+  color: var(--brand-purple);
+}
+
+.calendar-card .fc .fc-toolbar-chunk:last-child .fc-button-primary:not(:disabled).fc-button-active {
+  background: var(--brand-purple);
+  color: var(--white);
+}
+
+.calendar-card .fc-theme-standard .fc-scrollgrid {
+  border-left: none;
+  border-right: none;
+}
+
+.calendar-card .fc .fc-col-header-cell {
+  padding: 10px 8px;
+  background: var(--bg-light);
+  text-align: left;
+}
+
+.calendar-card .fc .fc-col-header-cell-cushion {
+  padding: 0;
+  color: var(--text-medium);
+  font-size: var(--font-size-tiny);
+  font-weight: 500;
+}
+
+.calendar-card .fc .fc-daygrid-day-frame {
+  min-height: 80px;
+}
+
+.calendar-card .fc .fc-daygrid-day:hover {
+  background: var(--brand-purple-faint);
+}
+
+.calendar-card .fc .fc-daygrid-day.fc-day-today:hover {
+  background: var(--brand-purple-light);
+}
+
+.calendar-card .fc .fc-daygrid-day-top {
+  flex-direction: row;
+}
+
+.calendar-card .fc .fc-daygrid-day-number {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 8px 4px;
+  color: var(--text-dark);
+  font-size: var(--font-size-tiny);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.calendar-card .fc .fc-day-other .fc-daygrid-day-number {
+  color: var(--text-light);
+  opacity: 1;
+}
+
+.calendar-card .fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
+
+.calendar-day-label {
+  color: var(--text-light);
+  font-size: 11px;
+}
+
+.calendar-day-number {
+  margin-left: auto;
+}
+
+.calendar-card .fc .fc-day-today .calendar-day-label {
+  color: var(--brand-purple);
+  font-weight: 600;
+}
+
+.calendar-card .fc .fc-day-today .calendar-day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--brand-purple);
+  border-radius: var(--radius-pill);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.calendar-card .fc .fc-daygrid-event {
+  margin: 2px 6px 4px;
+  padding: 4px 6px;
+  border-width: 0 0 0 3px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.calendar-card .fc .fc-timegrid-event {
+  border-width: 0 0 0 3px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.calendar-event {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-tiny);
+  line-height: 1.4;
+}
+
+.calendar-event-top {
+  display: flex;
   justify-content: space-between;
+  gap: 6px;
 }
 
-.fc-toolbar-title {
-  font-size: 1.75rem !important;
-  font-weight: 700 !important;
-  color: var(--primary-blue) !important;
-  margin: 0 !important;
+.calendar-event-time {
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.fc .fc-button {
-  background: var(--primary-gradient) !important;
-  border: none !important;
-  border-radius: 6px !important;
-  padding: 10px 16px !important;
-  font-weight: 600 !important;
-  font-size: 0.9rem !important;
-  text-transform: capitalize !important;
-  box-shadow: 0 2px 4px rgba(42, 57, 144, 0.2) !important;
-  transition: all 0.2s ease !important;
-  color: white !important;
-  min-height: 38px !important;
+.calendar-event-status {
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-.fc .fc-button:hover {
-  transform: translateY(-1px) !important;
-  box-shadow: 0 2px 6px rgba(42, 57, 144, 0.3) !important;
-  opacity: 1 !important;
+.calendar-event-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
 }
 
-.fc .fc-button-primary:not(:disabled).fc-button-active,
-.fc .fc-button-primary:not(:disabled):focus {
-  background: var(--primary-purple) !important;
-  box-shadow: 0 0 0 3px rgba(74, 91, 184, 0.3) !important;
-}
-
-.fc .fc-button:disabled {
-  opacity: 0.6 !important;
-  cursor: not-allowed !important;
-}
-
-.fc-theme-standard td,
-.fc-theme-standard th {
-  border-color: var(--border-color) !important;
-}
-
-.fc-theme-standard th {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
-  font-weight: 700 !important;
-  color: var(--text-dark) !important;
-  padding: 12px 8px !important;
-}
-
-.fc-daygrid-day:hover {
-  background: var(--bg-light) !important;
-}
-
-.fc-event {
-  cursor: pointer !important;
-  border-radius: 4px !important;
-  padding: 4px 8px !important;
-  font-size: 0.85rem !important;
-  font-weight: 600 !important;
-  border: none !important;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-  transition: all 0.2s ease !important;
-  margin: 2px 0 !important;
-  position: relative !important;
-  z-index: 1 !important;
-}
-
-.fc-event:hover {
-  transform: translateY(-1px) !important;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15) !important;
-  opacity: 1 !important;
-}
-
-.fc-day-today {
-  background: rgba(42, 57, 144, 0.05) !important;
-}
-
-.fc-title {
-  font-weight: 600 !important;
-}
-
-/* Calendar Sizing */
-.fc {
-  max-width: 100%;
-  margin: 0 auto;
-}
-
-.fc-view-harness {
-  height: auto !important;
-  min-height: 400px;
-}
-
-.fc-daygrid-body {
-  min-height: 320px;
-}
-
-.fc-daygrid-day-number {
-  font-size: 0.85rem !important;
-  padding: 4px !important;
-}
-
-/* Responsive Calendar */
 @media (max-width: 768px) {
-
-  .fc-header-toolbar {
+  .calendar-card .fc .fc-toolbar.fc-header-toolbar {
     flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+    align-items: flex-start;
   }
 
-  .fc-toolbar-title {
-    font-size: 1.3rem !important;
-    text-align: center;
+  .calendar-card .fc .fc-toolbar-title {
+    font-size: 18px;
   }
 
-  .fc-button-group {
-    display: flex;
-    justify-content: center;
-  }
-
-  .fc-view-harness {
-    min-height: 350px;
-  }
-
-  .calendar-legend {
-    padding: 15px;
-    gap: 16px;
-  }
-
-  .legend-item {
-    padding: 6px 10px;
-    font-size: var(--font-size-tiny);
-  }
-}
-
-@media (max-width: 480px) {
-  .fc-view-harness {
-    min-height: 300px;
-  }
-
-  .calendar-legend {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .legend-item {
-    justify-content: center;
-  }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .calendar-legend {
-    gap: 12px;
+  .calendar-event-status {
+    display: none;
   }
 }

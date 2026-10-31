@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL, bulkCreateUsers, resetUserPassword } from '../services/api';
+import { getAllUsers, saveUser, deleteUser, bulkCreateUsers, resetUserPassword } from '../services/api';
 import './UserManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
+import { Pencil, Trash, Key } from './Icon';
 
 const MAX_BULK_USERS = 500;
 const BULK_ROLES = ['student', 'faculty'];
@@ -54,6 +55,7 @@ function UserManagement() {
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [roleFilter, setRoleFilter] = useState('all'); // 'all', 'student', 'faculty', 'admin'
+  const [searchQuery, setSearchQuery] = useState('');
   const [userForm, setUserForm] = useState({
     name: '',
     email: '',
@@ -63,8 +65,11 @@ function UserManagement() {
   });
 
   const getFilteredUsers = () => {
-    if (roleFilter === 'all') return users;
-    return users.filter(user => user.role === roleFilter);
+    const query = searchQuery.trim().toLowerCase();
+    return users.filter(user =>
+      (roleFilter === 'all' || user.role === roleFilter) &&
+      (!query || user.name.toLowerCase().includes(query) || user.email.toLowerCase().includes(query))
+    );
   };
 
 
@@ -74,17 +79,7 @@ function UserManagement() {
       setError(null);
 
       const token = await currentUser.getIdToken();
-      const response = await fetch(`${API_BASE_URL}/users/admin/users`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to load users');
-      }
-
-      const data = await response.json();
+      const data = await getAllUsers(token);
       setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Error loading users:', err);
@@ -117,23 +112,11 @@ function UserManagement() {
 
     try {
       const token = await currentUser.getIdToken();
-
-      const response = await fetch(`${API_BASE_URL}/users/admin/users/${userId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (response.ok) {
-        toast.success('User deleted successfully! ');
-        loadUsers();
-      } else {
-        const error = await response.json();
-        toast.error('Failed to delete user: ' + (error.message || error.error));
-      }
+      await deleteUser(userId, token);
+      toast.success('User deleted');
+      loadUsers();
     } catch (error) {
-      toast.error('Error: ' + error.message);
+      toast.error('Failed to delete user: ' + error.message);
     }
   };
 
@@ -150,48 +133,22 @@ function UserManagement() {
       return;
     }
 
+    const isEditing = !!editingUser;
     try {
       const token = await currentUser.getIdToken();
-      const isEditing = !!editingUser;
+      await saveUser({
+        name: userForm.name.trim(),
+        email: userForm.email.trim().toLowerCase(),
+        role: userForm.role,
+        department: userForm.department.trim(),
+        semester: userForm.role === 'student' && userForm.semester !== '' ? Number(userForm.semester) : null
+      }, token, editingUser?.user_id);
 
-      const url = isEditing
-        ? `${API_BASE_URL}/users/admin/users/${editingUser.user_id}`
-        : `${API_BASE_URL}/users/admin/users`;
-
-      const method = isEditing ? 'PUT' : 'POST';
-
-      const response = await fetch(url, {
-        method,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          name: userForm.name.trim(),
-          email: userForm.email.trim().toLowerCase(),
-          role: userForm.role,
-          department: userForm.department.trim(),
-          semester: userForm.role === 'student' && userForm.semester !== '' ? Number(userForm.semester) : null
-        })
-      });
-
-      if (response.ok) {
-        toast.success(`User ${isEditing ? 'updated' : 'created'} successfully`);
-        setShowModal(false);
-        setUserForm({
-          name: '',
-          email: '',
-          role: 'student',
-          department: 'Nursing',
-          semester: ''
-        });
-        loadUsers();
-      } else {
-        const error = await response.json();
-        toast.error(`Failed to ${isEditing ? 'update' : 'create'} user: ${error.message || error.error}`);
-      }
+      toast.success(`User ${isEditing ? 'updated' : 'created'}`);
+      setShowModal(false);
+      loadUsers();
     } catch (error) {
-      toast.error('Error: ' + error.message);
+      toast.error(`Failed to ${isEditing ? 'update' : 'create'} user: ${error.message}`);
     }
   };
 
@@ -303,6 +260,13 @@ function UserManagement() {
       <div className="filters-box">
         <div className="filters-wrapper">
           <div className="filters-content">
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search by name or email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
             <div className="filter-row">
               <button
                 className={`filter-btn ${roleFilter === 'all' ? 'active' : ''}`}
@@ -383,25 +347,28 @@ function UserManagement() {
                   <td className="col-actions">
                     <div className="row-actions">
                       <button
-                        className="btn-action-edit"
+                        className="icon-btn icon-btn-edit"
                         onClick={() => handleEdit(user)}
-                        title="Edit User"
+                        title="Edit user"
+                        aria-label={`Edit ${user.name}`}
                       >
-                        Edit
+                        <Pencil />
                       </button>
                       <button
-                        className="btn-action-edit"
+                        className="icon-btn icon-btn-key"
                         onClick={() => handleResetPassword(user)}
                         title="Send new temporary password"
+                        aria-label={`Reset password for ${user.name}`}
                       >
-                        Reset password
+                        <Key />
                       </button>
                       <button
-                        className="btn-action-delete"
+                        className="icon-btn icon-btn-danger"
                         onClick={() => handleDelete(user.user_id, user.name)}
-                        title="Delete User"
+                        title="Delete user"
+                        aria-label={`Delete ${user.name}`}
                       >
-                        Delete
+                        <Trash />
                       </button>
                     </div>
                   </td>
@@ -410,6 +377,11 @@ function UserManagement() {
             </tbody>
           </table>
         </div>
+        {getFilteredUsers().length === 0 && (
+          <div className="empty-state">
+            <p>No users match your search.</p>
+          </div>
+        )}
       </div>
 
       {showModal && (

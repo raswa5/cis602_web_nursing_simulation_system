@@ -1,9 +1,4 @@
-/**
- * Feedback Form Styles
- * Modal form styling for feedback submission
- */
-
-.feedback-modal .modal-content {
+.modal-content.feedback-modal {
   max-width: 500px;
 }
 
@@ -121,7 +116,7 @@
 }
 
 @media (max-width: 480px) {
-  .feedback-modal .modal-content {
+  .modal-content.feedback-modal {
     margin: 20px;
     max-width: calc(100vw - 40px);
   }

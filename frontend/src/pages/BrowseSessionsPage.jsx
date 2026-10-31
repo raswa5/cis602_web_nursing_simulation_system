@@ -3,9 +3,16 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
-import { API_BASE_URL, getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
+import { getAvailableSessions, enrollInSession, getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
 import './BrowseSessionsPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
+import { roomTypeLabel } from '../utils/roomTypes';
+
+const addMinutes = (time, minutes) => {
+  const [h, m] = time.split(':').map(Number);
+  const end = new Date(2000, 0, 1, h, m + minutes);
+  return `${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`;
+};
 
 function BrowseSessionsPage() {
   const [sessions, setSessions] = useState([]);
@@ -64,18 +71,7 @@ function BrowseSessionsPage() {
       }
       
       const token = await currentUser.getIdToken();
-      const response = await fetch(`${API_BASE_URL}/enrollments/available`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      
-      const data = await response.json();
-      setSessions(data);
+      setSessions(await getAvailableSessions(token));
     } catch (error) {
       console.error('Error fetching sessions:', error);
       setLoadFailed(true);
@@ -98,22 +94,7 @@ function BrowseSessionsPage() {
     try {
       setEnrolling(sessionDetailId);
       const token = await currentUser.getIdToken();
-      
-      const response = await fetch(`${API_BASE_URL}/enrollments`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          session_detail_id: sessionDetailId
-        })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
-      }
+      await enrollInSession(sessionDetailId, token);
       
       toast.success('Successfully enrolled!');
       fetchAvailableSessions();
@@ -129,11 +110,20 @@ function BrowseSessionsPage() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => {
+      const next = { ...prev, [name]: value };
+      if (name === 'session_id') next.room_id = '';
+      const template = templates.find(t => t.session_id === Number(next.session_id));
+      if ((name === 'start_time' || name === 'session_id') && next.start_time && template?.typical_duration) {
+        next.end_time = addMinutes(next.start_time, template.typical_duration);
+      }
+      return next;
+    });
   };
+
+  const selectedTemplate = templates.find(t => t.session_id === Number(formData.session_id));
+  const roomType = (selectedTemplate?.required_room_types || '').split(',')[0] || 'sim_lab';
+  const roomsForTemplate = rooms.filter(r => r.room_type === roomType);
 
   const handleCreateSession = async (e) => {
     e.preventDefault();
@@ -155,7 +145,7 @@ function BrowseSessionsPage() {
         max_students: parseInt(formData.max_students),
         rooms: [{
           room_id: parseInt(formData.room_id),
-          room_purpose: 'sim_lab'
+          room_purpose: roomType
         }]
       };
 
@@ -219,19 +209,18 @@ function BrowseSessionsPage() {
       </header>
 
       {templates.length > 0 && (
-        <div className="create-session-section">
-          <div className="section-header">
-            <h2>Schedule Your Own Session</h2>
-            <p>Create a VR or Exam session at a time that works for you</p>
+        <div className="filters-box">
+          <div className="filters-wrapper browse-create-bar">
+            <p className="browse-create-text">
+              No time that works? Schedule your own VR or exam session.
+            </p>
+            <button className="btn-primary" onClick={handleOpenCreateModal}>
+              Create Session
+            </button>
           </div>
-          <button className="btn-primary" onClick={handleOpenCreateModal}>
-            Create New Session
-          </button>
         </div>
       )}
 
-      <div className="page-divider"></div>
-      
       {sessions.length === 0 ? (
         <div className="empty-state" role="status">
           <p>No available sessions at the moment.</p>
@@ -257,22 +246,22 @@ function BrowseSessionsPage() {
                 <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
                 <p><strong>Instructor:</strong> {session.instructor_name}</p>
                 <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                <p><strong>Capacity:</strong> {session.enrolled_count}/{session.max_students}</p>
+                {session.session_description && (
+                  <p className="browse-description">{session.session_description}</p>
+                )}
               </div>
 
-              <div className="session-description">
-                <p>{session.session_description}</p>
+              <div className="session-actions">
+                <button
+                  className={`btn-primary ${enrolling === session.session_detail_id ? 'btn-loading' : ''}`}
+                  onClick={() => handleEnroll(session.session_detail_id)}
+                  disabled={enrolling === session.session_detail_id}
+                  aria-label={`Enroll in ${session.session_name}`}
+                  aria-busy={enrolling === session.session_detail_id}
+                >
+                  {enrolling === session.session_detail_id ? 'Enrolling...' : 'Enroll'}
+                </button>
               </div>
-
-              <button
-                className={`btn-primary ${enrolling === session.session_detail_id ? 'btn-loading' : ''}`}
-                onClick={() => handleEnroll(session.session_detail_id)}
-                disabled={enrolling === session.session_detail_id}
-                aria-label={`Enroll in ${session.session_name}`}
-                aria-busy={enrolling === session.session_detail_id}
-              >
-                {enrolling === session.session_detail_id ? 'Enrolling...' : 'Enroll'}
-              </button>
             </div>
             );
           })}
@@ -314,7 +303,7 @@ function BrowseSessionsPage() {
                   name="session_date"
                   value={formData.session_date}
                   onChange={handleInputChange}
-                  min={new Date().toISOString().split('T')[0]}
+                  min={new Date().toLocaleDateString('en-CA')}
                   required
                 />
               </div>
@@ -346,7 +335,7 @@ function BrowseSessionsPage() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="room_id">Room *</label>
+                <label htmlFor="room_id">{roomTypeLabel(roomType)} *</label>
                 <select
                   id="room_id"
                   name="room_id"
@@ -354,10 +343,12 @@ function BrowseSessionsPage() {
                   onChange={handleInputChange}
                   required
                 >
-                  <option value="">Select a room...</option>
-                  {rooms.map(room => (
+                  <option value="">
+                    {roomsForTemplate.length ? `Select a ${roomTypeLabel(roomType)}...` : `No ${roomTypeLabel(roomType)} rooms exist yet`}
+                  </option>
+                  {roomsForTemplate.map(room => (
                     <option key={room.room_id} value={room.room_id}>
-                      {room.room_name} - {room.room_type} ({room.location})
+                      {room.room_name} (Capacity: {room.capacity})
                     </option>
                   ))}
                 </select>
