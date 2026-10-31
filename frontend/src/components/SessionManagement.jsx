@@ -99,9 +99,10 @@ function SessionManagement() {
     if (showModal) {
       loadSessionTemplates();
       loadRooms();
-      loadFaculty();
+      // Only admins pick an instructor; faculty are always their own.
+      if (userProfile?.role === 'admin') loadFaculty();
     }
-  }, [showModal, loadSessionTemplates, loadRooms, loadFaculty]);
+  }, [showModal, loadSessionTemplates, loadRooms, loadFaculty, userProfile]);
 
   const getMySessionsCount = () => {
     return sessions.filter(s => s.instructor_name === userProfile.name).length;
