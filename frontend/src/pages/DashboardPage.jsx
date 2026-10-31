@@ -160,6 +160,8 @@ function DashboardPage() {
         upcoming = allSessions.filter(s => s.status === 'scheduled').length;
         inProgress = allSessions.filter(s => s.status === 'in-progress').length;
         const completed = allSessions.filter(s => s.status === 'completed').length;
+        setScheduledSessions(allSessions.filter(s => s.status === 'scheduled' || s.status === 'in-progress'));
+        setInProgressSessions([]);
         
         setStats({
           inProgressSessions: inProgress,
@@ -444,9 +446,9 @@ function DashboardPage() {
         </div>
       )}
 
-      {userProfile?.role === 'faculty' && scheduledSessions.length > 0 && (
+      {(userProfile?.role === 'faculty' || userProfile?.role === 'admin') && scheduledSessions.length > 0 && (
         <div className="scheduled-sessions-section">
-          <h2>Your Scheduled Sessions</h2>
+          <h2>{userProfile?.role === 'admin' ? 'Active Sessions' : 'Your Scheduled Sessions'}</h2>
           <div className="sessions-list">
             {scheduledSessions.map((session) => {
               const roomNames = session.rooms ? session.rooms.map(r => r.room_name).join(', ') : 'N/A';
@@ -466,6 +468,9 @@ function DashboardPage() {
                   </div>
                   <div className="session-details">
                     <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                    {userProfile?.role === 'admin' && (
+                      <p><strong>Instructor:</strong> {session.instructor_name || 'Unassigned'}</p>
+                    )}
                     <p><strong>Room:</strong> {roomNames}</p>
                     <p><strong>Description:</strong> {session.session_description}</p>
                   </div>
@@ -475,7 +480,7 @@ function DashboardPage() {
                       onClick={() => handleStartSession(session)}
                       aria-label={`Start session: ${session.session_name}`}
                     >
-                      ▶️ Start Session
+                      Start Session
                     </button>
                   )}
                   {session.status === 'in-progress' && (
@@ -536,7 +541,7 @@ function DashboardPage() {
                         onClick={() => handleStartSession(session)}
                         aria-label={`Start session: ${session.session_name}`}
                       >
-                        ▶️ Start
+                        Start
                       </button>
                       <button 
                         className="btn-danger-small"
