@@ -76,6 +76,8 @@ services:
       DB_PORT: 3306
       SUPERTOKENS_CONNECTION_URI: http://supertokens:3567
       TZ: ${TZ:-America/Chicago}
+      # Set ALLOWED_EMAIL_DOMAINS= (empty) in .env to allow any domain.
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS-cis602.edu}
     ports:
       - "127.0.0.1:4000:4000"
     depends_on:

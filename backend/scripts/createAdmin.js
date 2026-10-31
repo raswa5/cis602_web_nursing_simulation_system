@@ -9,7 +9,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
 const { initSuperTokens } = require('../config/supertokens');
-const { createAccount } = require('../services/userAccounts');
+const { createAccount, checkEmail } = require('../services/userAccounts');
 const db = require('../config/db');
 
 function arg(name) {
@@ -27,7 +27,8 @@ async function main() {
   const name = (arg('name') || '').trim();
   const password = process.env.ADMIN_PASSWORD || '';
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail('Invalid email address');
+  const emailError = checkEmail(email);
+  if (emailError) fail(`Invalid email address: ${emailError}`);
   if (!name) fail('Name is required');
   // Mirrors SuperTokens' default sign-in password rules.
   if (password.length < 8 || !/[a-z]/i.test(password) || !/\d/.test(password)) {

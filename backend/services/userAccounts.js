@@ -12,6 +12,19 @@ const TEMP_PASSWORD_DAYS = Number(process.env.TEMP_PASSWORD_DAYS) || 7;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_LEN = 100;
 const SEMESTERS = [1, 2, 3, 4];
+// Empty means any domain is allowed.
+const ALLOWED_EMAIL_DOMAINS = (process.env.ALLOWED_EMAIL_DOMAINS || '')
+  .split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
+
+// Returns an error message, or null when the email is acceptable.
+function checkEmail(email) {
+  if (!EMAIL_RE.test(email) || email.length > MAX_LEN) return 'a valid email is required';
+  const domain = email.split('@').pop();
+  if (ALLOWED_EMAIL_DOMAINS.length && !ALLOWED_EMAIL_DOMAINS.includes(domain)) {
+    return `email must end with @${ALLOWED_EMAIL_DOMAINS.join(' or @')}`;
+  }
+  return null;
+}
 
 // Returns null for empty input, the semester number when valid, or undefined when invalid.
 function parseSemester(value) {
@@ -38,7 +51,8 @@ function normalizeUser(input, allowedRoles) {
   const department = str(input?.department) || 'Nursing';
 
   if (!name || name.length > MAX_LEN) return { error: `name is required (max ${MAX_LEN} characters)` };
-  if (!EMAIL_RE.test(email) || email.length > MAX_LEN) return { error: 'a valid email is required' };
+  const emailError = checkEmail(email);
+  if (emailError) return { error: emailError };
   if (!allowedRoles.includes(role)) return { error: `role must be one of: ${allowedRoles.join(', ')}` };
   if (department.length > MAX_LEN) return { error: `department is limited to ${MAX_LEN} characters` };
 
@@ -126,6 +140,7 @@ async function resetToTempPassword(userRow) {
 }
 
 module.exports = {
+  checkEmail,
   normalizeUser,
   parseSemester,
   insertUserRow,
