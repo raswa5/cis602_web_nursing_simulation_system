@@ -45,6 +45,7 @@ function LoginPage() {
         <div className="login-header">
           <h1>Sign in</h1>
           <p>Use the email and password from your administrator.</p>
+          <Link to="/" className="login-back-link">Back to home</Link>
         </div>
 
         <form onSubmit={handleSubmit} className="login-form">
@@ -94,10 +95,9 @@ function LoginPage() {
         </form>
 
         <div className="login-footer">
-          <p>Forgot your password? Ask an administrator to send you a new one.</p>
+          <p>Forgot your password? Ask an administrator for a new one.</p>
         </div>
       </div>
-      <Link to="/" className="login-back-link">Back to home</Link>
       </main>
     </div>
   );
