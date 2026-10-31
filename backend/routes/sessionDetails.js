@@ -9,6 +9,16 @@ const { authenticateUser } = require('../middleware/auth');
 const canManage = (user, sessionDetail) =>
   user.role === 'admin' || user.role === 'faculty' || sessionDetail.user_id === user.user_id;
 
+// MySQL TIME ('HH:MM:SS') to '9:00 AM'.
+const fmtTime = (t) => {
+  const [h, m] = String(t).split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+const roomConflictMessage = (c) =>
+  `${c.room_name} is already booked from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)} for "${c.session_name}". Choose another room or time.`;
+const instructorConflictMessage = (c) =>
+  `${c.instructor_name} is already teaching "${c.session_name}" from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)}. Choose another instructor or time.`;
+
 router.get('/', authenticateUser, async (req, res) => {
   try {
     const { date_from, date_to } = req.query;
@@ -216,7 +226,7 @@ router.post('/', authenticateUser, async (req, res) => {
         console.log('BLOCKING: Room conflict detected!', roomConflicts[0]);
         return res.status(409).json({
           error: 'Room conflict detected',
-          message: `Room "${roomConflicts[0].room_name}" (${roomConflicts[0].room_purpose}) is already booked from ${roomConflicts[0].start_time} to ${roomConflicts[0].end_time} for session "${roomConflicts[0].session_name}"`,
+          message: roomConflictMessage(roomConflicts[0]),
           conflictingSession: roomConflicts[0]
         });
       }
@@ -248,7 +258,7 @@ router.post('/', authenticateUser, async (req, res) => {
         console.log('BLOCKING: Instructor conflict detected!', instructorConflicts[0]);
         return res.status(409).json({
           error: 'Instructor conflict detected',
-          message: `Instructor "${instructorConflicts[0].instructor_name}" is already teaching from ${instructorConflicts[0].start_time} to ${instructorConflicts[0].end_time} for session "${instructorConflicts[0].session_name}"`,
+          message: instructorConflictMessage(instructorConflicts[0]),
           conflictingSession: instructorConflicts[0]
         });
       }
@@ -404,7 +414,7 @@ router.put('/:id', authenticateUser, async (req, res) => {
         if (roomConflicts && roomConflicts.length > 0) {
           return res.status(409).json({
             error: 'Room conflict detected',
-            message: `Room "${roomConflicts[0].room_name}" (${roomConflicts[0].room_purpose}) is already booked from ${roomConflicts[0].start_time} to ${roomConflicts[0].end_time} for session "${roomConflicts[0].session_name}"`,
+            message: roomConflictMessage(roomConflicts[0]),
             conflictingSession: roomConflicts[0]
           });
         }
@@ -435,7 +445,7 @@ router.put('/:id', authenticateUser, async (req, res) => {
         if (instructorConflicts && instructorConflicts.length > 0) {
           return res.status(409).json({
             error: 'Instructor conflict detected',
-            message: `Instructor "${instructorConflicts[0].instructor_name}" is already teaching from ${instructorConflicts[0].start_time} to ${instructorConflicts[0].end_time} for session "${instructorConflicts[0].session_name}"`,
+            message: instructorConflictMessage(instructorConflicts[0]),
             conflictingSession: instructorConflicts[0]
           });
         }

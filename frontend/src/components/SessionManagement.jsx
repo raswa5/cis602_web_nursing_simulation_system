@@ -212,8 +212,16 @@ function SessionManagement() {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: value,
+      ...(name === 'start_time' && endTimeFor(value, selectedTemplate) && { end_time: endTimeFor(value, selectedTemplate) })
     }));
+  };
+
+  const endTimeFor = (startTime, template) => {
+    if (!startTime || !template?.typical_duration) return '';
+    const [hours, minutes] = startTime.split(':').map(Number);
+    const end = new Date(2000, 0, 1, hours, minutes + template.typical_duration);
+    return `${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`;
   };
 
   const handleTemplateChange = (e) => {
@@ -223,18 +231,11 @@ function SessionManagement() {
     setFormData(prev => ({
       ...prev,
       session_id: templateId,
-      max_students: template?.recommended_max_students || 12
+      max_students: template?.recommended_max_students || 12,
+      ...(endTimeFor(prev.start_time, template) && { end_time: endTimeFor(prev.start_time, template) })
     }));
     
     setSelectedTemplate(template);
-    
-    if (formData.start_time && template?.typical_duration) {
-      const [hours, minutes] = formData.start_time.split(':').map(Number);
-      const durationMinutes = template.typical_duration;
-      const endDate = new Date(2000, 0, 1, hours, minutes + durationMinutes);
-      const endTimeStr = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
-      setFormData(prev => ({ ...prev, end_time: endTimeStr }));
-    }
   };
 
   const handleRoomChange = (purpose, roomId) => {
@@ -313,6 +314,13 @@ function SessionManagement() {
 
       if (!selectedRooms.sim_lab) {
         setFormError('Sim Lab room is required');
+        setFormLoading(false);
+        return;
+      }
+
+      const simLab = rooms.find(r => r.room_id === parseInt(selectedRooms.sim_lab));
+      if (simLab && Number(formData.max_students) > simLab.capacity) {
+        setFormError(`${simLab.room_name} holds ${simLab.capacity} students. Lower Max Students or choose a larger lab.`);
         setFormLoading(false);
         return;
       }
@@ -464,7 +472,7 @@ function SessionManagement() {
                   className={`filter-btn ${ownershipFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setOwnershipFilter('all')}
                 >
-                  All ({getStatusCount('all')})
+                  All Sessions ({getStatusCount('all')})
                 </button>
                 {userProfile?.role === 'faculty' && (
                   <>
@@ -505,7 +513,7 @@ function SessionManagement() {
                   className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('all')}
                 >
-                  All ({getStatusCount('all')})
+                  Any Status ({getStatusCount('all')})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'scheduled' ? 'active' : ''}`}
@@ -670,20 +678,20 @@ function SessionManagement() {
                   )}
                 </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="session_date">Date *</label>
-                    <input
-                      type="date"
-                      id="session_date"
-                      name="session_date"
-                      value={formData.session_date}
-                      onChange={handleFormChange}
-                      required
-                      min={new Date().toLocaleDateString('en-CA')}
-                    />
-                  </div>
+                <div className="form-group">
+                  <label htmlFor="session_date">Date *</label>
+                  <input
+                    type="date"
+                    id="session_date"
+                    name="session_date"
+                    value={formData.session_date}
+                    onChange={handleFormChange}
+                    required
+                    min={new Date().toLocaleDateString('en-CA')}
+                  />
+                </div>
 
+                <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="start_time">Start Time *</label>
                     <input
@@ -710,7 +718,7 @@ function SessionManagement() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="sim_lab">Simulation Lab * (Required)</label>
+                  <label htmlFor="sim_lab">Simulation Lab *</label>
                   <select
                     id="sim_lab"
                     name="sim_lab"
@@ -728,13 +736,13 @@ function SessionManagement() {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                    <span>Does this session need a Debrief Room?</span>
+                  <label className="checkbox-option">
                     <input
                       type="checkbox"
                       checked={roomSelection.needDebrief}
                       onChange={(e) => handleRoomSelectionChange('needDebrief', e.target.checked)}
                     />
+                    <span>Needs a debrief room</span>
                   </label>
                   {roomSelection.needDebrief && (
                     <select
@@ -754,13 +762,13 @@ function SessionManagement() {
 
                 {roomSelection.needDebrief && (
                   <div className="form-group">
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                      <span>Does this session need a Medicine Room?</span>
+                    <label className="checkbox-option">
                       <input
                         type="checkbox"
                         checked={roomSelection.needMed}
                         onChange={(e) => handleRoomSelectionChange('needMed', e.target.checked)}
                       />
+                      <span>Needs a medicine room</span>
                     </label>
                     {roomSelection.needMed && (
                       <select
@@ -781,13 +789,13 @@ function SessionManagement() {
 
                 {roomSelection.needMed && (
                   <div className="form-group">
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                      <span>Does this session need a Control Room?</span>
+                    <label className="checkbox-option">
                       <input
                         type="checkbox"
                         checked={roomSelection.needControl}
                         onChange={(e) => handleRoomSelectionChange('needControl', e.target.checked)}
                       />
+                      <span>Needs a control room</span>
                     </label>
                     {roomSelection.needControl && (
                       <select
@@ -854,20 +862,22 @@ function SessionManagement() {
                     />
                   </div>
 
-                  <div className="form-group">
-                    <label htmlFor="status">Status</label>
-                    <select
-                      id="status"
-                      name="status"
-                      value={formData.status}
-                      onChange={handleFormChange}
-                    >
-                      <option value="scheduled">Scheduled</option>
-                      <option value="in-progress">In Progress</option>
-                      <option value="completed">Completed</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
-                  </div>
+                  {editingSession && (
+                    <div className="form-group">
+                      <label htmlFor="status">Status</label>
+                      <select
+                        id="status"
+                        name="status"
+                        value={formData.status}
+                        onChange={handleFormChange}
+                      >
+                        <option value="scheduled">Scheduled</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
 
                 <div className="modal-actions">
