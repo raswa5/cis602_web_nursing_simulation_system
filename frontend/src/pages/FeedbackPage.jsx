@@ -4,6 +4,7 @@ import { API_BASE_URL, getMyTeachingSessions } from '../services/api';
 import FeedbackView from '../components/FeedbackView';
 import './FeedbackPage.css';
 import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import { formatDate } from '../utils/dateTime';
 
 function FeedbackPage() {
@@ -26,6 +27,7 @@ function FeedbackPage() {
   const loadSessions = async () => {
     try {
       setLoading(true);
+      setError('');
       const token = await currentUser.getIdToken();
 
       let sessionsData = [];
@@ -88,10 +90,7 @@ function FeedbackPage() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="error-state">
-          <h3>Error Loading Feedback</h3>
-          <p>{error}</p>
-        </div>
+        <LoadError title="Could not load feedback" onRetry={loadSessions} />
       </div>
     );
   }

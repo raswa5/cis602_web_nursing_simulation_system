@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { getSessionDetails, deleteSessionDetail, getSessionDetailEnrollments, getSessionTemplates, createSessionDetail, updateSessionDetail, getRooms, getFaculty } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 import toast from 'react-hot-toast';
 import './SessionManagement.css';
 import { formatDate, formatTime } from '../utils/dateTime';
@@ -429,8 +430,21 @@ function SessionManagement() {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) {
+    return (
+      <div className="page-container">
+        <LoadingSpinner message="Loading sessions..." />
+      </div>
+    );
+  }
 
+  if (error) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load sessions" onRetry={loadSessions} />
+      </div>
+    );
+  }
 
   return (
     <div className="page-container">
@@ -441,8 +455,6 @@ function SessionManagement() {
             <p>Manage simulation sessions and student enrollments</p>
           </div>
         </div>
-
-        {error && <div className="error-message">{error}</div>}
 
         <div className="filters-box">
           <div className="filters-wrapper">

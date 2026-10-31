@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import './DashboardPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
 
@@ -39,6 +40,7 @@ function DashboardPage() {
     admins: 0
   });
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [scheduledSessions, setScheduledSessions] = useState([]);
   const [inProgressSessions, setInProgressSessions] = useState([]);
   const [showAttendanceModal, setShowAttendanceModal] = useState(false);
@@ -75,6 +77,7 @@ function DashboardPage() {
       }
       
       setLoading(true);
+      setLoadFailed(false);
       
       const token = await currentUser.getIdToken();
       
@@ -152,6 +155,7 @@ function DashboardPage() {
           
         } catch (error) {
           console.error('Error loading student data:', error);
+          setLoadFailed(true);
           setLoading(false);
           return;
         }
@@ -197,6 +201,7 @@ function DashboardPage() {
 
     } catch (error) {
       console.error('Error loading dashboard:', error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -337,6 +342,14 @@ function DashboardPage() {
     return (
       <div className="page-container">
         <LoadingSpinner message="Loading dashboard..." />
+      </div>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load your dashboard" onRetry={loadDashboardData} />
       </div>
     );
   }

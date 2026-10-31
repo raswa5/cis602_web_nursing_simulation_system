@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatDate, formatTime } from '../utils/dateTime';
 import './SessionCalendar.css';
 import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 
 function SessionCalendar() {
   const [events, setEvents] = useState([]);
@@ -101,17 +102,7 @@ function SessionCalendar() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="page-header">
-          <h1>Simulation Lab Schedule</h1>
-          <p>View all simulation sessions in calendar format</p>
-        </div>
-        <div className="error-message">
-          Error loading calendar: {error}
-          <br />
-          <button className="btn-primary" onClick={fetchSessions} style={{ marginTop: '10px' }}>
-            Try Again
-          </button>
-        </div>
+        <LoadError title="Could not load the calendar" onRetry={fetchSessions} />
       </div>
     );
   }

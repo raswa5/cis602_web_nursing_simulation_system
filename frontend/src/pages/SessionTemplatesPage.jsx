@@ -3,12 +3,14 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getSessionTemplates, createSessionTemplate, updateSessionTemplate, deleteSessionTemplate } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import './SessionTemplatesPage.css';
 
 function SessionTemplatesPage() {
   const { userProfile, currentUser } = useAuth();
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [filterCategory, setFilterCategory] = useState('all');
@@ -29,12 +31,13 @@ function SessionTemplatesPage() {
   const loadTemplates = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const token = await currentUser.getIdToken();
       const data = await getSessionTemplates(token);
       setTemplates(data);
     } catch (error) {
       console.error('Error loading templates:', error);
-      toast.error('Failed to load session templates');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -155,6 +158,14 @@ function SessionTemplatesPage() {
 
   if (loading) {
     return <div className="page-container"><LoadingSpinner message="Loading templates..." /></div>;
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load session templates" onRetry={loadTemplates} />
+      </div>
+    );
   }
 
   return (

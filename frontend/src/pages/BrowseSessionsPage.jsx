@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import { API_BASE_URL, getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
 import './BrowseSessionsPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
@@ -9,6 +10,7 @@ import { formatDate, formatTime } from '../utils/dateTime';
 function BrowseSessionsPage() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [enrolling, setEnrolling] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [templates, setTemplates] = useState([]);
@@ -54,6 +56,7 @@ function BrowseSessionsPage() {
   const fetchAvailableSessions = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       
       if (!currentUser) {
         setLoading(false);
@@ -75,7 +78,7 @@ function BrowseSessionsPage() {
       setSessions(data);
     } catch (error) {
       console.error('Error fetching sessions:', error);
-      toast.error(error.message || 'Failed to load sessions');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -196,6 +199,14 @@ function BrowseSessionsPage() {
     return (
       <div className="page-container">
         <LoadingSpinner message="Loading available sessions..." />
+      </div>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load available sessions" onRetry={fetchAvailableSessions} />
       </div>
     );
   }

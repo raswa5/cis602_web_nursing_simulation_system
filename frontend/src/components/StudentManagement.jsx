@@ -43,9 +43,7 @@ function StudentManagement() {
       setStudents(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Load students error:', err);
-      const errorMessage = err.message || 'Failed to load students';
-      setError(errorMessage);
-      toast.error(errorMessage);
+      setError(err.message || 'Failed to load students');
     } finally {
       setLoading(false);
     }
@@ -170,13 +168,7 @@ function StudentManagement() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="error-state">
-          <h3>Error Loading Students</h3>
-          <p>{error}</p>
-          <button onClick={loadStudents} className="btn-primary">
-            Try Again
-          </button>
-        </div>
+        <LoadError title="Could not load students" onRetry={loadStudents} />
       </div>
     );
   }

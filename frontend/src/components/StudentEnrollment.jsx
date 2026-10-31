@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getSessionDetails, enrollInSession, unenrollFromSession, getMySessions } from '../services/api';
 import './StudentEnrollment.css';
 import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 import { formatDate, formatTime } from '../utils/dateTime';
 
 function StudentEnrollment() {
@@ -86,7 +87,7 @@ function StudentEnrollment() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="error-message">Error: {error}</div>
+        <LoadError title="Could not load sessions" onRetry={loadData} />
       </div>
     );
   }

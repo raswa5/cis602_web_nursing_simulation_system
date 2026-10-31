@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL, getMySessions, unenrollFromSession, getMyTeachingSessions } from '../services/api';
 import FeedbackForm from '../components/FeedbackForm';
 import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import './MySessionsPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
 
@@ -12,6 +13,7 @@ function MySessionsPage() {
   const [sessions, setSessions] = useState([]);
   const [createdSessions, setCreatedSessions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [unenrolling, setUnenrolling] = useState(null);
   const [feedbackModal, setFeedbackModal] = useState(null);
   const [sessionType, setSessionType] = useState('enrolled'); // 'enrolled' or 'created'
@@ -24,6 +26,7 @@ function MySessionsPage() {
   const fetchMySessions = useCallback(async () => {
       try {
         setLoading(true);
+        setLoadFailed(false);
         const token = await currentUser.getIdToken();
 
         if (userProfile?.role === 'admin') {
@@ -44,7 +47,7 @@ function MySessionsPage() {
         setCreatedSessions(createdData);
       } catch (error) {
         console.error('Error fetching my sessions:', error);
-        toast.error('Failed to load your sessions');
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
@@ -145,6 +148,14 @@ function MySessionsPage() {
     return (
       <div className="page-container">
         <LoadingSpinner message="Loading your sessions..." />
+      </div>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load your sessions" onRetry={fetchMySessions} />
       </div>
     );
   }

@@ -3,6 +3,7 @@ import { getSessionFeedback, getAllFeedback, markFeedbackViewed } from '../servi
 import { useAuth } from '../context/AuthContext';
 import './FeedbackView.css';
 import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 import { formatDate, formatTime } from '../utils/dateTime';
 
 function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
@@ -90,11 +91,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   }
 
   if (error) {
-    return (
-      <div className="feedback-error">
-        <p>{error}</p>
-      </div>
-    );
+    return <LoadError title="Could not load feedback" onRetry={loadFeedback} />;
   }
 
   return (

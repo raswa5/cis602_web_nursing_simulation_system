@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '../services/api';
 import './RoomManagement.css';
 import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 
 function RoomManagement() {
   const { currentUser } = useAuth();
@@ -97,14 +99,14 @@ function RoomManagement() {
       });
 
       if (response.ok) {
-        alert('Room deleted successfully');
+        toast.success('Room deleted');
         loadRooms();
       } else {
         const error = await response.json();
-        alert('Failed to delete room: ' + (error.message || error.error));
+        toast.error('Failed to delete room: ' + (error.message || error.error));
       }
     } catch (error) {
-      alert('Error: ' + error.message);
+      toast.error('Failed to delete room: ' + error.message);
     }
   };
 
@@ -112,12 +114,12 @@ function RoomManagement() {
     e.preventDefault();
 
     if (!roomForm.room_name.trim() || !roomForm.capacity) {
-      alert('Please fill in room name and capacity');
+      toast.error('Please fill in room name and capacity');
       return;
     }
 
     if (roomForm.capacity <= 0) {
-      alert('Capacity must be greater than 0');
+      toast.error('Capacity must be greater than 0');
       return;
     }
 
@@ -146,7 +148,7 @@ function RoomManagement() {
       });
 
       if (response.ok) {
-        alert(`Room ${isEditing ? 'updated' : 'created'} successfully`);
+        toast.success(`Room ${isEditing ? 'updated' : 'created'}`);
         setShowModal(false);
         setRoomForm({
           room_name: '',
@@ -157,10 +159,10 @@ function RoomManagement() {
         loadRooms();
       } else {
         const error = await response.json();
-        alert(`Failed to ${isEditing ? 'update' : 'create'} room: ${error.message || error.error}`);
+        toast.error(`Failed to ${isEditing ? 'update' : 'create'} room: ${error.message || error.error}`);
       }
     } catch (error) {
-      alert('Error: ' + error.message);
+      toast.error('Failed to save room: ' + error.message);
     }
   };
 
@@ -182,13 +184,7 @@ function RoomManagement() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="error-state">
-          <h3>Error Loading Rooms</h3>
-          <p>{error}</p>
-          <button onClick={loadRooms} className="btn-primary">
-            Try Again
-          </button>
-        </div>
+        <LoadError title="Could not load rooms" onRetry={loadRooms} />
       </div>
     );
   }

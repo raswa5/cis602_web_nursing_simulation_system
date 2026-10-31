@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, bulkCreateUsers, resetUserPassword } from '../services/api';
 import './UserManagement.css';
 import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 
 const MAX_BULK_USERS = 500;
 const BULK_ROLES = ['student', 'faculty'];
@@ -287,13 +288,7 @@ function UserManagement() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="error-state">
-          <h3>Error Loading Users</h3>
-          <p>{error}</p>
-          <button onClick={loadUsers} className="btn-primary">
-            Try Again
-          </button>
-        </div>
+        <LoadError title="Could not load users" onRetry={loadUsers} />
       </div>
     );
   }
