@@ -96,10 +96,13 @@ function DashboardPage() {
       } else if (userProfile?.role === 'student') {
         // Students can both enroll in sessions and create their own.
         try {
-          const [enrollments, createdSessions] = await Promise.all([
+          const [allEnrollments, createdSessions] = await Promise.all([
             getMySessions(token),
             getMyTeachingSessions(token)
           ]);
+          // Students are enrolled in sessions they created; list those once, as created sessions.
+          const createdIds = new Set(createdSessions.map(s => s.session_detail_id));
+          const enrollments = allEnrollments.filter(e => !createdIds.has(e.session_detail_id));
           
           const enrolledScheduled = enrollments.filter(e => e.status === 'scheduled');
           const enrolledInProgress = enrollments.filter(e => e.status === 'in-progress');

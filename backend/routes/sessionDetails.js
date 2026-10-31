@@ -124,8 +124,6 @@ router.get('/', authenticateUser, async (req, res) => {
 
 router.post('/', authenticateUser, async (req, res) => {
   try {
-    console.log('POST /api/session-details - Creating new session detail:', req.body);
-    
     const {
       session_id,
       session_date,
@@ -185,6 +183,14 @@ router.post('/', authenticateUser, async (req, res) => {
         await tx.query(
           `INSERT INTO session_detail_rooms (session_detail_id, room_id, room_purpose) VALUES (?, ?, ?)`,
           [insertedId, room.room_id, room.room_purpose]
+        );
+      }
+
+      // A student's own session is practice for them, so they are its first participant.
+      if (req.user.role === 'student' && session_user_id === creator_user_id) {
+        await tx.query(
+          'INSERT INTO session_enrollments (session_detail_id, user_id) VALUES (?, ?)',
+          [insertedId, creator_user_id]
         );
       }
 

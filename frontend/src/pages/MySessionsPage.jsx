@@ -51,7 +51,9 @@ function MySessionsPage() {
           getMySessions(token),
           getMyTeachingSessions(token)
         ]);
-        setSessions(enrolledData);
+        // Students are enrolled in sessions they created; list those once, as created sessions.
+        const createdIds = new Set(createdData.map(s => s.session_detail_id));
+        setSessions(enrolledData.filter(s => !createdIds.has(s.session_detail_id)));
         setCreatedSessions(createdData);
       } catch (error) {
         console.error('Error fetching my sessions:', error);
