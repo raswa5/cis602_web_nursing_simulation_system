@@ -6,10 +6,15 @@ import logo from '../assets/mnsu-logo.png';
 function PublicHeader() {
   return (
     <header className="public-header">
-      <Link to="/" className="public-brand">
-        <img src={logo} alt="" className="public-logo" />
-        Nursing Simulation System
-      </Link>
+      <div className="public-header-inner">
+        <Link to="/" className="public-brand">
+          <img src={logo} alt="" className="public-logo" />
+          <span className="public-brand-text">
+            <span className="public-brand-name">Nursing Simulation System</span>
+            <span className="public-brand-org">Minnesota State University, Mankato</span>
+          </span>
+        </Link>
+      </div>
     </header>
   );
 }
