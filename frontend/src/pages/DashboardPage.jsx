@@ -344,7 +344,7 @@ function DashboardPage() {
           <div className="session-actions">
             {session.status === 'scheduled' ? (
               <button
-                className="btn-primary"
+                className="btn-primary-small"
                 onClick={() => handleStartSession(session)}
                 aria-label={`Start session: ${session.session_name}`}
               >
@@ -360,7 +360,7 @@ function DashboardPage() {
                   Back to Scheduled
                 </button>
                 <button
-                  className="btn-primary"
+                  className="btn-primary-small"
                   onClick={() => handleCompleteSession(session)}
                   aria-label={`Complete session: ${session.session_name}`}
                 >
