@@ -1,145 +1,22 @@
-
-
-.feedback-content {
-  background: white;
-  border-radius: 12px;
-  padding: 30px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  margin-bottom: 20px;
-  width: 100%;
-  max-width: 100%;
-}
-
-.back-btn {
-  margin-bottom: 20px;
-  padding: 10px 20px;
-  background: #f7fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  color: #4a5568;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.back-btn:hover {
-  background: #edf2f7;
-  border-color: #cbd5e0;
-}
-
-.no-sessions {
-  text-align: center;
-  padding: 60px 20px;
-  background: #f7fafc;
-  border-radius: 8px;
-  border: 2px dashed #e2e8f0;
-}
-
-.no-sessions p {
-  color: #718096;
-  font-size: 1.1rem;
-  margin: 0;
-}
-
-.session-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 30px;
-  animation: fadeIn 0.5s ease-in-out;
-  width: 100%;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.session-card-header {
-  margin-bottom: 15px;
-}
-
-.session-card-header h3 {
-  color: #2d3748;
-  margin: 0 0 8px 0;
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.session-card-meta {
-  margin-bottom: 15px;
-}
-
-.session-card-meta p {
-  margin: 0 0 5px 0;
-  color: #4a5568;
-  font-size: 0.9rem;
-}
-
-.feedback-indicator {
+.feedback-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  margin-bottom: var(--spacing-gap);
 }
 
-.feedback-indicator.has-feedback {
-  background: #c6f6d5;
-  color: #22543d;
+.feedback-session-heading {
+  margin-bottom: 16px;
 }
 
-.feedback-indicator.unread-feedback {
-  background: #fef3c7;
-  color: #92400e;
+.feedback-session-heading h2 {
+  margin: 0 0 4px;
+  color: var(--text-dark);
+  font-size: var(--font-size-section-title);
 }
 
-.feedback-indicator.no-feedback {
-  background: #fed7d7;
-  color: #742a2a;
-}
-
-.session-card-action {
-  text-align: center;
-}
-
-.session-card-action .btn-primary {
-  padding: 8px 16px;
-  font-size: 0.9rem;
-  border-radius: 6px;
-}
-
-/* Admin Feedback View */
-.access-denied {
-  text-align: center;
-  padding: 60px 20px;
-  background: #fed7d7;
-  border-radius: 8px;
-  border: 1px solid #feb2b2;
-}
-
-.access-denied p {
-  color: #742a2a;
+.feedback-session-heading p {
   margin: 0;
-  font-size: 1.1rem;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-
-  .feedback-content {
-    padding: 20px;
-  }
-
-  .session-cards {
-    grid-template-columns: 1fr;
-    gap: 15px;
-  }
+  color: var(--text-light);
+  font-size: var(--font-size-small);
 }

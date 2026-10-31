@@ -6,7 +6,14 @@ import './FeedbackPage.css';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
 import FacultyFilter from '../components/FacultyFilter';
-import { formatDate } from '../utils/dateTime';
+import { ArrowLeft } from '../components/Icon';
+import { formatDate, formatTime } from '../utils/dateTime';
+
+const feedbackBadge = (session) => {
+  if (session.feedback_count === 0) return { badge: 'badge-secondary', label: 'No feedback yet' };
+  if (session.unread_count > 0) return { badge: 'badge-warning', label: `${session.unread_count} new` };
+  return { badge: 'badge-success', label: 'All read' };
+};
 
 function FeedbackPage() {
   const { userProfile, currentUser } = useAuth();
@@ -69,6 +76,15 @@ function FeedbackPage() {
     setSelectedSession(null);
   };
 
+  const visibleSessions = sessions.filter(session => {
+    if (userProfile?.role === 'admin' && facultyFilter !== 'all' && session.instructor_name !== facultyFilter) {
+      return false;
+    }
+    if (filter === 'has-feedback') return session.feedback_count > 0;
+    if (filter === 'no-feedback') return session.feedback_count === 0;
+    return true;
+  });
+
   if (loading) {
     return (
       <div className="page-container">
@@ -93,120 +109,87 @@ function FeedbackPage() {
       </div>
 
       {selectedSession ? (
-        <div className="feedback-content">
-          <button
-            className="btn-secondary back-btn"
-            onClick={handleBackToList}
-          >
-            Back to Sessions
+        <>
+          <button className="btn-secondary-small feedback-back" onClick={handleBackToList}>
+            <ArrowLeft /> Back to Sessions
           </button>
 
-          <FeedbackView 
-            sessionId={selectedSession.session_detail_id} 
+          <div className="feedback-session-heading">
+            <h2>{selectedSession.session_name}</h2>
+            <p>
+              {formatDate(selectedSession.session_date)} • {formatTime(selectedSession.start_time)} - {formatTime(selectedSession.end_time)}
+              {userProfile?.role === 'admin' && ` • ${selectedSession.instructor_name}`}
+            </p>
+          </div>
+
+          <FeedbackView
+            sessionId={selectedSession.session_detail_id}
             onFeedbackViewed={loadSessions}
           />
-        </div>
+        </>
       ) : (
         <>
-          {userProfile?.role === 'admin' || userProfile?.role === 'faculty' ? (
-            <>
-              <div className="filters-box">
-                <div className="filters-wrapper">
-                  <div className="filters-content">
-                    <div className="filter-row">
-                      <button
-                        className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
-                        onClick={() => setFilter('all')}
-                      >
-                        All
-                      </button>
-                      <button
-                        className={`filter-btn ${filter === 'has-feedback' ? 'active' : ''}`}
-                        onClick={() => setFilter('has-feedback')}
-                      >
-                        Has Feedback
-                      </button>
-                      <button
-                        className={`filter-btn ${filter === 'no-feedback' ? 'active' : ''}`}
-                        onClick={() => setFilter('no-feedback')}
-                      >
-                        No Feedback
-                      </button>
-                    </div>
-                  </div>
-                  {userProfile?.role === 'admin' && allFaculty.length > 0 && (
-                    <FacultyFilter faculty={allFaculty} value={facultyFilter} onChange={setFacultyFilter} />
-                  )}
+          <div className="filters-box">
+            <div className="filters-wrapper">
+              <div className="filters-content">
+                <div className="filter-row">
+                  <button
+                    className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
+                    onClick={() => setFilter('all')}
+                  >
+                    All
+                  </button>
+                  <button
+                    className={`filter-btn ${filter === 'has-feedback' ? 'active' : ''}`}
+                    onClick={() => setFilter('has-feedback')}
+                  >
+                    Has Feedback
+                  </button>
+                  <button
+                    className={`filter-btn ${filter === 'no-feedback' ? 'active' : ''}`}
+                    onClick={() => setFilter('no-feedback')}
+                  >
+                    No Feedback
+                  </button>
                 </div>
               </div>
-
-              {sessions.length === 0 ? (
-                <div className="feedback-content">
-                  <div className="no-sessions">
-                    <p>No completed sessions with feedback yet.</p>
-                  </div>
-                </div>
-              ) : (
-                <div className="session-cards">
-                  {sessions
-                    .filter(session => {
-                      if (userProfile?.role === 'admin' && facultyFilter !== 'all' && session.instructor_name !== facultyFilter) {
-                        return false;
-                      }
-                      if (filter === 'has-feedback') return session.feedback_count > 0;
-                      if (filter === 'no-feedback') return session.feedback_count === 0;
-                      return true;
-                    })
-                    .map((session) => {
-                    const roomNames = session.rooms ? session.rooms.map(r => r.room_name).join(', ') : 'TBA';
-                    return (
-                    <div
-                      key={session.session_detail_id}
-                      className="session-card"
-                      onClick={() => handleSessionSelect(session)}
-                    >
-                      <div className="session-card-header">
-                        <h3>{session.session_name}</h3>
-                        <span className="session-date">
-                          {formatDate(session.session_date)}
-                        </span>
-                      </div>
-
-                      <div className="session-card-meta">
-                        <p><strong>Location:</strong> {roomNames}</p>
-                        <p><strong>Students Enrolled:</strong> {session.enrolled_count}</p>
-                        <p><strong>Feedback Received:</strong> {session.feedback_count} of {session.enrolled_count}</p>
-                        {session.feedback_count > 0 && session.unread_count === 0 ? (
-                          <span className="feedback-indicator has-feedback">
-                            Feedback Read ({session.feedback_count})
-                          </span>
-                        ) : session.feedback_count > 0 ? (
-                          <span className="feedback-indicator unread-feedback">
-                            Unread Feedback ({session.unread_count})
-                          </span>
-                        ) : (
-                          <span className="feedback-indicator no-feedback">
-                            No Feedback Yet
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="session-card-action">
-                        <button className="btn-primary">
-                          View Feedback
-                        </button>
-                      </div>
-                    </div>
-                    );
-                  })}
-                </div>
+              {userProfile?.role === 'admin' && allFaculty.length > 0 && (
+                <FacultyFilter faculty={allFaculty} value={facultyFilter} onChange={setFacultyFilter} />
               )}
-            </>
+            </div>
+          </div>
+
+          {visibleSessions.length === 0 ? (
+            <div className="empty-state">
+              <p>{sessions.length === 0 ? 'No completed sessions yet. Feedback opens once a session is completed.' : 'No sessions match this filter.'}</p>
+            </div>
           ) : (
-            <div className="feedback-content">
-              <div className="access-denied">
-                <p>You don't have permission to view this page.</p>
-              </div>
+            <div className="sessions-grid">
+              {visibleSessions.map((session) => {
+                const rooms = Array.isArray(session.rooms) ? session.rooms : [];
+                const { badge, label } = feedbackBadge(session);
+                return (
+                  <div key={session.session_detail_id} className="session-card">
+                    <div className="session-header">
+                      <h3>{session.session_name}</h3>
+                      <span className={`badge ${badge}`}>{label}</span>
+                    </div>
+                    <div className="session-details">
+                      <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                      {userProfile?.role === 'admin' && (
+                        <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                      )}
+                      <p><strong>Room:</strong> {rooms.map(r => r.room_name).join(', ') || 'Not assigned'}</p>
+                      <p><strong>Feedback:</strong> {session.feedback_count} of {session.enrolled_count} students</p>
+                    </div>
+                    <div className="session-actions">
+                      <button className="btn-primary-small" onClick={() => handleSessionSelect(session)}>
+                        View Feedback
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </>

@@ -92,5 +92,4 @@ export const enrollUsersInSessionBulk = (payload, token) => send('POST', '/enrol
 // Feedback
 export const submitFeedback = (feedback, token) => send('POST', '/feedback', feedback, token);
 export const getSessionFeedback = (sessionId, token) => get(`/feedback/session/${sessionId}`, token);
-export const getAllFeedback = (token) => get('/feedback/all', token);
 export const markFeedbackViewed = (feedbackId, token) => send('PUT', `/feedback/${feedbackId}/mark-viewed`, undefined, token);

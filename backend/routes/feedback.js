@@ -137,46 +137,6 @@ router.get('/session/:session_detail_id', authenticateUser, async (req, res) => 
   }
 });
 
-router.get('/all', authenticateUser, async (req, res) => {
-  try {
-    const user_role = req.user?.role;
-
-    if (user_role !== 'admin') {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
-
-    const feedback = await db.query(`
-      SELECT
-        f.feedback_id,
-        f.rating,
-        f.comments,
-        f.submitted_at,
-        ses.name as session_title,
-        sd.session_date,
-        sd.start_time,
-        f.viewed_at,
-        ses.name as session_name,
-        u_student.name as student_name,
-        u_instructor.name as instructor_name,
-        e.enrollment_id,
-        sd.session_detail_id
-      FROM session_feedback f
-      JOIN session_enrollments e ON f.enrollment_id = e.enrollment_id
-      JOIN session_details sd ON e.session_detail_id = sd.session_detail_id
-      JOIN sessions ses ON sd.session_id = ses.session_id
-      JOIN users u_student ON e.user_id = u_student.user_id
-      LEFT JOIN users u_instructor ON sd.user_id = u_instructor.user_id
-      ORDER BY f.submitted_at DESC
-    `);
-
-    res.json(feedback || []);
-
-  } catch (error) {
-    console.error('Get all feedback error:', error);
-    res.status(500).json({ error: 'Failed to fetch feedback' });
-  }
-});
-
 router.put('/:feedback_id/mark-viewed', authenticateUser, async (req, res) => {
   try {
     const { feedback_id } = req.params;

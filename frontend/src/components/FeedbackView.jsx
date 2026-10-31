@@ -1,43 +1,30 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getSessionFeedback, getAllFeedback, markFeedbackViewed } from '../services/api';
+import { getSessionFeedback, markFeedbackViewed } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import './FeedbackView.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
-import { formatDate, formatTime } from '../utils/dateTime';
 
-function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
+const formatSubmitted = (value) =>
+  new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+function FeedbackView({ sessionId, onFeedbackViewed }) {
   const { currentUser, userProfile } = useAuth();
   const [feedback, setFeedback] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [sessionTitle, setSessionTitle] = useState('');
 
   const loadFeedback = useCallback(async () => {
     try {
       setLoading(true);
       setError('');
       const token = await currentUser.getIdToken();
-
-      let result;
-      if (showAll && userProfile?.role === 'admin') {
-        result = await getAllFeedback(token);
-        setSessionTitle('All Sessions');
-      } else if (sessionId) {
-        result = await getSessionFeedback(sessionId, token);
-        setSessionTitle(result.session_title || 'Session');
-      } else {
-        // No endpoint yet for an instructor's feedback across all their sessions.
-        setFeedback([]);
-        setSessionTitle('My Sessions');
-        return;
-      }
-
+      const result = await getSessionFeedback(sessionId, token);
       const feedbackList = Array.isArray(result) ? result : result.feedback || [];
       setFeedback(feedbackList);
       
       // Faculty viewing a session implicitly marks its unread feedback as viewed.
-      if (sessionId && userProfile?.role === 'faculty' && feedbackList.length > 0) {
+      if (userProfile?.role === 'faculty' && feedbackList.length > 0) {
         const unreadFeedback = feedbackList.filter(f => !f.viewed_at);
         if (unreadFeedback.length > 0) {
           for (const item of unreadFeedback) {
@@ -66,15 +53,13 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
     } finally {
       setLoading(false);
     }
-  }, [currentUser, userProfile, sessionId, showAll, onFeedbackViewed]);
+  }, [currentUser, userProfile, sessionId, onFeedbackViewed]);
 
   useEffect(() => {
     if (userProfile?.role) {
       loadFeedback();
     }
   }, [userProfile, sessionId, loadFeedback]);
-
-  const renderStars = (rating) => `${rating} / 5`;
 
   const getAverageRating = () => {
     if (feedback.length === 0) return 0;
@@ -83,11 +68,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   };
 
   if (loading) {
-    return (
-      <div className="feedback-loading">
-        <LoadingSpinner message="Loading feedback..." />
-      </div>
-    );
+    return <LoadingSpinner message="Loading feedback..." />;
   }
 
   if (error) {
@@ -95,87 +76,36 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   }
 
   return (
-    <div className="feedback-container">
-      <div className="feedback-header">
-        <h3>Feedback for {sessionTitle}</h3>
-        {feedback.length > 0 && (
-          <div className="feedback-summary">
-            <span className="total-responses">
-              {feedback.length} response{feedback.length !== 1 ? 's' : ''}
-            </span>
-            <span className="average-rating">
-              Average: {getAverageRating()} / 5
-            </span>
-          </div>
-        )}
+    <div className="content-card">
+      <div className="feedback-view-summary">
+        <span>{feedback.length} response{feedback.length !== 1 ? 's' : ''}</span>
+        {feedback.length > 0 && <strong>Average {getAverageRating()} / 5</strong>}
       </div>
 
       {feedback.length === 0 ? (
-        <div className="no-feedback">
-          <p>No feedback submitted yet</p>
+        <div className="empty-state">
+          <p>No feedback submitted yet.</p>
         </div>
       ) : (
-        <div className="feedback-list">
-          {feedback.map((item) => {
-            const isUnread = !item.viewed_at;
-
-            return (
-            <div 
-              key={item.feedback_id || item.enrollment_id} 
-              className={`feedback-item ${isUnread ? 'unread' : ''}`}
-            >
-              <div className="feedback-header-row">
-                {isUnread && <span className="unread-badge">NEW</span>}
-                <div className="student-info">
+        <ul className="feedback-view-list">
+          {feedback.map((item) => (
+            <li key={item.feedback_id || item.enrollment_id} className="feedback-view-item">
+              <div className="feedback-view-row">
+                <div className="feedback-view-student">
                   <strong>{item.student_name}</strong>
-                  <div className="session-details">
-                    <div className="session-info-row">
-                      <span className="session-label">Session:</span>
-                      <span className="session-value">{item.session_title}</span>
-                    </div>
-                    {item.session_date && (
-                      <div className="session-info-row">
-                        <span className="session-label">Date:</span>
-                        <span className="session-value">
-                          {formatDate(item.session_date)}
-                          {item.start_time && ` at ${formatTime(item.start_time)}`}
-                        </span>
-                      </div>
-                    )}
-                    {item.instructor_name && (
-                      <div className="session-info-row">
-                        <span className="session-label">Instructor:</span>
-                        <span className="session-value">{item.instructor_name}</span>
-                      </div>
-                    )}
-                    {item.scenario && (
-                      <div className="session-info-row">
-                        <span className="session-label">Description:</span>
-                        <span className="session-value">{item.scenario}</span>
-                      </div>
-                    )}
-                  </div>
+                  {!item.viewed_at && <span className="badge badge-warning">New</span>}
                 </div>
-                <div className="feedback-meta">
-                  <div className="rating">
-                    {renderStars(item.rating)}
-                    <span className="rating-number">({item.rating}/5)</span>
-                  </div>
-                  <div className="submitted-date">
-                    Feedback submitted: {new Date(item.submitted_at).toLocaleDateString()}
-                  </div>
+                <div className="feedback-view-meta">
+                  <span className="feedback-view-rating">{item.rating} / 5</span>
+                  <span className="feedback-view-date">{formatSubmitted(item.submitted_at)}</span>
                 </div>
               </div>
-
-              {item.comments && (
-                <div className="feedback-comments">
-                  <p>{item.comments}</p>
-                </div>
-              )}
-            </div>
-            );
-          })}
-        </div>
+              {item.comments
+                ? <p className="feedback-view-comment">{item.comments}</p>
+                : <p className="feedback-view-comment text-muted">No comment</p>}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

@@ -176,6 +176,7 @@ function MySessionsPage() {
       sessionTitle: session.session_name,
       sessionDate: session.session_date || null,
       sessionTime: session.start_time || null,
+      sessionEndTime: session.end_time || null,
       instructorName: session.instructor_name,
       sessionScenario: session.session_description
     });
@@ -446,6 +447,7 @@ function MySessionsPage() {
           sessionTitle={feedbackModal.sessionTitle}
           sessionDate={feedbackModal.sessionDate}
           sessionTime={feedbackModal.sessionTime}
+          sessionEndTime={feedbackModal.sessionEndTime}
           instructorName={feedbackModal.instructorName}
           sessionScenario={feedbackModal.sessionScenario}
           onClose={() => setFeedbackModal(null)}
