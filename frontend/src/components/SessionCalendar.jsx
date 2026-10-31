@@ -38,6 +38,8 @@ function SessionCalendar() {
             instructor: session.instructor_name,
             status: session.status,
             description: session.description,
+            category: session.category,
+            rooms: session.room_names,
             maxStudents: session.max_students,
             sessionDate: session.session_date,
             startTime: session.start_time,
@@ -148,60 +150,61 @@ function SessionCalendar() {
       {selectedSession && (
         <div className="modal-overlay" onClick={closeModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={closeModal}>Close</button>
-            
-            <h2>{selectedSession.title}</h2>
-            
-            <div className="modal-details">
+            <div className="modal-header">
+              <h2>{selectedSession.title}</h2>
+              <button className="modal-close" onClick={closeModal}>Close</button>
+            </div>
+
+            <div className="modal-body">
               <div className="detail-row">
-                <strong>Date:</strong>
-                <span>{formatDate(selectedSession.sessionDate)}</span>
+                <span className="label">Date</span>
+                <span className="value">{formatDate(selectedSession.sessionDate)}</span>
               </div>
-              
+
               <div className="detail-row">
-                <strong>Time:</strong>
-                <span>
+                <span className="label">Time</span>
+                <span className="value">
                   {formatTime(selectedSession.startTime)} - {formatTime(selectedSession.endTime)}
                 </span>
               </div>
-              
+
               <div className="detail-row">
-                <strong>Rooms:</strong>
-                <span>{selectedSession.rooms || 'TBA'}</span>
+                <span className="label">Rooms</span>
+                <span className="value">{selectedSession.rooms || <span className="text-muted">Not assigned</span>}</span>
               </div>
-              
+
               <div className="detail-row">
-                <strong>Instructor:</strong>
-                <span>{selectedSession.instructor || 'TBA'}</span>
+                <span className="label">Instructor</span>
+                <span className="value">{selectedSession.instructor || <span className="text-muted">Not assigned</span>}</span>
               </div>
-              
+
               <div className="detail-row">
-                <strong>Status:</strong>
-                <span className={`badge badge-status-${selectedSession.status}`}>
-                  {selectedSession.status}
+                <span className="label">Status</span>
+                <span>
+                  <span className={`status-badge status-${selectedSession.status}`}>
+                    {STATUS_COLORS[selectedSession.status]?.label || selectedSession.status}
+                  </span>
                 </span>
               </div>
-              
+
+              {selectedSession.category && (
+                <div className="detail-row">
+                  <span className="label">Category</span>
+                  <span className="value">{selectedSession.category}</span>
+                </div>
+              )}
+
               <div className="detail-row">
-                <strong>Category:</strong>
-                <span>{selectedSession.category}</span>
+                <span className="label">Capacity</span>
+                <span className="value">{selectedSession.maxStudents} students</span>
               </div>
-              
-              <div className="detail-row">
-                <strong>Max Students:</strong>
-                <span>{selectedSession.maxStudents}</span>
-              </div>
-              
+
               {selectedSession.description && (
                 <div className="detail-row scenario">
-                  <strong>Description:</strong>
+                  <span className="label">Description</span>
                   <p>{selectedSession.description}</p>
                 </div>
               )}
-            </div>
-            
-            <div className="modal-actions">
-              <button className="btn-secondary" onClick={closeModal}>Close</button>
             </div>
           </div>
         </div>

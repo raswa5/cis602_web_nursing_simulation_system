@@ -17,12 +17,16 @@ router.get('/calendar', authenticateUser, async (req, res) => {
         s.session_id,
         s.name,
         s.description,
+        s.category,
         sd.session_date,
         sd.start_time,
         sd.end_time,
         sd.max_students,
         sd.status,
-        u.name AS instructor_name
+        u.name AS instructor_name,
+        (SELECT GROUP_CONCAT(r.room_name ORDER BY r.room_name SEPARATOR ', ')
+           FROM session_detail_rooms sdr JOIN rooms r ON sdr.room_id = r.room_id
+          WHERE sdr.session_detail_id = sd.session_detail_id) AS room_names
       FROM session_details sd
       JOIN sessions s ON sd.session_id = s.session_id
       LEFT JOIN users u ON sd.user_id = u.user_id

@@ -298,41 +298,45 @@ function StudentManagement() {
       {showDetails && (
         <div className="modal-overlay" onClick={() => setShowDetails(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setShowDetails(null)}>Close</button>
             <div className="modal-header">
               <h2>{showDetails.name}</h2>
+              <button className="modal-close" onClick={() => setShowDetails(null)}>Close</button>
             </div>
             <div className="modal-body">
               <div className="detail-section">
                 <h3>Contact Information</h3>
                 <div className="detail-row">
-                  <span className="label">Email:</span>
+                  <span className="label">Email</span>
                   <span className="value">{showDetails.email}</span>
                 </div>
               </div>
               <div className="detail-section">
                 <h3>Academic Performance</h3>
                 <div className="detail-row">
-                  <span className="label">Total Enrollments:</span>
+                  <span className="label">Enrollments</span>
                   <span className="value">{showDetails.total_enrollments}</span>
                 </div>
                 <div className="detail-row">
-                  <span className="label">Attendance Rate:</span>
-                  <span className="value">{showDetails.attendance_rate}%</span>
-                </div>
-                <div className="progress-track">
-                  <div className="progress-fill" style={{width: `${showDetails.attendance_rate}%`}}></div>
+                  <span className="label">Attendance</span>
+                  <div className="progress-container">
+                    <div className="progress-track">
+                      <div className="progress-fill" style={{width: `${showDetails.attendance_rate}%`}}></div>
+                    </div>
+                    <span className="progress-text">{showDetails.attendance_rate}%</span>
+                  </div>
                 </div>
                 <div className="detail-row">
-                  <span className="label">Feedback Submitted:</span>
+                  <span className="label">Feedback submitted</span>
                   <span className="value">{showDetails.feedback_count || 0}</span>
                 </div>
-              </div>
-              <div className="detail-section">
-                <h3>Engagement Level</h3>
-                <span className={`badge ${getEngagementLevel(showDetails.total_enrollments).badge}`}>
-                  {getEngagementLevel(showDetails.total_enrollments).label}
-                </span>
+                <div className="detail-row">
+                  <span className="label">Engagement</span>
+                  <span>
+                    <span className={`badge ${getEngagementLevel(showDetails.total_enrollments).badge}`}>
+                      {getEngagementLevel(showDetails.total_enrollments).label}
+                    </span>
+                  </span>
+                </div>
               </div>
             </div>
           </div>

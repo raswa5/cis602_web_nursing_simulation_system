@@ -1,16 +1,14 @@
-.detail-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.detail-section + .detail-section {
+  margin-top: 24px;
 }
 
 .detail-section h3 {
-  margin: 0;
-  color: #1f2937;
-  font-size: 1.1rem;
+  margin: 0 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border-color);
+  color: var(--brand-purple);
+  font-size: 1.05rem;
   font-weight: 600;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #e5e7eb;
 }
 
 /* ==================== RESPONSIVE DESIGN ==================== */

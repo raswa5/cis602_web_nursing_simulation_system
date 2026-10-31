@@ -222,13 +222,6 @@
   }
 }
 
-.modal-details {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin-bottom: var(--spacing-section);
-}
-
 /* Responsive */
 @media (max-width: 768px) {
   .calendar-legend {
