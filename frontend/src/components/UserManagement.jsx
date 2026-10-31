@@ -54,6 +54,7 @@ function UserManagement() {
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [roleFilter, setRoleFilter] = useState('all'); // 'all', 'student', 'faculty', 'admin'
+  const [searchQuery, setSearchQuery] = useState('');
   const [userForm, setUserForm] = useState({
     name: '',
     email: '',
@@ -63,8 +64,11 @@ function UserManagement() {
   });
 
   const getFilteredUsers = () => {
-    if (roleFilter === 'all') return users;
-    return users.filter(user => user.role === roleFilter);
+    const query = searchQuery.trim().toLowerCase();
+    return users.filter(user =>
+      (roleFilter === 'all' || user.role === roleFilter) &&
+      (!query || user.name.toLowerCase().includes(query) || user.email.toLowerCase().includes(query))
+    );
   };
 
 
@@ -255,6 +259,13 @@ function UserManagement() {
       <div className="filters-box">
         <div className="filters-wrapper">
           <div className="filters-content">
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Search by name or email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
             <div className="filter-row">
               <button
                 className={`filter-btn ${roleFilter === 'all' ? 'active' : ''}`}
@@ -362,6 +373,11 @@ function UserManagement() {
             </tbody>
           </table>
         </div>
+        {getFilteredUsers().length === 0 && (
+          <div className="empty-state">
+            <p>No users match your search.</p>
+          </div>
+        )}
       </div>
 
       {showModal && (

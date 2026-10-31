@@ -6,6 +6,7 @@ import { getFaculty, getMySessions, unenrollFromSession, getMyTeachingSessions }
 import FeedbackForm from '../components/FeedbackForm';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
+import FacultyFilter from '../components/FacultyFilter';
 import './MySessionsPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
 
@@ -173,26 +174,6 @@ function MySessionsPage() {
       <nav className="filters-box" role="tablist" aria-label="Session status tabs">
         <div className="filters-wrapper">
           <div className="filters-content">
-            {userProfile?.role === 'admin' && allFaculty.length > 0 && (
-              <div className="filter-row" style={{ marginBottom: '12px' }}>
-                <button
-                  className={`filter-btn ${facultyFilter === 'all' ? 'active' : ''}`}
-                  onClick={() => setFacultyFilter('all')}
-                >
-                  All Faculty
-                </button>
-                {allFaculty.map(faculty => (
-                  <button
-                    key={faculty.user_id}
-                    className={`filter-btn ${facultyFilter === faculty.name ? 'active' : ''}`}
-                    onClick={() => setFacultyFilter(faculty.name)}
-                  >
-                    {faculty.name}
-                  </button>
-                ))}
-              </div>
-            )}
-
             <div className="filter-row">
               <button
                 className={`filter-btn ${sessionType === 'enrolled' ? 'active' : ''}`}
@@ -323,6 +304,9 @@ function MySessionsPage() {
               </div>
             )}
           </div>
+          {userProfile?.role === 'admin' && allFaculty.length > 0 && (
+            <FacultyFilter faculty={allFaculty} value={facultyFilter} onChange={setFacultyFilter} />
+          )}
         </div>
       </nav>
 

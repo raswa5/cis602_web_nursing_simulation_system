@@ -586,9 +586,7 @@ function DashboardPage() {
               <div className="session-info">
                 <h4>{attendanceSession.session_name}</h4>
                 <p>
-                  {formatDate(attendanceSession.session_date)} • 
-                  {formatTime(attendanceSession.start_time)} - 
-                  {formatTime(attendanceSession.end_time)}
+                  {formatDate(attendanceSession.session_date)} • {formatTime(attendanceSession.start_time)} - {formatTime(attendanceSession.end_time)}
                 </p>
                 <p><strong>Room:</strong> {attendanceSession.rooms ? attendanceSession.rooms.map(r => r.room_name).join(', ') : 'N/A'}</p>
                 <p><strong>Description:</strong> {attendanceSession.session_description}</p>

@@ -5,6 +5,7 @@ import { getRooms, saveRoom, deleteRoom } from '../services/api';
 import './RoomManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
+import { ROOM_TYPES, roomTypeLabel } from '../utils/roomTypes';
 
 function RoomManagement() {
   const { currentUser } = useAuth();
@@ -160,36 +161,15 @@ function RoomManagement() {
               >
                 All ({rooms.length})
               </button>
-              <button
-                className={`filter-btn ${roomTypeFilter === 'sim_lab' ? 'active' : ''}`}
-                onClick={() => setRoomTypeFilter('sim_lab')}
-              >
-                Sim Lab ({rooms.filter(r => r.room_type === 'sim_lab').length})
-              </button>
-              <button
-                className={`filter-btn ${roomTypeFilter === 'debrief_room' ? 'active' : ''}`}
-                onClick={() => setRoomTypeFilter('debrief_room')}
-              >
-                Debrief ({rooms.filter(r => r.room_type === 'debrief_room').length})
-              </button>
-              <button
-                className={`filter-btn ${roomTypeFilter === 'med_room' ? 'active' : ''}`}
-                onClick={() => setRoomTypeFilter('med_room')}
-              >
-                Med Room ({rooms.filter(r => r.room_type === 'med_room').length})
-              </button>
-              <button
-                className={`filter-btn ${roomTypeFilter === 'vr_lab' ? 'active' : ''}`}
-                onClick={() => setRoomTypeFilter('vr_lab')}
-              >
-                VR Lab ({rooms.filter(r => r.room_type === 'vr_lab').length})
-              </button>
-              <button
-                className={`filter-btn ${roomTypeFilter === 'skills_lab' ? 'active' : ''}`}
-                onClick={() => setRoomTypeFilter('skills_lab')}
-              >
-                Skills Lab ({rooms.filter(r => r.room_type === 'skills_lab').length})
-              </button>
+              {ROOM_TYPES.filter(({ value }) => rooms.some(r => r.room_type === value)).map(({ value, label }) => (
+                <button
+                  key={value}
+                  className={`filter-btn ${roomTypeFilter === value ? 'active' : ''}`}
+                  onClick={() => setRoomTypeFilter(value)}
+                >
+                  {label} ({rooms.filter(r => r.room_type === value).length})
+                </button>
+              ))}
             </div>
           </div>
           <button className="btn-primary" onClick={handleCreateNew}>
@@ -204,6 +184,7 @@ function RoomManagement() {
             <thead>
               <tr>
                 <th className="col-room-name">Room Name</th>
+                <th>Type</th>
                 <th className="col-number">Capacity</th>
                 <th className="col-location">Location</th>
                 <th className="col-description">Description</th>
@@ -216,6 +197,7 @@ function RoomManagement() {
                   <td className="col-room-name">
                     <strong>{room.room_name}</strong>
                   </td>
+                  <td>{roomTypeLabel(room.room_type)}</td>
                   <td className="col-number">{room.capacity}</td>
                   <td className="col-location">
                     {room.location || <span className="text-muted">Not set</span>}
@@ -300,14 +282,9 @@ function RoomManagement() {
                   onChange={(e) => handleFormChange('room_type', e.target.value)}
                   required
                 >
-                  <option value="sim_lab">Simulation Lab</option>
-                  <option value="debrief_room">Debrief Room</option>
-                  <option value="med_room">Medication Room</option>
-                  <option value="control_room">Control Room</option>
-                  <option value="vr_lab">VR Lab</option>
-                  <option value="skills_lab">Skills Lab</option>
-                  <option value="rec_room">Recreation Room</option>
-                  <option value="other">Other</option>
+                  {ROOM_TYPES.map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
                 <small>Select the primary purpose/type of this room</small>
               </div>

@@ -20,9 +20,9 @@ INSERT INTO rooms (room_name, room_type, capacity, location, description) VALUES
 ('Control Room B', 'control_room', 4, 'Clinical Science Building, Floor 2', 'Simulation control room'),
 ('Control Room C', 'control_room', 4, 'Clinical Science Building, Floor 2', 'Simulation control room'),
 ('Home Health Lab', 'sim_lab', 5, 'Clinical Science Building, Floor 2', 'Home health care simulation lab'),
-('Medcine Supply A', 'med_room', 5, 'Clinical Science Building, Floor 2', 'Medicine room for simulations'),
-('Medcine Supply B', 'med_room', 5, 'Clinical Science Building, Floor 2', 'Medicine supply room for simulations'),
-('Medcine Supply C', 'med_room', 5, 'Clinical Science Building, Floor 2', 'Medicine supply room for simulations'),
+('Medicine Supply A', 'med_room', 5, 'Clinical Science Building, Floor 2', 'Medicine room for simulations'),
+('Medicine Supply B', 'med_room', 5, 'Clinical Science Building, Floor 2', 'Medicine supply room for simulations'),
+('Medicine Supply C', 'med_room', 5, 'Clinical Science Building, Floor 2', 'Medicine supply room for simulations'),
 ('Moulage Room', 'other', 10, 'Clinical Science Building, Floor 2', 'Room for moulage and special effects makeup'),
 ('Storage Room', 'other', 8, 'Clinical Science Building, Floor 2', 'Storage for simulation equipment and supplies');
 

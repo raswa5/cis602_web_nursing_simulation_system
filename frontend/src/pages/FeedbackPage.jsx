@@ -5,6 +5,7 @@ import FeedbackView from '../components/FeedbackView';
 import './FeedbackPage.css';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
+import FacultyFilter from '../components/FacultyFilter';
 import { formatDate } from '../utils/dateTime';
 
 function FeedbackPage() {
@@ -112,26 +113,6 @@ function FeedbackPage() {
               <div className="filters-box">
                 <div className="filters-wrapper">
                   <div className="filters-content">
-                    {userProfile?.role === 'admin' && allFaculty.length > 0 && (
-                      <div className="filter-row" style={{ marginBottom: '12px' }}>
-                        <button
-                          className={`filter-btn ${facultyFilter === 'all' ? 'active' : ''}`}
-                          onClick={() => setFacultyFilter('all')}
-                        >
-                          All Faculty
-                        </button>
-                        {allFaculty.map(faculty => (
-                          <button
-                            key={faculty.user_id}
-                            className={`filter-btn ${facultyFilter === faculty.name ? 'active' : ''}`}
-                            onClick={() => setFacultyFilter(faculty.name)}
-                          >
-                            {faculty.name}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
                     <div className="filter-row">
                       <button
                         className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
@@ -153,6 +134,9 @@ function FeedbackPage() {
                       </button>
                     </div>
                   </div>
+                  {userProfile?.role === 'admin' && allFaculty.length > 0 && (
+                    <FacultyFilter faculty={allFaculty} value={facultyFilter} onChange={setFacultyFilter} />
+                  )}
                 </div>
               </div>
 

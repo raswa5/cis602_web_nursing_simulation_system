@@ -150,13 +150,7 @@
 }
 
 .page-header {
-  text-align: center;
   margin-bottom: var(--spacing-section);
-  padding: var(--spacing-card);
-  background: var(--white);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-medium);
-  box-shadow: var(--shadow-small);
 }
 
 .page-header h1 {
@@ -241,6 +235,31 @@
   background: var(--brand-purple);
   border-color: var(--brand-purple);
   color: var(--white);
+}
+
+.filter-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-medium);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+}
+
+.filter-select select {
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-small);
+  background: var(--white);
+  color: var(--text-dark);
+  font-size: var(--font-size-small);
+}
+
+.filter-select select:focus {
+  outline: none;
+  border-color: var(--brand-purple);
+  box-shadow: var(--focus-ring);
 }
 
 /* ---------- Buttons ---------- */

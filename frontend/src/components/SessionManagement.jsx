@@ -332,7 +332,7 @@ function SessionManagement() {
       }
 
       if (roomSelection.needMed && !selectedRooms.med_room) {
-        setFormError('Please select a Med Room or uncheck the option');
+        setFormError('Please select a Medication Room or uncheck the option');
         setFormLoading(false);
         return;
       }
@@ -768,7 +768,7 @@ function SessionManagement() {
                         checked={roomSelection.needMed}
                         onChange={(e) => handleRoomSelectionChange('needMed', e.target.checked)}
                       />
-                      <span>Needs a medicine room</span>
+                      <span>Needs a medication room</span>
                     </label>
                     {roomSelection.needMed && (
                       <select
@@ -776,7 +776,7 @@ function SessionManagement() {
                         onChange={(e) => handleRoomChange('med_room', e.target.value)}
                         style={{ marginTop: '0.5rem' }}
                       >
-                        <option value="">Select a Med Room...</option>
+                        <option value="">Select a Medication Room...</option>
                         {getRoomsByType('med_room').map(room => (
                           <option key={room.room_id} value={room.room_id}>
                             {room.room_name} (Capacity: {room.capacity})
@@ -918,9 +918,7 @@ function SessionManagement() {
                   <div className="session-info">
                     <h4>{selectedSessionEnrollments.session.session_name}</h4>
                     <p>
-                      {formatDate(selectedSessionEnrollments.session.session_date)} • 
-                      {formatTime(selectedSessionEnrollments.session.start_time)} - 
-                      {formatTime(selectedSessionEnrollments.session.end_time)}
+                      {formatDate(selectedSessionEnrollments.session.session_date)} • {formatTime(selectedSessionEnrollments.session.start_time)} - {formatTime(selectedSessionEnrollments.session.end_time)}
                     </p>
                   </div>
                 )}

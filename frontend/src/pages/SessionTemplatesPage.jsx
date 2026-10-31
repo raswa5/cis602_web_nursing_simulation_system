@@ -4,20 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { getSessionTemplates, createSessionTemplate, updateSessionTemplate, deleteSessionTemplate } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
+import { ROOM_TYPES, roomTypeLabels } from '../utils/roomTypes';
 import './SessionTemplatesPage.css';
 
-const ROOM_TYPES = [
-  { value: 'sim_lab', label: 'Sim Lab' },
-  { value: 'debrief_room', label: 'Debrief Room' },
-  { value: 'med_room', label: 'Medicine Room' },
-  { value: 'control_room', label: 'Control Room' }
-];
 const DEFAULT_CATEGORIES = ['Clinical Simulation', 'Skills Lab', 'VR Session', 'Exam Session', 'Workshop'];
-
-const roomTypeLabels = (value) =>
-  (value || '').split(',').filter(Boolean)
-    .map((v) => ROOM_TYPES.find((t) => t.value === v)?.label || v)
-    .join(', ');
 
 function SessionTemplatesPage() {
   const { userProfile, currentUser } = useAuth();

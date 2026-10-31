@@ -1,6 +1,7 @@
+/* Neutral grey so it reads as a status, not as a second role badge. */
 .badge-pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--bg-muted);
+  color: var(--text-medium);
 }
 
 .upload-summary {

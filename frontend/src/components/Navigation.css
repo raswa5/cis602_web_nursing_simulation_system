@@ -42,6 +42,19 @@
   border-radius: var(--radius-small);
 }
 
+.nav-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.nav-brand-sub {
+  font-family: var(--font-body);
+  font-size: var(--font-size-tiny);
+  font-weight: 400;
+  opacity: 0.8;
+}
+
 .nav-brand:hover {
   opacity: 0.8;
 }
@@ -229,6 +242,10 @@
   .nav-logo {
     width: 32px;
     height: 32px;
+  }
+
+  .nav-brand-sub {
+    display: none;
   }
 
   .nav-menu {
