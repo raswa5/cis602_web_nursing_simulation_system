@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '../services/api';
 import './StudentManagement.css';
 import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 
 function StudentManagement() {
   const { currentUser } = useAuth();
