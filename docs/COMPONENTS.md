@@ -113,6 +113,7 @@ All ports are bound to `127.0.0.1` on the server. `TZ` (default `America/Chicago
 | Component | Used for |
 |---|---|
 | `Layout` | Wraps every signed-in page with `Navigation`. |
+| `PublicHeader` | Purple header with the MSU logo and app name on the signed-out pages (home and login); links to the home page. |
 | `Navigation` | Top bar: role-based links and the account menu (initials avatar, change password, sign out). |
 | `ErrorBoundary` | Catches unexpected render errors and shows a recovery screen instead of a blank page. |
 | `LoadingSpinner` | Loading state: `<LoadingSpinner message="Loading X..." />`. |

@@ -1,66 +1,48 @@
 .login-page {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
+  background: var(--bg-light);
+}
+
+.login-main {
+  flex: 1;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--brand-purple);
-  padding: 20px;
+  padding: 40px 20px;
 }
 
 .login-container {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  max-width: 450px;
   width: 100%;
-  overflow: hidden;
+  max-width: 420px;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--brand-gold);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-medium);
 }
 
 .login-header {
+  padding: 32px 36px 0;
   text-align: center;
-  padding: 40px 40px 30px;
-  background: var(--brand-purple-dark);
-  border-bottom: 4px solid var(--brand-gold);
-  color: white;
 }
 
 .login-header h1 {
-  margin: 0 0 10px 0;
+  margin: 0 0 6px;
+  color: var(--brand-purple);
   font-size: 26px;
   font-weight: 700;
 }
 
 .login-header p {
-  margin: 0 0 15px 0;
-  opacity: 0.9;
+  margin: 0;
+  color: var(--text-light);
   font-size: 14px;
 }
 
-.back-to-home-link {
-  display: inline-block;
-  padding: 8px 15px;
-  color: white;
-  text-decoration: none;
-  font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 6px;
-  transition: all 0.2s ease-in-out;
-  font-size: 12px;
-}
-
-.back-to-home-link:hover {
-  background-color: rgba(255, 255, 255, 0.12);
-  border-color: white;
-}
-
-.login-header :focus-visible {
-  outline-color: var(--brand-gold);
-}
-
-/* Form Styles */
 .login-form {
-  padding: 40px;
-  background: white;
+  padding: 24px 36px 8px;
 }
 
 .password-input-container {
@@ -122,11 +104,10 @@
 
 /* Footer */
 .login-footer {
-  padding: 20px 40px 40px;
+  padding: 8px 36px 28px;
   text-align: center;
   color: var(--text-light);
-  font-size: 14px;
-  background: white;
+  font-size: 13px;
 }
 
 .login-footer p {
@@ -135,28 +116,24 @@
 
 /* Responsive */
 @media (max-width: 480px) {
-  .login-page {
-    padding: 10px;
+  .login-main {
+    padding: 24px 12px;
   }
 
   .login-header {
-    padding: 30px 20px 20px;
+    padding: 24px 20px 0;
   }
 
   .login-header h1 {
     font-size: 22px;
   }
 
-  .login-header p {
-    font-size: 13px;
-  }
-
   .login-form {
-    padding: 30px 20px;
+    padding: 20px 20px 8px;
   }
 
   .login-footer {
-    padding: 15px 20px 30px;
+    padding: 8px 20px 24px;
   }
 
   .password-toggle {

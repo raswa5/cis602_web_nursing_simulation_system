@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import logo from '../assets/mnsu-logo.png';
+import PublicHeader from '../components/PublicHeader';
 import './HomePage.css';
 
 function HomePage() {
@@ -14,12 +14,7 @@ function HomePage() {
 
   return (
     <div className="home-page">
-      <header className="home-nav">
-        <div className="home-brand">
-          <img src={logo} alt="" className="home-logo" />
-          Nursing Simulation System
-        </div>
-      </header>
+      <PublicHeader />
 
       <div className="hero-section">
         <div className="hero-content">

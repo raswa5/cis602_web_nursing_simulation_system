@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Navigate, useNavigate, Link } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import PublicHeader from '../components/PublicHeader';
 import './LoginPage.css';
 
 function LoginPage() {
@@ -37,11 +38,13 @@ function LoginPage() {
 
   return (
     <div className="login-page">
+      <PublicHeader />
+
+      <main className="login-main">
       <div className="login-container">
         <div className="login-header">
-          <h1>Nursing Simulation System</h1>
-          <p>Healthcare Simulation Scheduling Platform</p>
-          <Link to="/" className="back-to-home-link">Back to Home</Link>
+          <h1>Sign in</h1>
+          <p>Use the email and password from your administrator.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="login-form">
@@ -91,10 +94,10 @@ function LoginPage() {
         </form>
 
         <div className="login-footer">
-          <p>Accounts are created by an administrator.</p>
           <p>Forgot your password? Ask an administrator to send you a new one.</p>
         </div>
       </div>
+      </main>
     </div>
   );
 }

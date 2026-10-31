@@ -3,6 +3,54 @@
  * page stylesheets must not redefine them (enforced by `make check-styles`).
  */
 
+/* ---------- Public header (home and login) ---------- */
+
+.public-header {
+  display: flex;
+  justify-content: center;
+  padding: 16px 40px;
+  background: var(--brand-purple);
+}
+
+.public-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.public-brand:focus-visible {
+  outline-color: var(--brand-gold);
+}
+
+/* The logo file has a white background, so it sits on a white tile. */
+.public-logo {
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  background: var(--white);
+  border-radius: var(--radius-small);
+}
+
+@media (max-width: 768px) {
+  .public-header {
+    padding: 14px 20px;
+  }
+
+  .public-brand {
+    font-size: 20px;
+  }
+
+  .public-logo {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 /* ---------- Page layout ---------- */
 
 .page-container {
