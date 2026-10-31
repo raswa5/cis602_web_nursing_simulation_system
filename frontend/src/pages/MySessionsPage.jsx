@@ -250,7 +250,7 @@ function MySessionsPage() {
           <div className="session-actions">
             {!isEnrollment && session.status === 'scheduled' && (
               <>
-                <button className="btn-secondary" onClick={() => handleEditOpen(session)}>
+                <button className="btn-secondary-small" onClick={() => handleEditOpen(session)}>
                   Edit
                 </button>
                 <button className="btn-danger-small" onClick={() => handleCancelSession(session)}>

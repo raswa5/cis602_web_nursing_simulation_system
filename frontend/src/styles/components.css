@@ -338,6 +338,8 @@
   cursor: not-allowed;
 }
 
+/* Small outlined buttons for card actions; the pair always share a size. */
+.btn-secondary-small,
 .btn-danger-small {
   padding: 6px 12px;
   border-radius: var(--radius-small);
@@ -349,6 +351,13 @@
   color: var(--danger);
   border: 1px solid var(--danger);
 }
+
+.btn-secondary-small {
+  color: var(--brand-purple);
+  border-color: var(--brand-purple);
+}
+
+.btn-secondary-small:hover { background: var(--brand-purple-light); }
 
 .btn-danger-small:hover { background: var(--error-bg); }
 
