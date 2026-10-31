@@ -7,6 +7,7 @@ use File::Find;
 
 my $root = shift // 'frontend/src';
 my %defined_in;
+my @unbalanced;
 
 find(sub {
   return unless /\.css$/;
@@ -16,6 +17,12 @@ find(sub {
   my $css = <$fh>;
   close $fh;
   $css =~ s{/\*.*?\*/}{}gs;
+  my $depth = 0;
+  for my $c ($css =~ /[{}]/g) {
+    $depth += $c eq '{' ? 1 : -1;
+    last if $depth < 0;
+  }
+  push @unbalanced, $file if $depth != 0;
   while ($css =~ /([^{}@]+)\{/g) {
     for my $selector (split /,/, $1) {
       $selector =~ s/^\s+|\s+$//g;
@@ -25,6 +32,12 @@ find(sub {
   }
 }, $root);
 
+if (@unbalanced) {
+  print "Unbalanced { } braces (the build will fail):\n";
+  print "  $_\n" for sort @unbalanced;
+  exit 1;
+}
+
 my @conflicts = sort grep { keys %{ $defined_in{$_} } > 1 } keys %defined_in;
 if (@conflicts) {
   print "Selectors defined in more than one stylesheet:\n";
@@ -32,4 +45,4 @@ if (@conflicts) {
   print "Shared styles belong in frontend/src/styles/components.css; give page-only classes a page prefix.\n";
   exit 1;
 }
-print "OK: no selector is defined in more than one stylesheet.\n";
+print "OK: braces balanced and no selector is defined in more than one stylesheet.\n";
