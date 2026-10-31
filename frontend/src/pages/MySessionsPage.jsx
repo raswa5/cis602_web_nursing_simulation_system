@@ -24,7 +24,7 @@ function MySessionsPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [unenrolling, setUnenrolling] = useState(null);
   const [feedbackModal, setFeedbackModal] = useState(null);
-  const [sessionType, setSessionType] = useState('enrolled'); // 'enrolled' or 'created'
+  const [sessionType, setSessionType] = useState('all'); // 'all', 'enrolled' or 'created'
   const [statusFilter, setStatusFilter] = useState('all');
   const [facultyFilter, setFacultyFilter] = useState('all');
   const [allFaculty, setAllFaculty] = useState([]);
@@ -118,8 +118,12 @@ function MySessionsPage() {
     );
   }
 
-  const isEnrolledTab = sessionType === 'enrolled';
-  const tabSessions = filterByFaculty(isEnrolledTab ? sessions : createdSessions)
+  const sourceSessions = {
+    all: [...sessions, ...createdSessions],
+    enrolled: sessions,
+    created: createdSessions
+  }[sessionType];
+  const tabSessions = filterByFaculty(sourceSessions)
     .slice()
     .sort((a, b) => `${a.session_date} ${a.start_time}`.localeCompare(`${b.session_date} ${b.start_time}`));
   const countFor = (status) => tabSessions.filter(s => s.status === status).length;
@@ -134,10 +138,12 @@ function MySessionsPage() {
     const roomNames = rooms.map(r => r.room_name).join(', ');
     const location = rooms[0]?.location;
     const busy = unenrolling === session.enrollment_id;
-    const showActions = isEnrolledTab && (session.status === 'scheduled' || session.status === 'completed');
+    // Enrollments carry an enrollment_id; sessions the user created do not.
+    const isEnrollment = Boolean(session.enrollment_id);
+    const showActions = isEnrollment && (session.status === 'scheduled' || session.status === 'completed');
 
     return (
-      <div key={session.enrollment_id || session.session_detail_id} className="session-card">
+      <div key={isEnrollment ? `e-${session.enrollment_id}` : `c-${session.session_detail_id}`} className="session-card">
         <div className="session-header">
           <h3>{session.session_name}</h3>
           <span className={`badge ${badge}`}>{label}</span>
@@ -146,12 +152,12 @@ function MySessionsPage() {
         <div className="session-details">
           <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
           <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-          {isEnrolledTab && <p><strong>Instructor:</strong> {session.instructor_name}</p>}
+          <p><strong>Instructor:</strong> {isEnrollment ? session.instructor_name : 'You'}</p>
           <p><strong>Location:</strong> {roomNames || 'Not assigned'}{location && ` - ${location}`}</p>
           {session.session_description && (
             <p className="my-sessions-description">{session.session_description}</p>
           )}
-          {isEnrolledTab && session.enrolled_at && (
+          {isEnrollment && session.enrolled_at && (
             // enrolled_at is a full timestamp, so parse it as an instant rather than a calendar day.
             <p className="my-sessions-enrolled">
               Enrolled {new Date(session.enrolled_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -196,13 +202,19 @@ function MySessionsPage() {
           <div className="filters-content">
             <div className="filter-row">
               <button
-                className={`filter-btn ${isEnrolledTab ? 'active' : ''}`}
+                className={`filter-btn ${sessionType === 'all' ? 'active' : ''}`}
+                onClick={() => switchTab('all')}
+              >
+                All Sessions ({filterByFaculty(sessions).length + filterByFaculty(createdSessions).length})
+              </button>
+              <button
+                className={`filter-btn ${sessionType === 'enrolled' ? 'active' : ''}`}
                 onClick={() => switchTab('enrolled')}
               >
                 Enrolled ({filterByFaculty(sessions).length})
               </button>
               <button
-                className={`filter-btn ${!isEnrolledTab ? 'active' : ''}`}
+                className={`filter-btn ${sessionType === 'created' ? 'active' : ''}`}
                 onClick={() => switchTab('created')}
               >
                 Created by Me ({filterByFaculty(createdSessions).length})
@@ -235,15 +247,15 @@ function MySessionsPage() {
 
       {tabSessions.length === 0 ? (
         <div className="empty-state">
-          {isEnrolledTab ? (
+          {sessionType === 'created' ? (
+            <p>You haven't created any sessions yet.</p>
+          ) : (
             <>
-              <p>You're not enrolled in any sessions yet.</p>
+              <p>{sessionType === 'all' ? "You don't have any sessions yet." : "You're not enrolled in any sessions yet."}</p>
               <button onClick={() => navigate('/browse')} className="btn-primary">
                 Browse Sessions
               </button>
             </>
-          ) : (
-            <p>You haven't created any sessions yet.</p>
           )}
         </div>
       ) : (
