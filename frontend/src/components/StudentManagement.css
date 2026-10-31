@@ -9,14 +9,6 @@
     transform: translateY(0);
     opacity: 1;
   }
-}
-
-.user-id {
-  color: #6b7280;
-  font-size: 0.9rem;
-  font-weight: 500;
-  font-family: monospace;
-}
 
 .detail-section {
   display: flex;

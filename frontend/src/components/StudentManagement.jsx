@@ -62,8 +62,7 @@ function StudentManagement() {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(student => 
         student.name.toLowerCase().includes(query) ||
-        student.email.toLowerCase().includes(query) ||
-        student.user_id.toLowerCase().includes(query)
+        student.email.toLowerCase().includes(query)
       );
     }
 
@@ -105,10 +104,9 @@ function StudentManagement() {
   }, [students, searchQuery, statusFilter, sortBy, sortOrder]);
 
   const handleExportCSV = () => {
-    const headers = ['Name', 'Student ID', 'Email', 'Enrollments', 'Attendance Rate', 'Feedback Submitted'];
+    const headers = ['Name', 'Email', 'Enrollments', 'Attendance Rate', 'Feedback Submitted'];
     const rows = filteredStudents.map(s => [
       s.name,
-      s.user_id,
       s.email,
       s.total_enrollments,
       `${s.attendance_rate}%`,
@@ -210,7 +208,7 @@ function StudentManagement() {
           <input
             type="text"
             className="search-input"
-            placeholder="Search by name, email, or ID..."
+            placeholder="Search by name or email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -245,7 +243,6 @@ function StudentManagement() {
                 <th onClick={() => handleSortChange('name')} className="sortable">
                   NAME {sortBy === 'name' && (sortOrder === 'asc' ? '▲' : '▼')}
                 </th>
-                <th>STUDENT ID</th>
                 <th>EMAIL</th>
                 <th onClick={() => handleSortChange('enrollments')} className="sortable col-number">
                   ENROLLMENTS {sortBy === 'enrollments' && (sortOrder === 'asc' ? '▲' : '▼')}
@@ -266,7 +263,6 @@ function StudentManagement() {
                 return (
                   <tr key={student.user_id}>
                     <td><strong>{student.name}</strong></td>
-                    <td>{student.user_id}</td>
                     <td>{student.email}</td>
                     <td className="col-number">{student.total_enrollments}</td>
                     <td>
@@ -312,7 +308,6 @@ function StudentManagement() {
             <button className="modal-close" onClick={() => setShowDetails(null)}>Close</button>
             <div className="modal-header">
               <h2>{showDetails.name}</h2>
-              <span className="user-id">{showDetails.user_id}</span>
             </div>
             <div className="modal-body">
               <div className="detail-section">
