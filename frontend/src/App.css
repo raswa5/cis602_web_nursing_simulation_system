@@ -132,7 +132,7 @@ textarea:focus {
 
 .spinner {
   border: 3px solid #f3f3f3;
-  border-top: 3px solid var(--primary-blue);
+  border-top: 3px solid var(--brand-purple);
   border-radius: 50%;
   width: 40px;
   height: 40px;

@@ -1,12 +1,7 @@
 /**
  * Dashboard Page Styles
- * Specific styles for the dashboard (extends GlobalStyles.css)
  */
 
-/* Import global styles - make sure this path is correct in your project */
-/* @import './GlobalStyles.css'; */
-
-/* Override action card styles for proper clickable div behavior */
 .action-card {
   background: var(--white);
   border: 2px solid var(--border-color);
@@ -19,9 +14,9 @@
 }
 
 .action-card:hover {
-  border-color: var(--primary-blue);
+  border-color: var(--brand-purple);
   transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(102, 126, 234, 0.2);
+  box-shadow: 0 8px 16px rgba(73, 48, 110, 0.15);
 }
 
 .action-card:active {
@@ -111,19 +106,19 @@
 }
 
 .status-badge.in-progress {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 .status-badge.scheduled {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--info-bg);
+  color: var(--info-text);
 }
 
 .session-date {
   font-size: 14px;
   font-weight: 500;
-  color: var(--primary-blue);
+  color: var(--brand-purple);
   white-space: nowrap;
 }
 
@@ -147,6 +142,7 @@
   flex: 1;
   min-width: 120px;
   padding: 10px 12px;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   border: none;
@@ -163,10 +159,11 @@
 .btn-start-session-dashboard {
   width: 100%;
   padding: 12px;
-  background: #10b981;
+  background: var(--brand-purple);
   color: white;
   border: none;
   border-radius: 8px;
+  font-family: inherit;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -178,9 +175,8 @@
 }
 
 .btn-start-session-dashboard:hover {
-  background: #059669;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+  background: var(--brand-purple-dark);
+  box-shadow: 0 4px 8px rgba(73, 48, 110, 0.3);
 }
 
 .session-actions .btn-start-session-dashboard {
@@ -188,20 +184,22 @@
   flex: 1;
   padding: 10px 12px;
   font-size: 14px;
-  background: #10b981;
+  background: var(--brand-purple);
 }
 
 .session-actions .btn-start-session-dashboard:hover {
-  background: #059669;
+  background: var(--brand-purple-dark);
 }
 
+/* Gold needs purple text for contrast; white on gold fails WCAG. */
 .btn-complete-session-dashboard {
   width: 100%;
   padding: 12px;
-  background: var(--primary-blue);
-  color: white;
+  background: var(--brand-gold);
+  color: var(--brand-purple);
   border: none;
   border-radius: 8px;
+  font-family: inherit;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -213,9 +211,7 @@
 }
 
 .btn-complete-session-dashboard:hover {
-  background: var(--primary-purple);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(42, 57, 144, 0.3);
+  background: var(--brand-gold-dark);
 }
 
 .session-actions .btn-complete-session-dashboard {
@@ -223,29 +219,31 @@
   flex: 1;
   padding: 10px 12px;
   font-size: 14px;
-  background: var(--primary-blue);
+  background: var(--brand-gold);
+  color: var(--brand-purple);
 }
 
 .session-actions .btn-complete-session-dashboard:hover {
-  background: var(--primary-purple);
+  background: var(--brand-gold-dark);
 }
 
 .session-actions .btn-secondary {
-  background: #6b7280;
-  color: white;
+  background: white;
+  color: var(--brand-purple);
+  border: 2px solid var(--brand-purple);
 }
 
 .session-actions .btn-secondary:hover {
-  background: #4b5563;
+  background: var(--brand-purple-light);
 }
 
 .session-actions .btn-danger-small {
-  background: #f97316;
+  background: var(--danger);
   color: white;
 }
 
 .session-actions .btn-danger-small:hover {
-  background: #ea580c;
+  background: var(--danger-dark);
 }
 
 /* ==================== ATTENDANCE MODAL ==================== */
@@ -321,14 +319,14 @@
 .attendance-instructions {
   margin: 20px 0;
   padding: 12px;
-  background: #f0f9ff;
-  border-left: 4px solid #3b82f6;
+  background: var(--brand-purple-light);
+  border-left: 4px solid var(--brand-purple);
   border-radius: 4px;
 }
 
 .attendance-instructions p {
   margin: 0;
-  color: #1e40af;
+  color: var(--brand-purple);
   font-size: 15px;
 }
 

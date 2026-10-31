@@ -634,7 +634,7 @@ function DashboardPage() {
               <div className="attendance-instructions">
                 <p><strong>Mark attendance for students:</strong></p>
                 {attendanceRecords.length === 0 && (
-                  <p style={{ color: '#e74c3c', fontWeight: 'bold' }}>
+                  <p style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
                     No students enrolled. Please add at least one student to start the session.
                   </p>
                 )}
@@ -716,7 +716,7 @@ function DashboardPage() {
                           <td>
                             <button
                               className="btn-link"
-                              style={{ color: '#e74c3c', cursor: 'pointer', background: 'none', border: 'none', textDecoration: 'underline' }}
+                              style={{ color: 'var(--danger)', cursor: 'pointer', background: 'none', border: 'none', textDecoration: 'underline' }}
                               onClick={() => setAttendanceRecords(prev => prev.filter(p => p !== record))}
                               aria-label={`Remove ${record.student_name} from attendance`}
                             >
