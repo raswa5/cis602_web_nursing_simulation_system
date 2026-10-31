@@ -69,7 +69,7 @@ All ports are bound to `127.0.0.1` on the server. `TZ` (default `America/Chicago
 | `routes/sessionDetails.js` | `/session-details` | list, create, edit, delete scheduled sessions, list a session's enrollments. Rejects room and instructor double-booking. Only the owner can start, revert or complete a session. | staff and session owners |
 | `routes/sessions.js` | `/sessions` | read-only views: calendar, my teaching sessions, all teaching sessions (with feedback counts) | signed-in users |
 | `routes/enrollments.js` | `/enrollments` | my enrollments, available sessions, enroll/unenroll, record attendance, add walk-in attendees | students enroll; instructors/staff record attendance |
-| `routes/feedback.js` | `/feedback` | submit feedback for a completed session, view feedback per session or all, mark as viewed | students submit; instructors and admins read |
+| `routes/feedback.js` | `/feedback` | submit feedback for a completed session, view feedback per session, mark as viewed | students submit; instructors and admins read |
 
 ### Scripts
 
@@ -97,10 +97,10 @@ All ports are bound to `127.0.0.1` on the server. `TZ` (default `America/Chicago
 | `/` | `pages/HomePage` | signed out | Landing page with a Login button. Signed-in users are sent to the Dashboard. |
 | `/login` | `pages/LoginPage` | signed out | Sign in. No sign-up; accounts come from an administrator. Signed-in users are sent to the Dashboard. |
 | `/change-password` | `pages/ChangePasswordPage` | signed in | Required after a temporary password; also reachable from the account menu. |
-| `/dashboard` | `pages/DashboardPage` | all roles | Stat cards and the user's active sessions. Owners start sessions here (attendance pop-up), go back to scheduled, or complete them. |
+| `/dashboard` | `pages/DashboardPage` | all roles | Stat cards, then Happening Now and Coming Up for the user's sessions (admins see all). Owners start (attendance pop-up), go back to scheduled, complete or cancel here. |
 | `/calendar` | `components/SessionCalendar` | all roles | Month/week/day calendar of all sessions, colored by status; click a session for details. |
 | `/browse` | `pages/BrowseSessionsPage` | students | Enroll in open sessions, or schedule a student-schedulable session. |
-| `/my-sessions` | `pages/MySessionsPage` | students | Enrolled and created sessions by status; unenroll; give feedback on completed sessions. |
+| `/my-sessions` | `pages/MySessionsPage` | students | All, enrolled and created sessions by status; unenroll; give feedback on completed sessions; edit or cancel sessions you created. |
 | `/manage-sessions` | `components/SessionManagement` | faculty, admin | Table of scheduled sessions with filters; create, edit, delete; view enrolled students. |
 | `/manage-students` | `components/StudentManagement` | faculty, admin | Student list with enrollments, attendance rate, feedback count and engagement; search, sort, CSV export, details pop-up. |
 | `/session-templates` | `pages/SessionTemplatesPage` | faculty, admin | Template cards with filters; create, edit, delete (delete is admin-only). |
@@ -121,7 +121,7 @@ All ports are bound to `127.0.0.1` on the server. `TZ` (default `America/Chicago
 | `LoadingSpinner` | Loading state: `<LoadingSpinner message="Loading X..." />`. |
 | `LoadError` | Shown when a page's data fails to load, with a Try Again button. |
 | `FeedbackForm` | Pop-up where a student rates (1-5) and comments on a completed session. |
-| `FeedbackView` | Feedback list and average rating for one session or all sessions. |
+| `FeedbackView` | Feedback list and average rating for one session; opening it marks faculty's unread feedback as viewed. |
 
 ### Styles (`frontend/src/styles/`)
 
