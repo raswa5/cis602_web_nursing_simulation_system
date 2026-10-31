@@ -639,11 +639,14 @@
   overflow-y: auto;
 }
 
+/* Only the body scrolls, so the header stays put and the scrollbar never covers the rounded corners. */
 .modal-content {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 560px;
   max-height: 90vh;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--white);
   border-radius: var(--radius-medium);
   box-shadow: var(--shadow-xlarge);
@@ -655,6 +658,7 @@
 
 .modal-header {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
@@ -693,6 +697,9 @@
 }
 
 .modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding: var(--spacing-card);
 }
 

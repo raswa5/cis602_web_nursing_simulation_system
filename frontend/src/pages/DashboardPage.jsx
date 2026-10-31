@@ -58,7 +58,7 @@ function DashboardPage() {
     if (showAttendanceModal) {
       document.addEventListener('keydown', handleEscapeKey);
       // Move focus into the modal for keyboard users.
-      const modalElement = document.querySelector('.modal-content-dashboard');
+      const modalElement = document.querySelector('.attendance-modal');
       if (modalElement) {
         const firstFocusable = modalElement.querySelector('button, [href], input, select, textarea');
         firstFocusable?.focus();
@@ -599,7 +599,7 @@ function DashboardPage() {
 
       {showAttendanceModal && attendanceSession && (
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="attendance-modal-title">
-          <div className="modal-content-dashboard">
+          <div className="modal-content modal-wide attendance-modal">
             <div className="modal-header">
               <h3 id="attendance-modal-title">Start Session & Mark Attendance</h3>
               <button 

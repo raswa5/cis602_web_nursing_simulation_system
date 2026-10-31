@@ -287,7 +287,7 @@ function BrowseSessionsPage() {
               <button className="modal-close" onClick={handleCloseCreateModal}>Close</button>
             </div>
 
-            <form onSubmit={handleCreateSession} className="create-session-form">
+            <form onSubmit={handleCreateSession} className="modal-body">
               <div className="form-group">
                 <label htmlFor="session_id">Session Type *</label>
                 <select
