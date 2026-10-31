@@ -89,36 +89,6 @@
   flex-shrink: 0;
 }
 
-.template-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-small);
-  color: var(--text-medium);
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.template-icon-btn:hover {
-  background: var(--brand-purple-light);
-  color: var(--brand-purple);
-}
-
-.template-icon-btn-delete:hover {
-  background: var(--error-bg);
-  color: var(--danger);
-}
-
-.template-icon-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 .color-picker-grid {
   display: flex;
   flex-wrap: wrap;

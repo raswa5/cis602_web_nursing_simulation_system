@@ -115,7 +115,7 @@ All ports are bound to `127.0.0.1` on the server. `TZ` (default `America/Chicago
 | `Layout` | Wraps every signed-in page with `Navigation`. |
 | `PublicHeader` | Purple header with the MSU logo and app name on the signed-out pages (home and login); links to the home page. |
 | `PublicFooter` | Dark purple footer on the signed-out pages: app name and university. |
-| `Icon` | Small inline SVG icons (arrows, eye, feature icons) so the app needs no icon package. |
+| `Icon` | Small inline SVG icons (arrows, eye, pencil, trash, people, ban, key) so the app needs no icon package. |
 | `Navigation` | Top bar: role-based links and the account menu (initials avatar, change password, sign out). |
 | `ErrorBoundary` | Catches unexpected render errors and shows a recovery screen instead of a blank page. |
 | `LoadingSpinner` | Loading state: `<LoadingSpinner message="Loading X..." />`. |

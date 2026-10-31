@@ -352,50 +352,43 @@
 
 .btn-danger-small:hover { background: var(--error-bg); }
 
-/* Table row actions */
-.btn-action-view,
-.btn-action-edit,
-.btn-action-cancel,
-.btn-action-delete {
-  padding: 6px 12px;
-  border: 1px solid var(--brand-purple);
+/* Row actions: icon-only buttons; each one needs a title and aria-label. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-small);
-  background: var(--white);
-  color: var(--brand-purple);
-  font-size: 13px;
-  font-weight: 500;
+  color: var(--text-medium);
   cursor: pointer;
-  white-space: nowrap;
-  transition: background var(--transition-fast);
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.btn-action-view:hover,
-.btn-action-edit:hover {
+.icon-btn:hover {
   background: var(--brand-purple-light);
+  color: var(--brand-purple);
 }
 
-.btn-action-cancel {
-  border-color: var(--warning-text);
+.icon-btn-warning:hover {
+  background: var(--warning-bg);
   color: var(--warning-text);
 }
 
-.btn-action-cancel:hover {
-  background: var(--warning-bg);
-}
-
-.btn-action-delete {
-  border-color: var(--danger);
+.icon-btn-danger:hover {
+  background: var(--error-bg);
   color: var(--danger);
 }
 
-.btn-action-delete:hover {
-  background: var(--error-bg);
+.icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-.btn-action-view:disabled,
-.btn-action-edit:disabled,
-.btn-action-cancel:disabled,
-.btn-action-delete:disabled {
+.icon-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -453,7 +446,7 @@
 
 .row-actions {
   display: inline-flex;
-  gap: 8px;
+  gap: 4px;
   justify-content: flex-end;
 }
 

@@ -5,6 +5,7 @@ import { getRooms, saveRoom, deleteRoom } from '../services/api';
 import './RoomManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
+import { Pencil, Trash } from './Icon';
 import { ROOM_TYPES, roomTypeLabel } from '../utils/roomTypes';
 
 function RoomManagement() {
@@ -212,18 +213,20 @@ function RoomManagement() {
                   <td className="col-actions">
                     <div className="row-actions">
                       <button
-                        className="btn-action-edit"
+                        className="icon-btn"
                         onClick={() => handleEdit(room)}
-                        title="Edit Room"
+                        title="Edit room"
+                        aria-label={`Edit ${room.room_name}`}
                       >
-                        Edit
+                        <Pencil />
                       </button>
                       <button
-                        className="btn-action-delete"
+                        className="icon-btn icon-btn-danger"
                         onClick={() => handleDelete(room.room_id, room.room_name)}
-                        title="Delete Room"
+                        title="Delete room"
+                        aria-label={`Delete ${room.room_name}`}
                       >
-                        Delete
+                        <Trash />
                       </button>
                     </div>
                   </td>

@@ -5,6 +5,7 @@ import { getAllUsers, saveUser, deleteUser, bulkCreateUsers, resetUserPassword }
 import './UserManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
+import { Pencil, Trash, Key } from './Icon';
 
 const MAX_BULK_USERS = 500;
 const BULK_ROLES = ['student', 'faculty'];
@@ -346,25 +347,28 @@ function UserManagement() {
                   <td className="col-actions">
                     <div className="row-actions">
                       <button
-                        className="btn-action-edit"
+                        className="icon-btn"
                         onClick={() => handleEdit(user)}
-                        title="Edit User"
+                        title="Edit user"
+                        aria-label={`Edit ${user.name}`}
                       >
-                        Edit
+                        <Pencil />
                       </button>
                       <button
-                        className="btn-action-edit"
+                        className="icon-btn"
                         onClick={() => handleResetPassword(user)}
                         title="Send new temporary password"
+                        aria-label={`Reset password for ${user.name}`}
                       >
-                        Reset password
+                        <Key />
                       </button>
                       <button
-                        className="btn-action-delete"
+                        className="icon-btn icon-btn-danger"
                         onClick={() => handleDelete(user.user_id, user.name)}
-                        title="Delete User"
+                        title="Delete user"
+                        aria-label={`Delete ${user.name}`}
                       >
-                        Delete
+                        <Trash />
                       </button>
                     </div>
                   </td>

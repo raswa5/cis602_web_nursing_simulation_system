@@ -3,9 +3,11 @@ import { getSessionDetails, deleteSessionDetail, getSessionDetailEnrollments, ge
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
+import { Pencil, Trash, People, Ban } from './Icon';
 import toast from 'react-hot-toast';
 import './SessionManagement.css';
 import { formatDate, formatTime } from '../utils/dateTime';
+import { ROOM_TYPES, roomTypeLabel } from '../utils/roomTypes';
 
 function SessionManagement() {
   const [sessions, setSessions] = useState([]);
@@ -29,17 +31,8 @@ function SessionManagement() {
     max_students: 12,
     status: 'scheduled'
   });
-  const [selectedRooms, setSelectedRooms] = useState({
-    sim_lab: '',
-    debrief_room: '',
-    med_room: '',
-    control_room: ''
-  });
-  const [roomSelection, setRoomSelection] = useState({
-    needDebrief: false,
-    needMed: false,
-    needControl: false
-  });
+  const [selectedRooms, setSelectedRooms] = useState({});
+  const [extraRoomTypes, setExtraRoomTypes] = useState([]);
   const [sessionTemplates, setSessionTemplates] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [rooms, setRooms] = useState([]);
@@ -165,17 +158,8 @@ function SessionManagement() {
       max_students: 12,
       status: 'scheduled'
     });
-    setSelectedRooms({
-      sim_lab: '',
-      debrief_room: '',
-      med_room: '',
-      control_room: ''
-    });
-    setRoomSelection({
-      needDebrief: false,
-      needMed: false,
-      needControl: false
-    });
+    setSelectedRooms({});
+    setExtraRoomTypes([]);
     setSelectedTemplate(null);
     setShowModal(true);
   };
@@ -193,18 +177,12 @@ function SessionManagement() {
       status: session.status || 'scheduled'
     });
 
-    if (session.rooms && Array.isArray(session.rooms)) {
-      const roomsByPurpose = {};
-      session.rooms.forEach(room => {
-        roomsByPurpose[room.room_purpose] = room.room_id;
-      });
-      setSelectedRooms(roomsByPurpose);
-      setRoomSelection({
-        needDebrief: !!roomsByPurpose.debrief_room,
-        needMed: !!roomsByPurpose.med_room,
-        needControl: !!roomsByPurpose.control_room
-      });
-    }
+    const roomsByPurpose = {};
+    (session.rooms || []).forEach(room => {
+      roomsByPurpose[room.room_purpose] = room.room_id;
+    });
+    setSelectedRooms(roomsByPurpose);
+    setExtraRoomTypes(Object.keys(roomsByPurpose));
     setShowModal(true);
   };
 
@@ -236,6 +214,8 @@ function SessionManagement() {
     }));
     
     setSelectedTemplate(template);
+    setSelectedRooms({});
+    setExtraRoomTypes([]);
   };
 
   const handleRoomChange = (purpose, roomId) => {
@@ -245,28 +225,24 @@ function SessionManagement() {
     }));
   };
 
-  const handleRoomSelectionChange = (type, value) => {
-    setRoomSelection(prev => ({
-      ...prev,
-      [type]: value
-    }));
-    
-    if (!value) {
-      if (type === 'needDebrief') {
-        setRoomSelection(prev => ({ ...prev, needMed: false, needControl: false }));
-        setSelectedRooms(prev => ({ ...prev, debrief_room: '', med_room: '', control_room: '' }));
-      } else if (type === 'needMed') {
-        setRoomSelection(prev => ({ ...prev, needControl: false }));
-        setSelectedRooms(prev => ({ ...prev, med_room: '', control_room: '' }));
-      } else if (type === 'needControl') {
-        setSelectedRooms(prev => ({ ...prev, control_room: '' }));
-      }
+  const handleExtraRoomToggle = (type, checked) => {
+    setExtraRoomTypes(prev => (checked ? [...prev, type] : prev.filter(t => t !== type)));
+    if (!checked) {
+      setSelectedRooms(({ [type]: _removed, ...rest }) => rest);
     }
   };
 
   const getRoomsByType = (type) => {
     return rooms.filter(room => room.room_type === type);
   };
+
+  // Derived from the form's template id (not selectedTemplate) so it also works when editing.
+  const currentTemplate = sessionTemplates.find(t => t.session_id === Number(formData.session_id));
+  const templateRoomTypes = (currentTemplate?.required_room_types || '').split(',').filter(Boolean);
+  const requiredRoomTypes = templateRoomTypes.length ? templateRoomTypes : ['sim_lab'];
+  const mainRoomType = requiredRoomTypes[0];
+  const optionalRoomTypes = ROOM_TYPES.filter(t => t.value !== 'other' && !requiredRoomTypes.includes(t.value));
+  const chosenExtraTypes = extraRoomTypes.filter(t => !requiredRoomTypes.includes(t));
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -312,52 +288,31 @@ function SessionManagement() {
         return;
       }
 
-      if (!selectedRooms.sim_lab) {
-        setFormError('Sim Lab room is required');
+      const missingRequired = requiredRoomTypes.find(type => !selectedRooms[type]);
+      if (missingRequired) {
+        setFormError(`Please select a ${roomTypeLabel(missingRequired)}`);
         setFormLoading(false);
         return;
       }
 
-      const simLab = rooms.find(r => r.room_id === parseInt(selectedRooms.sim_lab));
-      if (simLab && Number(formData.max_students) > simLab.capacity) {
-        setFormError(`${simLab.room_name} holds ${simLab.capacity} students. Lower Max Students or choose a larger lab.`);
+      const mainRoom = rooms.find(r => r.room_id === parseInt(selectedRooms[mainRoomType]));
+      if (mainRoom && Number(formData.max_students) > mainRoom.capacity) {
+        setFormError(`${mainRoom.room_name} holds ${mainRoom.capacity} students. Lower Max Students or choose a larger room.`);
         setFormLoading(false);
         return;
       }
 
-      if (roomSelection.needDebrief && !selectedRooms.debrief_room) {
-        setFormError('Please select a Debrief Room or uncheck the option');
+      const missingExtra = chosenExtraTypes.find(type => !selectedRooms[type]);
+      if (missingExtra) {
+        setFormError(`Please select a ${roomTypeLabel(missingExtra)} or uncheck it`);
         setFormLoading(false);
         return;
       }
 
-      if (roomSelection.needMed && !selectedRooms.med_room) {
-        setFormError('Please select a Medication Room or uncheck the option');
-        setFormLoading(false);
-        return;
-      }
-
-      if (roomSelection.needControl && !selectedRooms.control_room) {
-        setFormError('Please select a Control Room or uncheck the option');
-        setFormLoading(false);
-        return;
-      }
-
-      const roomsArray = [
-        { room_id: parseInt(selectedRooms.sim_lab), room_purpose: 'sim_lab' }
-      ];
-
-      if (roomSelection.needDebrief && selectedRooms.debrief_room) {
-        roomsArray.push({ room_id: parseInt(selectedRooms.debrief_room), room_purpose: 'debrief_room' });
-      }
-
-      if (roomSelection.needMed && selectedRooms.med_room) {
-        roomsArray.push({ room_id: parseInt(selectedRooms.med_room), room_purpose: 'med_room' });
-      }
-
-      if (roomSelection.needControl && selectedRooms.control_room) {
-        roomsArray.push({ room_id: parseInt(selectedRooms.control_room), room_purpose: 'control_room' });
-      }
+      const roomsArray = [...requiredRoomTypes, ...chosenExtraTypes].map(type => ({
+        room_id: parseInt(selectedRooms[type]),
+        room_purpose: type
+      }));
 
       const submissionData = {
         ...formData,
@@ -583,23 +538,25 @@ function SessionManagement() {
                               (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
                               (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (
                               <button
-                                className="btn-action-view"
+                                className="icon-btn"
                                 onClick={() => handleViewEnrollments(session)}
                                 title="View enrolled students"
+                                aria-label={`View students enrolled in ${session.session_name}`}
                                 disabled={enrollmentsLoading}
                               >
-                                Students
+                                <People />
                               </button>
                             )}
                             {(userProfile?.role === 'admin' ||
                               (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
                               (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (
                               <button
-                                className="btn-action-edit"
+                                className="icon-btn"
                                 onClick={() => handleEdit(session)}
                                 title="Edit session"
+                                aria-label={`Edit ${session.session_name}`}
                               >
-                                Edit
+                                <Pencil />
                               </button>
                             )}
                             {(userProfile?.role === 'faculty' ||
@@ -607,20 +564,22 @@ function SessionManagement() {
                               session.instructor_name === userProfile.name &&
                               (session.status === 'scheduled' || session.status === 'in-progress') && (
                               <button
-                                className="btn-action-cancel"
+                                className="icon-btn icon-btn-warning"
                                 onClick={() => handleCancel(session.session_detail_id)}
                                 title="Cancel session"
+                                aria-label={`Cancel ${session.session_name}`}
                               >
-                                Cancel
+                                <Ban />
                               </button>
                             )}
                             {userProfile?.role === 'admin' && (
                               <button
-                                className="btn-action-delete"
+                                className="icon-btn icon-btn-danger"
                                 onClick={() => handleDelete(session.session_detail_id)}
                                 title="Delete session"
+                                aria-label={`Delete ${session.session_name}`}
                               >
-                                Delete
+                                <Trash />
                               </button>
                             )}
                           </div>
@@ -717,102 +676,44 @@ function SessionManagement() {
                   </div>
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="sim_lab">Simulation Lab *</label>
-                  <select
-                    id="sim_lab"
-                    name="sim_lab"
-                    value={selectedRooms.sim_lab}
-                    onChange={(e) => handleRoomChange('sim_lab', e.target.value)}
-                    required
-                  >
-                    <option value="">Select a Sim Lab...</option>
-                    {getRoomsByType('sim_lab').map(room => (
-                      <option key={room.room_id} value={room.room_id}>
-                        {room.room_name} (Capacity: {room.capacity})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label className="checkbox-option">
-                    <input
-                      type="checkbox"
-                      checked={roomSelection.needDebrief}
-                      onChange={(e) => handleRoomSelectionChange('needDebrief', e.target.checked)}
-                    />
-                    <span>Needs a debrief room</span>
-                  </label>
-                  {roomSelection.needDebrief && (
+                {[...requiredRoomTypes, ...chosenExtraTypes].map((type, index) => (
+                  <div className="form-group" key={type}>
+                    <label htmlFor={`room_${type}`}>
+                      {roomTypeLabel(type)}{index < requiredRoomTypes.length ? ' *' : ''}
+                    </label>
                     <select
-                      value={selectedRooms.debrief_room}
-                      onChange={(e) => handleRoomChange('debrief_room', e.target.value)}
-                      style={{ marginTop: '0.5rem' }}
+                      id={`room_${type}`}
+                      value={selectedRooms[type] || ''}
+                      onChange={(e) => handleRoomChange(type, e.target.value)}
+                      required={index < requiredRoomTypes.length}
                     >
-                      <option value="">Select a Debrief Room...</option>
-                      {getRoomsByType('debrief_room').map(room => (
+                      <option value="">
+                        {getRoomsByType(type).length ? `Select a ${roomTypeLabel(type)}...` : `No ${roomTypeLabel(type)} rooms exist yet`}
+                      </option>
+                      {getRoomsByType(type).map(room => (
                         <option key={room.room_id} value={room.room_id}>
                           {room.room_name} (Capacity: {room.capacity})
                         </option>
                       ))}
                     </select>
-                  )}
+                  </div>
+                ))}
+
+                <div className="form-group">
+                  <label>Additional rooms</label>
+                  <div className="checkbox-list">
+                    {optionalRoomTypes.map(({ value, label }) => (
+                      <label className="checkbox-option" key={value}>
+                        <input
+                          type="checkbox"
+                          checked={chosenExtraTypes.includes(value)}
+                          onChange={(e) => handleExtraRoomToggle(value, e.target.checked)}
+                        />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-
-                {roomSelection.needDebrief && (
-                  <div className="form-group">
-                    <label className="checkbox-option">
-                      <input
-                        type="checkbox"
-                        checked={roomSelection.needMed}
-                        onChange={(e) => handleRoomSelectionChange('needMed', e.target.checked)}
-                      />
-                      <span>Needs a medication room</span>
-                    </label>
-                    {roomSelection.needMed && (
-                      <select
-                        value={selectedRooms.med_room}
-                        onChange={(e) => handleRoomChange('med_room', e.target.value)}
-                        style={{ marginTop: '0.5rem' }}
-                      >
-                        <option value="">Select a Medication Room...</option>
-                        {getRoomsByType('med_room').map(room => (
-                          <option key={room.room_id} value={room.room_id}>
-                            {room.room_name} (Capacity: {room.capacity})
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-                )}
-
-                {roomSelection.needMed && (
-                  <div className="form-group">
-                    <label className="checkbox-option">
-                      <input
-                        type="checkbox"
-                        checked={roomSelection.needControl}
-                        onChange={(e) => handleRoomSelectionChange('needControl', e.target.checked)}
-                      />
-                      <span>Needs a control room</span>
-                    </label>
-                    {roomSelection.needControl && (
-                      <select
-                        value={selectedRooms.control_room}
-                        onChange={(e) => handleRoomChange('control_room', e.target.value)}
-                        style={{ marginTop: '0.5rem' }}
-                      >
-                        <option value="">Select a Control Room...</option>
-                        {getRoomsByType('control_room').map(room => (
-                          <option key={room.room_id} value={room.room_id}>
-                            {room.room_name} (Capacity: {room.capacity})
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-                )}
 
                 <div className="form-row">
                   {userProfile?.role === 'faculty' ? (

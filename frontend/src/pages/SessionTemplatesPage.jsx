@@ -249,7 +249,7 @@ function SessionTemplatesPage() {
 
                 <div className="template-actions">
                   <button
-                    className="template-icon-btn"
+                    className="icon-btn"
                     onClick={() => handleEdit(template)}
                     title="Edit template"
                     aria-label={`Edit ${template.name}`}
@@ -258,7 +258,7 @@ function SessionTemplatesPage() {
                   </button>
                   {userProfile?.role === 'admin' && (
                     <button
-                      className="template-icon-btn template-icon-btn-delete"
+                      className="icon-btn icon-btn-danger"
                       onClick={() => handleDelete(template)}
                       title="Delete template"
                       aria-label={`Delete ${template.name}`}

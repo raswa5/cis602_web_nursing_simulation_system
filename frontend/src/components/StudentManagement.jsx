@@ -5,6 +5,7 @@ import { getStudentStatistics } from '../services/api';
 import './StudentManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
+import { Eye } from './Icon';
 
 function StudentManagement() {
   const { currentUser } = useAuth();
@@ -262,11 +263,12 @@ function StudentManagement() {
                     </td>
                     <td className="col-actions">
                       <button
-                        className="btn-action-view"
+                        className="icon-btn"
                         onClick={() => setShowDetails(student)}
-                        title="View Student Details"
+                        title="View student details"
+                        aria-label={`View details for ${student.name}`}
                       >
-                        View
+                        <Eye />
                       </button>
                     </td>
                   </tr>
