@@ -327,7 +327,7 @@ function UserManagement() {
 
       <div className="content-card">
         <div className="table-container">
-            <table className="data-table" style={{ tableLayout: 'fixed' }}>
+            <table className="data-table users-table" style={{ tableLayout: 'fixed' }}>
               <thead>
                 <tr>
                   <th className="col-name">Name</th>
@@ -419,7 +419,7 @@ function UserManagement() {
                   disabled={editingUser} // email is the login identifier and is immutable
                 />
                 {editingUser && (
-                  <small style={{color: '#666'}}>Email cannot be changed after account creation</small>
+                  <small>Email cannot be changed after account creation</small>
                 )}
               </div>
 

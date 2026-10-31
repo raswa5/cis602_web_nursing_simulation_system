@@ -1,44 +1,8 @@
-/**
- * Dashboard Page Styles
- */
 
-.action-card {
-  background: var(--white);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-medium);
-  padding: var(--spacing-card);
-  text-align: center;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  user-select: none;
-}
-
-.action-card:hover {
-  border-color: var(--brand-purple);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(73, 48, 110, 0.15);
-}
-
-.action-card:active {
-  transform: translateY(-2px);
-}
 
 .action-icon {
   font-size: 48px;
   margin-bottom: 15px;
-}
-
-.action-title {
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--text-dark);
-  margin-bottom: 8px;
-}
-
-.action-description {
-  font-size: var(--font-size-small);
-  color: var(--text-light);
-  line-height: 1.5;
 }
 
 /* ==================== SCHEDULED SESSIONS SECTION ==================== */
@@ -53,92 +17,12 @@
   margin-bottom: 20px;
 }
 
-.sessions-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 20px;
-}
-
-.session-card {
-  background: white;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 20px;
-  transition: all 0.2s;
-}
-
-.session-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-}
-
-.session-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 15px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.session-header h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-dark);
-  flex: 1;
-}
-
 .session-status-group {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-direction: column;
   align-items: flex-end;
-}
-
-
-
-
-.session-date {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--brand-purple);
-  white-space: nowrap;
-}
-
-.session-details {
-  margin-bottom: 15px;
-}
-
-.session-details p {
-  margin: 8px 0;
-  font-size: 14px;
-  color: var(--text-medium);
-}
-
-.session-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.session-actions button {
-  flex: 1;
-  min-width: 120px;
-  padding: 10px 12px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: white;
 }
 
 .btn-start-session-dashboard {
@@ -212,42 +96,6 @@
   background: var(--brand-gold-dark);
 }
 
-.session-actions .btn-secondary {
-  background: white;
-  color: var(--brand-purple);
-  border: 2px solid var(--brand-purple);
-}
-
-.session-actions .btn-secondary:hover {
-  background: var(--brand-purple-light);
-}
-
-.session-actions .btn-danger-small {
-  background: var(--danger);
-  color: white;
-}
-
-.session-actions .btn-danger-small:hover {
-  background: var(--danger-dark);
-}
-
-/* ==================== ATTENDANCE MODAL ==================== */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  z-index: 1000;
-  padding: 20px;
-  box-sizing: border-box;
-  overflow-y: auto;
-}
-
 .modal-content-dashboard {
   background: white;
   border-radius: 12px;
@@ -259,124 +107,4 @@
   display: flex;
   flex-direction: column;
   margin: 20px auto;
-}
-
-.modal-header {
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.modal-header h3 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-dark);
-}
-
-.modal-body {
-  padding: 24px;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.session-info {
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.session-info h4 {
-  margin: 0 0 10px 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-dark);
-}
-
-.session-info p {
-  margin: 5px 0;
-  color: var(--text-medium);
-  font-size: 14px;
-}
-
-.attendance-instructions {
-  margin: 20px 0;
-  padding: 12px;
-  background: var(--brand-purple-light);
-  border-left: 4px solid var(--brand-purple);
-  border-radius: 4px;
-}
-
-.attendance-instructions p {
-  margin: 0;
-  color: var(--brand-purple);
-  font-size: 15px;
-}
-
-.attendance-list {
-  margin: 20px 0;
-}
-
-.attendance-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.attendance-table th,
-.attendance-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.attendance-table th {
-  background: var(--bg-light);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--text-dark);
-}
-
-.attendance-table td {
-  font-size: 14px;
-  color: var(--text-medium);
-}
-
-.attendance-options {
-  display: flex;
-  gap: 20px;
-}
-
-.attendance-radio {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.attendance-radio input[type="radio"] {
-  margin-right: 6px;
-  cursor: pointer;
-}
-
-.radio-label {
-  font-weight: 500;
-  font-size: 14px;
-}
-
-.radio-label.present {
-  color: #059669;
-}
-
-.radio-label.absent {
-  color: #dc2626;
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-color);
-  margin-top: 20px;
 }

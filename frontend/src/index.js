@@ -6,8 +6,10 @@ import '@fontsource/kanit/500.css';
 import '@fontsource/kanit/600.css';
 import '@fontsource/roboto-slab/500.css';
 import '@fontsource/roboto-slab/700.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/components.css';
 import './supertokens';
-import './index.css';
 import App from './App';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

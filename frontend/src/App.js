@@ -10,7 +10,6 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import BrowseSessionsPage from './pages/BrowseSessionsPage';
 import MySessionsPage from './pages/MySessionsPage';
-import AdminPage from './pages/AdminPage';
 import FeedbackPage from './pages/FeedbackPage';
 import RegistrationSuccess from './pages/RegistrationSuccess';
 import ChangePasswordPage from './pages/ChangePasswordPage';
@@ -22,9 +21,6 @@ import UserManagement from './components/UserManagement';
 import RoomManagement from './components/RoomManagement';
 import StudentManagement from './components/StudentManagement';
 import SessionTemplatesPage from './pages/SessionTemplatesPage';
-
-import './pages/Globalstyles.css';
-import './App.css';
 
 // Checks authentication only; a requireRole prop is ignored, so roles must be enforced server-side.
 function ProtectedRoute({ children }) {
@@ -214,16 +210,7 @@ function App() {
             }
           />
 
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <AdminPage />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

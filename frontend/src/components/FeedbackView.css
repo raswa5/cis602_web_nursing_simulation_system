@@ -142,14 +142,6 @@
   font-size: 1rem;
 }
 
-.session-details {
-  margin-top: 8px;
-  padding: 12px;
-  background: #f8fafc;
-  border-radius: 6px;
-  border: 1px solid #e5e7eb;
-}
-
 .session-info-row {
   display: flex;
   margin-bottom: 4px;

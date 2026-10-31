@@ -4,7 +4,6 @@
  */
 
 /* Import global styles - make sure this path is correct in your project */
-/* @import './GlobalStyles.css'; */
 
 .registration-success-page {
   min-height: 100vh;
@@ -95,12 +94,6 @@
 .contact-email {
   color: var(--primary-blue) !important;
   font-size: 16px;
-}
-
-.action-buttons {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 2px solid #e5e7eb;
 }
 
 .footer-note {

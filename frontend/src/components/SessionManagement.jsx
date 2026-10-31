@@ -657,7 +657,7 @@ function SessionManagement() {
                     ))}
                   </select>
                   {selectedTemplate && (
-                    <small style={{ color: '#666', marginTop: '0.25rem', display: 'block' }}>
+                    <small>
                       {selectedTemplate.description}
                     </small>
                   )}
@@ -809,7 +809,6 @@ function SessionManagement() {
                         name="instructor_name"
                         value={formData.instructor_name}
                         readOnly
-                        style={{ backgroundColor: '#f5f5f5', cursor: 'not-allowed' }}
                         title="You are automatically assigned as the instructor"
                       />
                     </div>
@@ -911,7 +910,7 @@ function SessionManagement() {
                 
                 <div className="enrollments-list">
                   {selectedSessionEnrollments.enrollments && selectedSessionEnrollments.enrollments.length > 0 ? (
-                    <div className="students-table">
+                    <div className="enrollment-students-table">
                       <table>
                         <thead>
                           <tr>

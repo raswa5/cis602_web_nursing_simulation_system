@@ -18,7 +18,7 @@ function HomePage() {
   return (
     <div className="home-page">
       <nav className="home-nav">
-        <div className="nav-brand"><img src="/favicon.ico" alt="Nursing Simulation System" style={{width: '20px', height: '20px', marginRight: '6px'}} /> Nursing Simulation System</div>
+        <div className="home-brand"><img src="/favicon.ico" alt="Nursing Simulation System" style={{width: '20px', height: '20px', marginRight: '6px'}} /> Nursing Simulation System</div>
         <div className="nav-links">
           {isAuthenticated ? (
             <button onClick={() => navigate('/dashboard')} className="btn-nav-primary">

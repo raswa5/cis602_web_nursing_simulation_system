@@ -329,7 +329,7 @@ function SessionForm({ session, onSuccess, onCancel }) {
               ))}
             </select>
             {selectedTemplate && (
-              <small style={{ color: '#666', marginTop: '0.25rem', display: 'block' }}>
+              <small>
                 {selectedTemplate.description}
               </small>
             )}
@@ -482,7 +482,6 @@ function SessionForm({ session, onSuccess, onCancel }) {
                   name="instructor_name"
                   value={formData.instructor_name}
                   readOnly
-                  style={{ backgroundColor: '#f5f5f5', cursor: 'not-allowed' }}
                   title="You are automatically assigned as the instructor"
                 />
               </div>

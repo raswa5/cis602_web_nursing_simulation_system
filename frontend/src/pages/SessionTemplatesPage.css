@@ -4,108 +4,16 @@
   justify-content: flex-end;
 }
 
-/* ==================== PAGE HEADER ==================== */
-
-.page-header {
-  background: white;
-  border-radius: 12px;
-  padding: 30px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.page-header h1 {
-  margin: 0 0 8px 0;
-  color: var(--primary-blue);
-  font-size: 28px;
-  font-weight: 600;
-}
-
-.page-header p {
-  margin: 0;
-  color: var(--text-light);
-  font-size: 16px;
-}
-
-/* ==================== FILTERS BOX ==================== */
-
-.filters-box {
-  margin-bottom: 24px;
-  padding: 16px;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.filters-wrapper {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-}
-
-.filters-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.filters-wrapper .btn-primary {
-  flex-shrink: 0;
-  white-space: nowrap;
-  margin-top: 0;
-}
-
-/* ==================== FILTER ROW ==================== */
-
-.filter-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.filters-box > .filter-row {
-  padding-left: 16px;
-  padding-right: 0;
-  margin-top: 0;
-}
-
 .filters-section {
   margin-bottom: 2rem;
 }
 
-.filter-group {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
 
-.filter-group h3 {
-  margin: 0 0 15px 0;
-  color: #2d3748;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
 
 .category-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-
-
-
-
-.empty-state {
-  text-align: center;
-  padding: 3rem;
-  color: #6b7280;
 }
 
 .templates-grid {
@@ -144,19 +52,6 @@
   flex-wrap: wrap;
 }
 
-.badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: white;
-}
-
-.badge-info {
-  background-color: #10b981;
-}
-
 .template-details {
   margin-bottom: 1rem;
 }
@@ -177,44 +72,6 @@
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid #e5e7eb;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.form-group label {
-  font-weight: 600;
-  margin-bottom: 0.4rem;
-  color: #374151;
-  font-size: 0.8rem;
-}
-
-.form-group input[type="text"],
-.form-group input[type="number"],
-.form-group textarea,
-.form-group select {
-  padding: 0.5rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  transition: border-color 0.2s;
-}
-
-.form-group input[type="text"]:focus,
-.form-group input[type="number"]:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .color-picker-grid {
@@ -255,12 +112,6 @@
   transform: scale(1.1);
 }
 
-.form-group small {
-  margin-top: 0.2rem;
-  font-size: 0.7rem;
-  color: #6b7280;
-}
-
 .checkbox-group label {
   display: flex;
   align-items: center;
@@ -296,46 +147,6 @@
   cursor: pointer;
 }
 
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  padding: 1rem;
-}
-
-.modal-content {
-  background: white;
-  border-radius: 12px;
-  max-width: 650px;
-  width: 100%;
-  max-height: 95vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e5e7eb;
-  flex-shrink: 0;
-}
-
-.modal-header h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  color: #1f2937;
-}
-
 .template-form {
   padding: 1rem 1.5rem;
   display: flex;
@@ -345,24 +156,9 @@
   flex: 1;
 }
 
-.modal-actions {
-  display: flex;
-  gap: 1rem;
-  justify-content: flex-end;
-  margin-top: 0.75rem;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid #e5e7eb;
-  flex-shrink: 0;
-  background: white;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
   .templates-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .form-row {
     grid-template-columns: 1fr;
   }
 

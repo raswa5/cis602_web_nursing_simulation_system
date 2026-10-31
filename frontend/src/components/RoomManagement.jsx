@@ -249,7 +249,7 @@ function RoomManagement() {
 
       <div className="content-card">
         <div className="table-container">
-          <table className="data-table" style={{ tableLayout: 'fixed' }}>
+          <table className="data-table rooms-table" style={{ tableLayout: 'fixed' }}>
             <thead>
               <tr>
                 <th className="col-room-name">Room Name</th>

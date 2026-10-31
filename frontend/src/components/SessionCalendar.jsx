@@ -53,16 +53,15 @@ function SessionCalendar() {
     fetchSessions();
   }, [fetchSessions]);
 
-  // Keep in sync with the legend colors rendered below.
-  const getColorByStatus = (status) => {
-    const colors = {
-      'scheduled': '#3788d8',
-      'in-progress': '#f59e0b',
-      'completed': '#10b981',
-      'cancelled': '#ef4444'
-    };
-    return colors[status] || '#6b7280';
+  // Same variables drive the event colors and the legend, so they cannot drift apart.
+  const STATUS_COLORS = {
+    scheduled: { label: 'Scheduled', color: 'var(--status-scheduled)' },
+    'in-progress': { label: 'In Progress', color: 'var(--status-in-progress)' },
+    completed: { label: 'Completed', color: 'var(--status-completed)' },
+    cancelled: { label: 'Cancelled', color: 'var(--status-cancelled)' }
   };
+
+  const getColorByStatus = (status) => STATUS_COLORS[status]?.color || 'var(--text-light)';
 
   const handleEventClick = (info) => {
     const session = {
@@ -120,22 +119,12 @@ function SessionCalendar() {
       </div>
 
       <div className="calendar-legend">
-        <span className="legend-item">
-          <span className="legend-dot" style={{ backgroundColor: '#3788d8' }}></span>
-          Scheduled
-        </span>
-        <span className="legend-item">
-          <span className="legend-dot" style={{ backgroundColor: '#f59e0b' }}></span>
-          In Progress
-        </span>
-        <span className="legend-item">
-          <span className="legend-dot" style={{ backgroundColor: '#10b981' }}></span>
-          Completed
-        </span>
-        <span className="legend-item">
-          <span className="legend-dot" style={{ backgroundColor: '#ef4444' }}></span>
-          Cancelled
-        </span>
+        {Object.entries(STATUS_COLORS).map(([status, { label, color }]) => (
+          <span className="legend-item" key={status}>
+            <span className="legend-dot" style={{ backgroundColor: color }}></span>
+            {label}
+          </span>
+        ))}
       </div>
 
       <div className="content-card">
