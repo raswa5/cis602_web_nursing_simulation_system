@@ -53,13 +53,22 @@
   line-height: 1.4;
 }
 
-.template-meta {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  gap: 16px;
-  margin: 0 0 16px;
-  padding: 12px 0 0;
+.template-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
   border-top: 1px solid var(--border-color);
+}
+
+.template-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  min-width: 0;
 }
 
 .template-meta dt {
@@ -76,8 +85,38 @@
 
 .template-actions {
   display: flex;
-  gap: 8px;
-  margin-top: auto;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.template-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  color: var(--text-medium);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.template-icon-btn:hover {
+  background: var(--brand-purple-light);
+  color: var(--brand-purple);
+}
+
+.template-icon-btn-delete:hover {
+  background: var(--error-bg);
+  color: var(--danger);
+}
+
+.template-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .color-picker-grid {
@@ -122,13 +161,5 @@
 @media (max-width: 768px) {
   .templates-grid {
     grid-template-columns: 1fr;
-  }
-
-  .template-actions {
-    flex-direction: column;
-  }
-
-  .template-actions button {
-    width: 100%;
   }
 }

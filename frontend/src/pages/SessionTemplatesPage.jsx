@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getSessionTemplates, createSessionTemplate, updateSessionTemplate, deleteSessionTemplate } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LoadError from '../components/LoadError';
+import { Pencil, Trash } from '../components/Icon';
 import { ROOM_TYPES, roomTypeLabels } from '../utils/roomTypes';
 import './SessionTemplatesPage.css';
 
@@ -239,21 +240,33 @@ function SessionTemplatesPage() {
               
               <p className="template-description">{template.description || 'No description'}</p>
 
-              <dl className="template-meta">
-                <div><dt>Duration</dt><dd>{template.typical_duration} min</dd></div>
-                <div><dt>Max students</dt><dd>{template.recommended_max_students}</dd></div>
-                <div><dt>Rooms</dt><dd>{roomTypeLabels(template.required_room_types) || 'None'}</dd></div>
-              </dl>
+              <div className="template-footer">
+                <dl className="template-meta">
+                  <div><dt>Duration</dt><dd>{template.typical_duration} min</dd></div>
+                  <div><dt>Max students</dt><dd>{template.recommended_max_students}</dd></div>
+                  <div><dt>Rooms</dt><dd>{roomTypeLabels(template.required_room_types) || 'None'}</dd></div>
+                </dl>
 
-              <div className="template-actions">
-                <button className="btn-action-edit" onClick={() => handleEdit(template)}>
-                  Edit
-                </button>
-                {userProfile?.role === 'admin' && (
-                  <button className="btn-action-delete" onClick={() => handleDelete(template)}>
-                    Delete
+                <div className="template-actions">
+                  <button
+                    className="template-icon-btn"
+                    onClick={() => handleEdit(template)}
+                    title="Edit template"
+                    aria-label={`Edit ${template.name}`}
+                  >
+                    <Pencil />
                   </button>
-                )}
+                  {userProfile?.role === 'admin' && (
+                    <button
+                      className="template-icon-btn template-icon-btn-delete"
+                      onClick={() => handleDelete(template)}
+                      title="Delete template"
+                      aria-label={`Delete ${template.name}`}
+                    >
+                      <Trash />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ))}
