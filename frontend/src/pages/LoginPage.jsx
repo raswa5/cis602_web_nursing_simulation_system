@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import PublicHeader from '../components/PublicHeader';
 import './LoginPage.css';
@@ -97,6 +97,7 @@ function LoginPage() {
           <p>Forgot your password? Ask an administrator to send you a new one.</p>
         </div>
       </div>
+      <Link to="/" className="login-back-link">Back to home</Link>
       </main>
     </div>
   );

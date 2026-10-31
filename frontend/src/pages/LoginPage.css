@@ -8,9 +8,22 @@
 .login-main {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 16px;
   padding: 40px 20px;
+}
+
+.login-back-link {
+  color: var(--brand-purple);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-back-link:hover {
+  text-decoration: underline;
 }
 
 .login-container {
