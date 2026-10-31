@@ -2,6 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { getSessionFeedback, getAllFeedback, markFeedbackViewed } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import './FeedbackView.css';
+import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   const { currentUser, userProfile } = useAuth();
@@ -71,9 +74,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
     }
   }, [userProfile, sessionId, loadFeedback]);
 
-  const renderStars = (rating) => {
-    return '⭐'.repeat(rating) + '☆'.repeat(5 - rating);
-  };
+  const renderStars = (rating) => `${rating} / 5`;
 
   const getAverageRating = () => {
     if (feedback.length === 0) return 0;
@@ -84,30 +85,26 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
   if (loading) {
     return (
       <div className="feedback-loading">
-        <p>Loading feedback...</p>
+        <LoadingSpinner message="Loading feedback..." />
       </div>
     );
   }
 
   if (error) {
-    return (
-      <div className="feedback-error">
-        <p>❌ {error}</p>
-      </div>
-    );
+    return <LoadError title="Could not load feedback" onRetry={loadFeedback} />;
   }
 
   return (
     <div className="feedback-container">
       <div className="feedback-header">
-        <h3>📊 Feedback for {sessionTitle}</h3>
+        <h3>Feedback for {sessionTitle}</h3>
         {feedback.length > 0 && (
           <div className="feedback-summary">
             <span className="total-responses">
               {feedback.length} response{feedback.length !== 1 ? 's' : ''}
             </span>
             <span className="average-rating">
-              Average: {renderStars(Math.round(getAverageRating()))} ({getAverageRating()})
+              Average: {getAverageRating()} / 5
             </span>
           </div>
         )}
@@ -115,7 +112,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
 
       {feedback.length === 0 ? (
         <div className="no-feedback">
-          <p>📝 No feedback submitted yet</p>
+          <p>No feedback submitted yet</p>
         </div>
       ) : (
         <div className="feedback-list">
@@ -128,7 +125,7 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
               className={`feedback-item ${isUnread ? 'unread' : ''}`}
             >
               <div className="feedback-header-row">
-                {isUnread && <span className="unread-badge">🔵 NEW</span>}
+                {isUnread && <span className="unread-badge">NEW</span>}
                 <div className="student-info">
                   <strong>{item.student_name}</strong>
                   <div className="session-details">
@@ -140,16 +137,8 @@ function FeedbackView({ sessionId, showAll = false, onFeedbackViewed }) {
                       <div className="session-info-row">
                         <span className="session-label">Date:</span>
                         <span className="session-value">
-                          {new Date(item.session_date).toLocaleDateString('en-US', {
-                            weekday: 'long',
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })}
-                          {item.start_time && ` at ${new Date(`2000-01-01T${item.start_time}`).toLocaleTimeString('en-US', {
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}`}
+                          {formatDate(item.session_date)}
+                          {item.start_time && ` at ${formatTime(item.start_time)}`}
                         </span>
                       </div>
                     )}

@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '../services/api';
 import './RoomManagement.css';
+import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 
 function RoomManagement() {
   const { currentUser } = useAuth();
@@ -96,14 +99,14 @@ function RoomManagement() {
       });
 
       if (response.ok) {
-        alert('✅ Room deleted successfully');
+        toast.success('Room deleted');
         loadRooms();
       } else {
         const error = await response.json();
-        alert('❌ Failed to delete room: ' + (error.message || error.error));
+        toast.error('Failed to delete room: ' + (error.message || error.error));
       }
     } catch (error) {
-      alert('Error: ' + error.message);
+      toast.error('Failed to delete room: ' + error.message);
     }
   };
 
@@ -111,12 +114,12 @@ function RoomManagement() {
     e.preventDefault();
 
     if (!roomForm.room_name.trim() || !roomForm.capacity) {
-      alert('❌ Please fill in room name and capacity');
+      toast.error('Please fill in room name and capacity');
       return;
     }
 
     if (roomForm.capacity <= 0) {
-      alert('❌ Capacity must be greater than 0');
+      toast.error('Capacity must be greater than 0');
       return;
     }
 
@@ -145,7 +148,7 @@ function RoomManagement() {
       });
 
       if (response.ok) {
-        alert(`✅ Room ${isEditing ? 'updated' : 'created'} successfully`);
+        toast.success(`Room ${isEditing ? 'updated' : 'created'}`);
         setShowModal(false);
         setRoomForm({
           room_name: '',
@@ -156,10 +159,10 @@ function RoomManagement() {
         loadRooms();
       } else {
         const error = await response.json();
-        alert(`❌ Failed to ${isEditing ? 'update' : 'create'} room: ${error.message || error.error}`);
+        toast.error(`Failed to ${isEditing ? 'update' : 'create'} room: ${error.message || error.error}`);
       }
     } catch (error) {
-      alert('Error: ' + error.message);
+      toast.error('Failed to save room: ' + error.message);
     }
   };
 
@@ -173,7 +176,7 @@ function RoomManagement() {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading rooms...</div>
+        <LoadingSpinner message="Loading rooms..." />
       </div>
     );
   }
@@ -181,13 +184,7 @@ function RoomManagement() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="error-state">
-          <h3>Error Loading Rooms</h3>
-          <p>{error}</p>
-          <button onClick={loadRooms} className="btn-primary">
-            Try Again
-          </button>
-        </div>
+        <LoadError title="Could not load rooms" onRetry={loadRooms} />
       </div>
     );
   }
@@ -195,7 +192,7 @@ function RoomManagement() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>🏫 Room Management</h1>
+        <h1>Room Management</h1>
         <p>Manage simulation rooms and facilities</p>
       </div>
 
@@ -207,53 +204,53 @@ function RoomManagement() {
                 className={`filter-btn ${roomTypeFilter === 'all' ? 'active' : ''}`}
                 onClick={() => setRoomTypeFilter('all')}
               >
-                🏫 All ({rooms.length})
+                All ({rooms.length})
               </button>
               <button
                 className={`filter-btn ${roomTypeFilter === 'sim_lab' ? 'active' : ''}`}
                 onClick={() => setRoomTypeFilter('sim_lab')}
               >
-                🔬 Sim Lab ({rooms.filter(r => r.room_type === 'sim_lab').length})
+                Sim Lab ({rooms.filter(r => r.room_type === 'sim_lab').length})
               </button>
               <button
                 className={`filter-btn ${roomTypeFilter === 'debrief_room' ? 'active' : ''}`}
                 onClick={() => setRoomTypeFilter('debrief_room')}
               >
-                💬 Debrief ({rooms.filter(r => r.room_type === 'debrief_room').length})
+                Debrief ({rooms.filter(r => r.room_type === 'debrief_room').length})
               </button>
               <button
                 className={`filter-btn ${roomTypeFilter === 'med_room' ? 'active' : ''}`}
                 onClick={() => setRoomTypeFilter('med_room')}
               >
-                💊 Med Room ({rooms.filter(r => r.room_type === 'med_room').length})
+                Med Room ({rooms.filter(r => r.room_type === 'med_room').length})
               </button>
               <button
                 className={`filter-btn ${roomTypeFilter === 'vr_lab' ? 'active' : ''}`}
                 onClick={() => setRoomTypeFilter('vr_lab')}
               >
-                🥽 VR Lab ({rooms.filter(r => r.room_type === 'vr_lab').length})
+                VR Lab ({rooms.filter(r => r.room_type === 'vr_lab').length})
               </button>
               <button
                 className={`filter-btn ${roomTypeFilter === 'skills_lab' ? 'active' : ''}`}
                 onClick={() => setRoomTypeFilter('skills_lab')}
               >
-                🎯 Skills Lab ({rooms.filter(r => r.room_type === 'skills_lab').length})
+                Skills Lab ({rooms.filter(r => r.room_type === 'skills_lab').length})
               </button>
             </div>
           </div>
           <button className="btn-primary" onClick={handleCreateNew}>
-            ➕ Create Room
+            Create Room
           </button>
         </div>
       </div>
 
       <div className="content-card">
         <div className="table-container">
-          <table className="data-table" style={{ tableLayout: 'fixed' }}>
+          <table className="data-table rooms-table">
             <thead>
               <tr>
                 <th className="col-room-name">Room Name</th>
-                <th className="col-capacity">Capacity</th>
+                <th className="col-number">Capacity</th>
                 <th className="col-location">Location</th>
                 <th className="col-description">Description</th>
                 <th className="col-actions">Actions</th>
@@ -263,56 +260,34 @@ function RoomManagement() {
                   {getFilteredRooms().map(room => (
                 <tr key={room.room_id}>
                   <td className="col-room-name">
-                    <strong style={{ color: 'var(--primary-blue)', fontSize: '1.05em' }}>
-                      {room.room_name}
-                    </strong>
+                    <strong>{room.room_name}</strong>
                   </td>
-                  <td className="col-capacity" style={{ textAlign: 'center', fontWeight: '600', fontSize: '1.1em' }}>
-                    {room.capacity}
-                    <span style={{ fontSize: '0.85em', color: 'var(--text-medium)', fontWeight: '400' }}>
-                      {' '}students
-                    </span>
-                  </td>
+                  <td className="col-number">{room.capacity}</td>
                   <td className="col-location">
-                    {room.location ? (
-                      <span style={{ color: 'var(--success-text)', fontWeight: '500' }}>
-                        📍 {room.location}
-                      </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-light)', fontStyle: 'italic' }}>
-                        No location set
-                      </span>
-                    )}
+                    {room.location || <span className="text-muted">Not set</span>}
                   </td>
                   <td className="col-description">
-                    {room.description ? (
-                      <span style={{ lineHeight: '1.4' }}>
-                        {room.description.length > 60
+                    {room.description
+                      ? (room.description.length > 60
                           ? `${room.description.substring(0, 60)}...`
-                          : room.description
-                        }
-                      </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-light)', fontStyle: 'italic' }}>
-                        No description
-                      </span>
-                    )}
+                          : room.description)
+                      : <span className="text-muted">None</span>}
                   </td>
                   <td className="col-actions">
-                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                    <div className="row-actions">
                       <button
                         className="btn-action-edit"
                         onClick={() => handleEdit(room)}
                         title="Edit Room"
                       >
-                        ✏️
+                        Edit
                       </button>
                       <button
                         className="btn-action-delete"
                         onClick={() => handleDelete(room.room_id, room.room_name)}
                         title="Delete Room"
                       >
-                        🗑️
+                        Delete
                       </button>
                     </div>
                   </td>
@@ -327,12 +302,12 @@ function RoomManagement() {
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>{editingRoom ? '✏️ Edit Room' : '➕ Create New Room'}</h3>
+              <h3>{editingRoom ? 'Edit Room' : 'Create New Room'}</h3>
               <button
                 className="modal-close"
                 onClick={() => setShowModal(false)}
               >
-                ✕
+                Close
               </button>
             </div>
 
@@ -371,14 +346,14 @@ function RoomManagement() {
                   onChange={(e) => handleFormChange('room_type', e.target.value)}
                   required
                 >
-                  <option value="sim_lab">🔬 Simulation Lab</option>
-                  <option value="debrief_room">💬 Debrief Room</option>
-                  <option value="med_room">💊 Medication Room</option>
-                  <option value="control_room">🎛️ Control Room</option>
-                  <option value="vr_lab">🥽 VR Lab</option>
-                  <option value="skills_lab">🎯 Skills Lab</option>
-                  <option value="rec_room">🎮 Recreation Room</option>
-                  <option value="other">📌 Other</option>
+                  <option value="sim_lab">Simulation Lab</option>
+                  <option value="debrief_room">Debrief Room</option>
+                  <option value="med_room">Medication Room</option>
+                  <option value="control_room">Control Room</option>
+                  <option value="vr_lab">VR Lab</option>
+                  <option value="skills_lab">Skills Lab</option>
+                  <option value="rec_room">Recreation Room</option>
+                  <option value="other">Other</option>
                 </select>
                 <small>Select the primary purpose/type of this room</small>
               </div>
@@ -419,7 +394,7 @@ function RoomManagement() {
                   type="submit"
                   className="btn-primary"
                 >
-                  {editingRoom ? '💾 Save Changes' : '➕ Create Room'}
+                  {editingRoom ? 'Save Changes' : 'Create Room'}
                 </button>
               </div>
             </form>

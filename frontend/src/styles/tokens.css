@@ -1,0 +1,90 @@
+/* Design tokens. Brand: purple #49306e, gold #febd11. Gold is never used for text on white (1.7:1). */
+
+:root {
+  --brand-purple: #49306e;
+  --brand-purple-dark: #36234f;
+  --brand-purple-light: #ede8f3;
+  --brand-purple-faint: #f8f6fb;
+  --brand-gold: #febd11;
+  --brand-gold-dark: #e0a600;
+  --brand-gold-light: #fff4d6;
+
+  /* Quatro applies automatically if licensed web fonts are added; Kanit and Roboto Slab are the approved alternates. */
+  --font-body: 'Quatro', 'Kanit', 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'Quatro Slab', 'Roboto Slab', Georgia, serif;
+  --font-mono: Menlo, Monaco, Consolas, 'Courier New', monospace;
+
+  --text-dark: #1f2937;
+  --text-medium: #4b5563;
+  --text-light: #6b7280;
+  --white: #ffffff;
+  --bg-light: #f9fafb;
+  --bg-muted: #f3f4f6;
+  --border-color: #e5e7eb;
+
+  --success-bg: #d1fae5;
+  --success-text: #065f46;
+  --success-border: #10b981;
+  --warning-bg: #fef3c7;
+  --warning-text: #92400e;
+  --warning-border: #f59e0b;
+  --error-bg: #fee2e2;
+  --error-text: #991b1b;
+  --error-border: #ef4444;
+  --info-bg: #dbeafe;
+  --info-text: #1e40af;
+  --info-border: #3b82f6;
+  --danger: #b91c1c;
+  --danger-dark: #991b1b;
+
+  --status-scheduled: #3b82f6;
+  --status-in-progress: #f59e0b;
+  --status-completed: #10b981;
+  --status-cancelled: #ef4444;
+
+  --font-size-page-title: 28px;
+  --font-size-section-title: 20px;
+  --font-size-card-title: 18px;
+  --font-size-body: 16px;
+  --font-size-small: 14px;
+  --font-size-tiny: 12px;
+
+  --spacing-container: 32px;
+  /* "none" uses the full window width; set e.g. 1600px to cap it on very wide screens. */
+  --page-max-width: none;
+  --spacing-section: 24px;
+  --spacing-card: 24px;
+  --spacing-gap: 20px;
+
+  --radius-large: 16px;
+  --radius-medium: 12px;
+  --radius-small: 8px;
+  --radius-pill: 999px;
+
+  --shadow-small: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-large: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-xlarge: 0 20px 60px rgba(0, 0, 0, 0.25);
+  --focus-ring: 0 0 0 3px rgba(73, 48, 110, 0.2);
+
+  --transition-fast: 0.2s;
+  --transition-normal: 0.3s;
+
+  /* Older names still referenced by page styles; they resolve to the brand palette. */
+  --primary-gradient: var(--brand-purple);
+  --primary-blue: var(--brand-purple);
+  --primary-blue-dark: var(--brand-purple-dark);
+  --primary-purple: var(--brand-purple-dark);
+  --border-light: var(--border-color);
+  --text-muted: var(--text-light);
+  --secondary-bg: var(--bg-muted);
+  --secondary-text: var(--text-medium);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --spacing-container: 16px;
+    --spacing-card: 16px;
+    --font-size-page-title: 24px;
+  }
+}

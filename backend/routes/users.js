@@ -1,14 +1,19 @@
-// User profile and admin user management. Self sign-up is handled by the
-// signUpPOST override in config/supertokens.js, not here.
+// User profile and admin user management. Accounts are created only by administrators.
 
 const express = require('express');
-const crypto = require('crypto');
 const router = express.Router();
 const db = require('../config/db');
 const supertokens = require('supertokens-node');
 const EmailPassword = require('supertokens-node/recipe/emailpassword');
 const { authenticateUser, requireRole } = require('../middleware/auth');
-const { generateUserId } = require('../config/supertokens');
+const {
+  normalizeUser,
+  parseSemester,
+  createUserWithTempPassword,
+  resetToTempPassword
+} = require('../services/userAccounts');
+
+const MAX_BULK_USERS = 500;
 
 const requireAdmin = [authenticateUser, requireRole('admin')];
 
@@ -21,7 +26,7 @@ router.get('/', authenticateUser, async (req, res) => {
     );
     res.json(users);
   } catch (error) {
-    console.error('❌ Failed to fetch users:', error);
+    console.error('Failed to fetch users:', error);
     res.status(500).json({ error: 'Failed to fetch users' });
   }
 });
@@ -33,12 +38,12 @@ router.get('/profile', authenticateUser, async (req, res) => {
 router.get('/admin/users', requireAdmin, async (req, res) => {
   try {
     const users = await db.query(
-      'SELECT user_id, name, email, role, department, created_at FROM users ORDER BY created_at DESC'
+      'SELECT user_id, name, email, role, department, semester, must_change_password, temp_password_expires_at, created_at FROM users ORDER BY created_at DESC'
     );
-    console.log(`✅ User ${req.user.user_id} viewed users list`);
+    console.log(`User ${req.user.user_id} viewed users list`);
     res.json(users || []);
   } catch (error) {
-    console.error('❌ Failed to fetch users:', error);
+    console.error('Failed to fetch users:', error);
     res.status(500).json({ error: 'Failed to fetch users' });
   }
 });
@@ -51,7 +56,7 @@ router.get('/admin/faculty', requireAdmin, async (req, res) => {
     );
     res.json(faculty || []);
   } catch (error) {
-    console.error('❌ Failed to fetch faculty:', error);
+    console.error('Failed to fetch faculty:', error);
     res.status(500).json({ error: 'Failed to fetch faculty' });
   }
 });
@@ -64,6 +69,7 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
         name,
         email,
         department,
+        semester,
         created_at
       FROM users
       WHERE role = 'student'
@@ -71,7 +77,7 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
     `);
 
     if (!allStudents || allStudents.length === 0) {
-      console.log('✅ No students found');
+      console.log('No students found');
       return res.json([]);
     }
 
@@ -110,10 +116,10 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
       })
     );
     
-    console.log(`✅ User ${req.user.user_id} viewed student statistics`);
+    console.log(`User ${req.user.user_id} viewed student statistics`);
     res.json(studentsWithStats);
   } catch (error) {
-    console.error('❌ Failed to fetch student statistics:', error);
+    console.error('Failed to fetch student statistics:', error);
     console.error('Error details:', error.message);
     if (error.stack) {
       console.error('Stack trace:', error.stack);
@@ -170,89 +176,161 @@ router.delete('/admin/users/:user_id', requireAdmin, async (req, res) => {
     // Remove the SuperTokens identity only after the local delete succeeds.
     await supertokens.deleteUser(user.auth_user_id);
     
-    console.log('✅ User deleted from database:', user_id);
+    console.log('User deleted from database:', user_id);
     res.json({ message: 'User deleted successfully from database', user_id });
     
   } catch (error) {
-    console.error('❌ Delete user failed:', error);
+    console.error('Delete user failed:', error);
     res.status(500).json({ error: 'Failed to delete user' });
   }
 });
 
 router.post('/admin/users', requireAdmin, async (req, res) => {
   try {
-    const { name, email, role, department } = req.body;
-
-    if (!name || !email || !role) {
-      return res.status(400).json({
-        error: 'Missing required fields',
-        message: 'name, email, and role are required'
-      });
+    const { user, error } = normalizeUser(req.body, ['student', 'faculty', 'admin']);
+    if (error) {
+      return res.status(400).json({ error: 'Invalid user', message: error });
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({
-        error: 'Invalid email format',
-        message: 'Please provide a valid email address'
-      });
+    const existing = await db.query('SELECT user_id FROM users WHERE email = ?', [user.email]);
+    if (existing.length > 0) {
+      return res.status(409).json({ error: 'Email already exists', message: 'A user with this email already exists' });
     }
 
-    const validRoles = ['student', 'faculty', 'admin'];
-    if (!validRoles.includes(role)) {
-      return res.status(400).json({
-        error: 'Invalid role',
-        message: 'Role must be student, faculty, or admin'
-      });
+    const result = await createUserWithTempPassword(user);
+    if (result.status !== 'OK') {
+      return res.status(409).json({ error: 'Email already exists', message: 'A user with this email already exists' });
     }
 
-    const existing = await db.query(
-      'SELECT user_id FROM users WHERE email = ?',
-      [email.toLowerCase()]
-    );
-
-    if (existing && existing.length > 0) {
-      return res.status(409).json({
-        error: 'Email already exists',
-        message: 'A user with this email already exists'
-      });
-    }
-
-    // Random temporary password; the user sets their own via "forgot password".
-    // The suffix guarantees SuperTokens' letter+digit password rule is met.
-    const tempPassword = `${crypto.randomBytes(18).toString('base64url')}Aa1!`;
-    const signUpResult = await EmailPassword.signUp('public', email.toLowerCase().trim(), tempPassword);
-
-    if (signUpResult.status !== 'OK') {
-      return res.status(409).json({
-        error: 'Email already exists',
-        message: 'A user with this email already exists'
-      });
-    }
-
-    const user_id = generateUserId(role);
-
-    await db.query(
-      'INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES (?, ?, ?, ?, ?, ?)',
-      [user_id, signUpResult.user.id, name.trim(), email.toLowerCase().trim(), role, department || 'Nursing']
-    );
-
-    console.log('✅ User created by admin:', user_id, name, email);
-
+    console.log(`User ${result.user.user_id} created by ${req.user.user_id}`);
     res.status(201).json({
       message: 'User created successfully',
-      user: {
-        user_id,
-        name: name.trim(),
-        email: email.toLowerCase().trim(),
-        role,
-        department: department || 'Nursing'
-      }
+      user: result.user,
+      emailSent: result.emailSent,
+      ...(result.tempPassword && { tempPassword: result.tempPassword })
     });
-
   } catch (error) {
-    console.error('❌ Failed to create user:', error);
+    console.error('Failed to create user:', error);
     res.status(500).json({ error: 'Failed to create user' });
+  }
+});
+
+// Rows are processed independently: invalid or duplicate rows are reported without blocking the rest.
+router.post('/admin/users/bulk', requireAdmin, async (req, res) => {
+  const users = req.body?.users;
+  if (!Array.isArray(users) || users.length === 0) {
+    return res.status(400).json({ error: 'Invalid file', message: 'Expected a non-empty "users" array' });
+  }
+  if (users.length > MAX_BULK_USERS) {
+    return res.status(400).json({ error: 'Too many users', message: `Upload at most ${MAX_BULK_USERS} users at a time` });
+  }
+
+  const created = [];
+  const skipped = [];
+  const failed = [];
+  const seen = new Set();
+
+  for (const [index, raw] of users.entries()) {
+    const row = index + 1;
+    const { user, error } = normalizeUser(raw, ['student', 'faculty']);
+    if (error) {
+      failed.push({ row, email: typeof raw?.email === 'string' ? raw.email : null, reason: error });
+      continue;
+    }
+    if (seen.has(user.email)) {
+      skipped.push({ row, email: user.email, reason: 'Duplicate email in file' });
+      continue;
+    }
+    seen.add(user.email);
+
+    try {
+      const existing = await db.query('SELECT user_id FROM users WHERE email = ?', [user.email]);
+      if (existing.length > 0) {
+        skipped.push({ row, email: user.email, reason: 'Email already exists' });
+        continue;
+      }
+
+      const result = await createUserWithTempPassword(user);
+      if (result.status !== 'OK') {
+        skipped.push({ row, email: user.email, reason: 'Email already registered' });
+        continue;
+      }
+
+      created.push({
+        row,
+        ...result.user,
+        emailSent: result.emailSent,
+        ...(result.tempPassword && { tempPassword: result.tempPassword })
+      });
+    } catch (err) {
+      console.error(`Bulk upload row ${row} failed:`, err);
+      failed.push({ row, email: user.email, reason: 'Server error' });
+    }
+  }
+
+  console.log(`Bulk upload by ${req.user.user_id}: ${created.length} created, ${skipped.length} skipped, ${failed.length} failed`);
+  res.json({ created, skipped, failed });
+});
+
+router.post('/admin/users/:user_id/reset-password', requireAdmin, async (req, res) => {
+  try {
+    const rows = await db.query(
+      'SELECT user_id, auth_user_id, name, email, role FROM users WHERE user_id = ?',
+      [req.params.user_id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    if (rows[0].user_id === req.user.user_id) {
+      return res.status(400).json({ error: 'Use Change Password for your own account' });
+    }
+
+    const result = await resetToTempPassword(rows[0]);
+    console.log(`Temporary password issued for ${rows[0].user_id} by ${req.user.user_id}`);
+    res.json({ message: 'Temporary password issued', ...result });
+  } catch (error) {
+    console.error('Failed to reset password:', error);
+    res.status(500).json({ error: 'Failed to reset password' });
+  }
+});
+
+router.post('/change-password', authenticateUser, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || !currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'Current and new password are required' });
+    }
+    if (currentPassword === newPassword) {
+      return res.status(400).json({ error: 'New password must be different from the current password' });
+    }
+
+    const check = await EmailPassword.verifyCredentials('public', req.user.email, currentPassword);
+    if (check.status !== 'OK') {
+      return res.status(400).json({ error: 'Current password is incorrect' });
+    }
+
+    const update = await EmailPassword.updateEmailOrPassword({
+      recipeUserId: supertokens.convertToRecipeUserId(req.user.auth_user_id),
+      password: newPassword,
+      tenantIdForPasswordPolicy: 'public'
+    });
+    if (update.status === 'PASSWORD_POLICY_VIOLATED_ERROR') {
+      return res.status(400).json({ error: update.failureReason });
+    }
+    if (update.status !== 'OK') {
+      throw new Error(`updateEmailOrPassword returned ${update.status}`);
+    }
+
+    await db.query(
+      'UPDATE users SET must_change_password = FALSE, temp_password_expires_at = NULL WHERE user_id = ?',
+      [req.user.user_id]
+    );
+
+    console.log(`User ${req.user.user_id} changed their password`);
+    res.json({ message: 'Password changed successfully' });
+  } catch (error) {
+    console.error('Failed to change password:', error);
+    res.status(500).json({ error: 'Failed to change password' });
   }
 });
 
@@ -260,7 +338,7 @@ router.post('/admin/users', requireAdmin, async (req, res) => {
 router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
   try {
     const { user_id } = req.params;
-    const { name, role, department } = req.body;
+    const { name, role, department, semester } = req.body;
 
     const user = await db.query(
       'SELECT * FROM users WHERE user_id = ?',
@@ -297,6 +375,19 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
       values.push(department.trim());
     }
 
+    // Semester applies to students only; changing a student to another role clears it.
+    const finalRole = role || user[0].role;
+    if (finalRole !== 'student') {
+      updates.push('semester = NULL');
+    } else if (semester !== undefined) {
+      const parsed = parseSemester(semester);
+      if (parsed === undefined) {
+        return res.status(400).json({ error: 'Invalid semester', message: 'Semester must be 1, 2, 3 or 4' });
+      }
+      updates.push('semester = ?');
+      values.push(parsed);
+    }
+
     if (updates.length === 0) {
       return res.status(400).json({
         error: 'No updates provided',
@@ -310,7 +401,7 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
       values
     );
 
-    console.log('✅ User updated by admin:', user_id);
+    console.log('User updated by admin:', user_id);
 
     res.json({
       message: 'User updated successfully',
@@ -318,7 +409,7 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Failed to update user:', error);
+    console.error('Failed to update user:', error);
     res.status(500).json({ error: 'Failed to update user' });
   }
 });
@@ -326,10 +417,10 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
 router.post('/logout', authenticateUser, async (req, res) => {
   try {
     await req.session.revokeSession();
-    console.log(`✅ User ${req.user.user_id} logged out`);
+    console.log(`User ${req.user.user_id} logged out`);
     res.json({ message: 'Logged out successfully' });
   } catch (error) {
-    console.error('❌ Logout error:', error);
+    console.error('Logout error:', error);
     res.status(500).json({ error: 'Logout failed' });
   }
 });

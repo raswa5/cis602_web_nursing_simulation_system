@@ -3,6 +3,9 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getSessionDetails, enrollInSession, unenrollFromSession, getMySessions } from '../services/api';
 import './StudentEnrollment.css';
+import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function StudentEnrollment() {
   const [sessions, setSessions] = useState([]);
@@ -71,48 +74,12 @@ function StudentEnrollment() {
     }
   };
 
-  const formatDate = (dateString) => {
-    try {
-      if (!dateString) return 'No date';
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return 'Invalid date';
-      
-      return date.toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      });
-    } catch (error) {
-      console.warn('Error formatting date:', dateString, error);
-      return 'Invalid date';
-    }
-  };
 
-  const formatTime = (timeString) => {
-    try {
-      if (!timeString) return 'N/A';
-      // MySQL TIME columns arrive as 'HH:MM[:SS]' strings, not datetimes.
-      if (typeof timeString === 'string' && timeString.match(/^\d{2}:\d{2}(:\d{2})?$/)) {
-        return timeString.slice(0, 5) || 'N/A';
-      }
-      const date = new Date(timeString);
-      if (isNaN(date.getTime())) return 'Invalid time';
-      
-      return date.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch (error) {
-      console.warn('Error formatting time:', timeString, error);
-      return 'N/A';
-    }
-  };
 
   if (loading) {
     return (
       <div className="page-container">
-        <div className="loading-state">Loading sessions...</div>
+        <LoadingSpinner message="Loading sessions..." />
       </div>
     );
   }
@@ -120,7 +87,7 @@ function StudentEnrollment() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="error-message">Error: {error}</div>
+        <LoadError title="Could not load sessions" onRetry={loadData} />
       </div>
     );
   }
@@ -130,7 +97,7 @@ function StudentEnrollment() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>🎓 Student Enrollment</h1>
+        <h1>Student Enrollment</h1>
         <p>Browse and enroll in available simulation sessions</p>
       </div>
 
@@ -170,29 +137,29 @@ function StudentEnrollment() {
 
               <div className="card-body">
                 <div className="info-row">
-                  <span className="icon">📝</span>
+                  <span className="icon">Date:</span>
                   <span>{formatDate(session.session_date)}</span>
                 </div>
 
                 <div className="info-row">
-                  <span className="icon">⏰</span>
+                  <span className="icon">Time:</span>
                   <span>
                     {formatTime(session.start_time)} - {formatTime(session.end_time)}
                   </span>
                 </div>
 
                 <div className="info-row">
-                  <span className="icon">🏫</span>
+                  <span className="icon">Room:</span>
                   <span>{session.rooms?.map(r => r.room_name).join(', ') || 'TBA'}</span>
                 </div>
 
                 <div className="info-row">
-                  <span className="icon">👨‍🏫</span>
+                  <span className="icon">Instructor:</span>
                   <span>{session.instructor_name || 'TBA'}</span>
                 </div>
 
                 <div className="info-row">
-                  <span className="icon">👥</span>
+                  <span className="icon">Capacity:</span>
                   <span>Max: {session.max_students} students</span>
                 </div>
 
@@ -211,7 +178,7 @@ function StudentEnrollment() {
                       className="btn-enrolled"
                       onClick={() => handleUnenroll(session.session_detail_id)}
                     >
-                      ✓ Enrolled - Click to Unenroll
+                      Enrolled - Click to Unenroll
                     </button>
                   ) : (
                     <button

@@ -6,6 +6,10 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(100) UNIQUE NOT NULL,
     role ENUM('student', 'faculty', 'admin') NOT NULL,
     department VARCHAR(100) DEFAULT 'Nursing',
+    -- Program semester for students (1-4); NULL for faculty and admins.
+    semester TINYINT UNSIGNED NULL CHECK (semester BETWEEN 1 AND 4),
+    must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
+    temp_password_expires_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );

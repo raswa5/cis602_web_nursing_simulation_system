@@ -4,7 +4,6 @@
  */
 
 /* Import global styles - make sure this path is correct in your project */
-/* @import './GlobalStyles.css'; */
 
 .create-session-section {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -49,108 +48,6 @@
   margin: 2rem 0;
 }
 
-.create-session-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.create-session-form .form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.create-session-form .form-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.create-session-form .form-group label {
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  color: #374151;
-  font-size: 0.875rem;
-}
-
-.create-session-form .form-group input,
-.create-session-form .form-group select {
-  padding: 0.625rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  transition: border-color 0.2s;
-}
-
-.create-session-form .form-group input:focus,
-.create-session-form .form-group select:focus {
-  outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-}
-
-.create-session-form .form-group small {
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: #6b7280;
-}
-
-.sessions-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 30px;
-  margin-top: 30px;
-}
-
-.session-card {
-  background: white;
-  border-radius: 12px;
-  padding: 25px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s, box-shadow 0.2s;
-  border: 1px solid #e0e0e0;
-  display: flex;
-  flex-direction: column;
-}
-
-.session-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-}
-
-.session-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 2px solid #f0f0f0;
-}
-
-.session-header h3 {
-  margin: 0;
-  color: #2c3e50;
-  font-size: 1.4rem;
-  flex: 1;
-}
-
-.session-details {
-  margin-bottom: 15px;
-  flex: 1;
-}
-
-.session-details p {
-  margin: 10px 0;
-  font-size: 0.95rem;
-  color: #555;
-  line-height: 1.6;
-}
-
-.session-details strong {
-  color: #333;
-  font-weight: 500;
-}
-
 .session-description {
   background: #f8f9fa;
   padding: 15px;
@@ -165,16 +62,8 @@
   font-size: 0.95rem;
 }
 
-.session-card .btn-primary {
-  width: 100%;
-  margin-top: auto;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
-  .sessions-grid {
-    grid-template-columns: 1fr;
-  }
 
   .create-session-section {
     flex-direction: column;
@@ -184,9 +73,5 @@
 
   .create-session-section .btn-primary {
     width: 100%;
-  }
-
-  .create-session-form .form-row {
-    grid-template-columns: 1fr;
   }
 }

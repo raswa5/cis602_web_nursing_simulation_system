@@ -2,8 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { getSessionDetails, deleteSessionDetail, getSessionDetailEnrollments, getSessionTemplates, createSessionDetail, updateSessionDetail, getRooms, getFaculty } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 import toast from 'react-hot-toast';
 import './SessionManagement.css';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function SessionManagement() {
   const [sessions, setSessions] = useState([]);
@@ -210,8 +212,16 @@ function SessionManagement() {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: value,
+      ...(name === 'start_time' && endTimeFor(value, selectedTemplate) && { end_time: endTimeFor(value, selectedTemplate) })
     }));
+  };
+
+  const endTimeFor = (startTime, template) => {
+    if (!startTime || !template?.typical_duration) return '';
+    const [hours, minutes] = startTime.split(':').map(Number);
+    const end = new Date(2000, 0, 1, hours, minutes + template.typical_duration);
+    return `${String(end.getHours()).padStart(2, '0')}:${String(end.getMinutes()).padStart(2, '0')}`;
   };
 
   const handleTemplateChange = (e) => {
@@ -221,18 +231,11 @@ function SessionManagement() {
     setFormData(prev => ({
       ...prev,
       session_id: templateId,
-      max_students: template?.recommended_max_students || 12
+      max_students: template?.recommended_max_students || 12,
+      ...(endTimeFor(prev.start_time, template) && { end_time: endTimeFor(prev.start_time, template) })
     }));
     
     setSelectedTemplate(template);
-    
-    if (formData.start_time && template?.typical_duration) {
-      const [hours, minutes] = formData.start_time.split(':').map(Number);
-      const durationMinutes = template.typical_duration;
-      const endDate = new Date(2000, 0, 1, hours, minutes + durationMinutes);
-      const endTimeStr = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
-      setFormData(prev => ({ ...prev, end_time: endTimeStr }));
-    }
   };
 
   const handleRoomChange = (purpose, roomId) => {
@@ -311,6 +314,13 @@ function SessionManagement() {
 
       if (!selectedRooms.sim_lab) {
         setFormError('Sim Lab room is required');
+        setFormLoading(false);
+        return;
+      }
+
+      const simLab = rooms.find(r => r.room_id === parseInt(selectedRooms.sim_lab));
+      if (simLab && Number(formData.max_students) > simLab.capacity) {
+        setFormError(`${simLab.room_name} holds ${simLab.capacity} students. Lower Max Students or choose a larger lab.`);
         setFormLoading(false);
         return;
       }
@@ -428,26 +438,31 @@ function SessionManagement() {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) {
+    return (
+      <div className="page-container">
+        <LoadingSpinner message="Loading sessions..." />
+      </div>
+    );
+  }
 
-  const formatDate = (date) => new Date(date).toLocaleDateString();
-  const formatTime = (time) => {
-    if (!time) return '';
-    const [hours, minutes] = time.split(':');
-    return `${hours}:${minutes}`;
-  };
+  if (error) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load sessions" onRetry={loadSessions} />
+      </div>
+    );
+  }
 
   return (
     <div className="page-container">
       <div className="page-content">
         <div className="page-header">
           <div className="header-info">
-            <h1>📅 Session Management</h1>
+            <h1>Session Management</h1>
             <p>Manage simulation sessions and student enrollments</p>
           </div>
         </div>
-
-        {error && <div className="error-message">{error}</div>}
 
         <div className="filters-box">
           <div className="filters-wrapper">
@@ -457,7 +472,7 @@ function SessionManagement() {
                   className={`filter-btn ${ownershipFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setOwnershipFilter('all')}
                 >
-                  📊 All ({getStatusCount('all')})
+                  All Sessions ({getStatusCount('all')})
                 </button>
                 {userProfile?.role === 'faculty' && (
                   <>
@@ -465,13 +480,13 @@ function SessionManagement() {
                       className={`filter-btn ${ownershipFilter === 'my-sessions' ? 'active' : ''}`}
                       onClick={() => setOwnershipFilter('my-sessions')}
                     >
-                      👤 My Sessions ({getMySessionsCount()})
+                      My Sessions ({getMySessionsCount()})
                     </button>
                     <button
                       className={`filter-btn ${ownershipFilter === 'student-sessions' ? 'active' : ''}`}
                       onClick={() => setOwnershipFilter('student-sessions')}
                     >
-                      👨‍🎓 Student Sessions ({getStudentSessionsCount()})
+                      Student Sessions ({getStudentSessionsCount()})
                     </button>
                   </>
                 )}
@@ -481,13 +496,13 @@ function SessionManagement() {
                       className={`filter-btn ${ownershipFilter === 'faculty-sessions' ? 'active' : ''}`}
                       onClick={() => setOwnershipFilter('faculty-sessions')}
                     >
-                      👨‍🏫 Faculty Sessions ({getFacultySessionsCount()})
+                      Faculty Sessions ({getFacultySessionsCount()})
                     </button>
                     <button
                       className={`filter-btn ${ownershipFilter === 'student-sessions' ? 'active' : ''}`}
                       onClick={() => setOwnershipFilter('student-sessions')}
                     >
-                      👨‍🎓 Student Sessions ({getStudentSessionsCount()})
+                      Student Sessions ({getStudentSessionsCount()})
                     </button>
                   </>
                 )}
@@ -498,37 +513,37 @@ function SessionManagement() {
                   className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('all')}
                 >
-                  All ({getStatusCount('all')})
+                  Any Status ({getStatusCount('all')})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'scheduled' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('scheduled')}
                 >
-                  📅 Scheduled ({getStatusCount('scheduled')})
+                  Scheduled ({getStatusCount('scheduled')})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'in-progress' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('in-progress')}
                 >
-                  ⏱️ In Progress ({getStatusCount('in-progress')})
+                  In Progress ({getStatusCount('in-progress')})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'completed' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('completed')}
                 >
-                  ✅ Completed ({getStatusCount('completed')})
+                  Completed ({getStatusCount('completed')})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'cancelled' ? 'active' : ''}`}
                   onClick={() => setStatusFilter('cancelled')}
                 >
-                  ❌ Cancelled ({getStatusCount('cancelled')})
+                  Cancelled ({getStatusCount('cancelled')})
                 </button>
               </div>
             </div>
 
             <button className="btn-primary" onClick={handleCreateNew}>
-              ➕ Create Session
+              Create Session
             </button>
           </div>
         </div>
@@ -542,9 +557,9 @@ function SessionManagement() {
                     <th>Session</th>
                     <th>Date & Time</th>
                     <th>Instructor</th>
-                    <th>Students</th>
+                    <th className="col-number">Capacity</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th className="col-actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -556,14 +571,14 @@ function SessionManagement() {
                           {formatDate(session.session_date)} • {formatTime(session.start_time)} - {formatTime(session.end_time)}
                         </td>
                         <td>{session.instructor_name}</td>
-                        <td style={{ textAlign: 'center' }}>{session.max_students}</td>
+                        <td className="col-number">{session.max_students}</td>
                         <td>
                           <span className={`status-badge status-${session.status}`}>
                             {session.status.charAt(0).toUpperCase() + session.status.slice(1)}
                           </span>
                         </td>
-                        <td>
-                          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                        <td className="col-actions">
+                          <div className="row-actions">
                             {(userProfile?.role === 'admin' ||
                               (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
                               (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (
@@ -573,7 +588,7 @@ function SessionManagement() {
                                 title="View enrolled students"
                                 disabled={enrollmentsLoading}
                               >
-                                👥
+                                Students
                               </button>
                             )}
                             {(userProfile?.role === 'admin' ||
@@ -584,7 +599,7 @@ function SessionManagement() {
                                 onClick={() => handleEdit(session)}
                                 title="Edit session"
                               >
-                                ✏️
+                                Edit
                               </button>
                             )}
                             {(userProfile?.role === 'faculty' ||
@@ -596,7 +611,7 @@ function SessionManagement() {
                                 onClick={() => handleCancel(session.session_detail_id)}
                                 title="Cancel session"
                               >
-                                ❌
+                                Cancel
                               </button>
                             )}
                             {userProfile?.role === 'admin' && (
@@ -605,7 +620,7 @@ function SessionManagement() {
                                 onClick={() => handleDelete(session.session_detail_id)}
                                 title="Delete session"
                               >
-                                🗑️
+                                Delete
                               </button>
                             )}
                           </div>
@@ -627,12 +642,12 @@ function SessionManagement() {
           <div className="modal-overlay" onClick={() => setShowModal(false)}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
               <div className="modal-header">
-                <h3>{editingSession ? '✏️ Edit Session' : '➕ Create New Session'}</h3>
+                <h3>{editingSession ? 'Edit Session' : 'Create New Session'}</h3>
                 <button
                   className="modal-close"
                   onClick={() => setShowModal(false)}
                 >
-                  ✕
+                  Close
                 </button>
               </div>
 
@@ -657,26 +672,26 @@ function SessionManagement() {
                     ))}
                   </select>
                   {selectedTemplate && (
-                    <small style={{ color: '#666', marginTop: '0.25rem', display: 'block' }}>
+                    <small>
                       {selectedTemplate.description}
                     </small>
                   )}
                 </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="session_date">Date *</label>
-                    <input
-                      type="date"
-                      id="session_date"
-                      name="session_date"
-                      value={formData.session_date}
-                      onChange={handleFormChange}
-                      required
-                      min={new Date().toLocaleDateString('en-CA')}
-                    />
-                  </div>
+                <div className="form-group">
+                  <label htmlFor="session_date">Date *</label>
+                  <input
+                    type="date"
+                    id="session_date"
+                    name="session_date"
+                    value={formData.session_date}
+                    onChange={handleFormChange}
+                    required
+                    min={new Date().toLocaleDateString('en-CA')}
+                  />
+                </div>
 
+                <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="start_time">Start Time *</label>
                     <input
@@ -703,7 +718,7 @@ function SessionManagement() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="sim_lab">Simulation Lab * (Required)</label>
+                  <label htmlFor="sim_lab">Simulation Lab *</label>
                   <select
                     id="sim_lab"
                     name="sim_lab"
@@ -721,13 +736,13 @@ function SessionManagement() {
                 </div>
 
                 <div className="form-group">
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                    <span>Does this session need a Debrief Room?</span>
+                  <label className="checkbox-option">
                     <input
                       type="checkbox"
                       checked={roomSelection.needDebrief}
                       onChange={(e) => handleRoomSelectionChange('needDebrief', e.target.checked)}
                     />
+                    <span>Needs a debrief room</span>
                   </label>
                   {roomSelection.needDebrief && (
                     <select
@@ -747,13 +762,13 @@ function SessionManagement() {
 
                 {roomSelection.needDebrief && (
                   <div className="form-group">
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                      <span>Does this session need a Medicine Room?</span>
+                    <label className="checkbox-option">
                       <input
                         type="checkbox"
                         checked={roomSelection.needMed}
                         onChange={(e) => handleRoomSelectionChange('needMed', e.target.checked)}
                       />
+                      <span>Needs a medicine room</span>
                     </label>
                     {roomSelection.needMed && (
                       <select
@@ -774,13 +789,13 @@ function SessionManagement() {
 
                 {roomSelection.needMed && (
                   <div className="form-group">
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                      <span>Does this session need a Control Room?</span>
+                    <label className="checkbox-option">
                       <input
                         type="checkbox"
                         checked={roomSelection.needControl}
                         onChange={(e) => handleRoomSelectionChange('needControl', e.target.checked)}
                       />
+                      <span>Needs a control room</span>
                     </label>
                     {roomSelection.needControl && (
                       <select
@@ -809,7 +824,6 @@ function SessionManagement() {
                         name="instructor_name"
                         value={formData.instructor_name}
                         readOnly
-                        style={{ backgroundColor: '#f5f5f5', cursor: 'not-allowed' }}
                         title="You are automatically assigned as the instructor"
                       />
                     </div>
@@ -848,20 +862,22 @@ function SessionManagement() {
                     />
                   </div>
 
-                  <div className="form-group">
-                    <label htmlFor="status">Status</label>
-                    <select
-                      id="status"
-                      name="status"
-                      value={formData.status}
-                      onChange={handleFormChange}
-                    >
-                      <option value="scheduled">Scheduled</option>
-                      <option value="in-progress">In Progress</option>
-                      <option value="completed">Completed</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
-                  </div>
+                  {editingSession && (
+                    <div className="form-group">
+                      <label htmlFor="status">Status</label>
+                      <select
+                        id="status"
+                        name="status"
+                        value={formData.status}
+                        onChange={handleFormChange}
+                      >
+                        <option value="scheduled">Scheduled</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
 
                 <div className="modal-actions">
@@ -877,7 +893,7 @@ function SessionManagement() {
                     className="btn-primary"
                     disabled={formLoading}
                   >
-                    {formLoading ? 'Saving...' : editingSession ? '💾 Save Changes' : '➕ Create Session'}
+                    {formLoading ? 'Saving...' : editingSession ? 'Save Changes' : 'Create Session'}
                   </button>
                 </div>
               </form>
@@ -894,7 +910,7 @@ function SessionManagement() {
                   className="modal-close"
                   onClick={() => setShowEnrollments(false)}
                 >
-                  ×
+                  Close
                 </button>
               </div>
               <div className="modal-body">
@@ -911,7 +927,7 @@ function SessionManagement() {
                 
                 <div className="enrollments-list">
                   {selectedSessionEnrollments.enrollments && selectedSessionEnrollments.enrollments.length > 0 ? (
-                    <div className="students-table">
+                    <div className="enrollment-students-table">
                       <table>
                         <thead>
                           <tr>
@@ -935,9 +951,9 @@ function SessionManagement() {
                               </td>
                               <td>
                                 {enrollment.feedback_submitted ? (
-                                  <span className="feedback-submitted">✅ Submitted</span>
+                                  <span className="feedback-submitted">Submitted</span>
                                 ) : (
-                                  <span className="feedback-pending">⏳ Pending</span>
+                                  <span className="feedback-pending">Pending</span>
                                 )}
                               </td>
                             </tr>

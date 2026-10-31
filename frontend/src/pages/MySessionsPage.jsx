@@ -5,12 +5,15 @@ import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL, getMySessions, unenrollFromSession, getMyTeachingSessions } from '../services/api';
 import FeedbackForm from '../components/FeedbackForm';
 import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import './MySessionsPage.css';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function MySessionsPage() {
   const [sessions, setSessions] = useState([]);
   const [createdSessions, setCreatedSessions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [unenrolling, setUnenrolling] = useState(null);
   const [feedbackModal, setFeedbackModal] = useState(null);
   const [sessionType, setSessionType] = useState('enrolled'); // 'enrolled' or 'created'
@@ -23,6 +26,7 @@ function MySessionsPage() {
   const fetchMySessions = useCallback(async () => {
       try {
         setLoading(true);
+        setLoadFailed(false);
         const token = await currentUser.getIdToken();
 
         if (userProfile?.role === 'admin') {
@@ -43,7 +47,7 @@ function MySessionsPage() {
         setCreatedSessions(createdData);
       } catch (error) {
         console.error('Error fetching my sessions:', error);
-        toast.error('Failed to load your sessions');
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
@@ -93,38 +97,7 @@ function MySessionsPage() {
   };
 
 
-  const formatDate = (dateString) => {
-    try {
-      if (!dateString) return 'No date';
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return 'Invalid date';
-      
-      return date.toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    } catch (error) {
-      console.warn('Error formatting date:', dateString, error);
-      return 'Invalid date';
-    }
-  };
 
-  const formatTime = (timeString) => {
-    try {
-      if (!timeString) return 'N/A';
-      const [hours, minutes] = timeString.split(':');
-      const hour = parseInt(hours, 10);
-      const minute = parseInt(minutes, 10);
-      if (isNaN(hour) || isNaN(minute)) return 'Invalid time';
-      const period = hour >= 12 ? 'PM' : 'AM';
-      const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-      return `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
-    } catch (error) {
-      return 'N/A';
-    }
-  };
 
   const getUpcomingSessions = () => {
     return sessions
@@ -179,6 +152,14 @@ function MySessionsPage() {
     );
   }
 
+  if (loadFailed) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load your sessions" onRetry={fetchMySessions} />
+      </div>
+    );
+  }
+
   const upcomingSessions = getUpcomingSessions();
   const inProgressSessions = getInProgressSessions();
   const completedSessions = getCompletedSessions();
@@ -191,7 +172,7 @@ function MySessionsPage() {
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1>🎓 My Enrolled Sessions</h1>
+        <h1>My Enrolled Sessions</h1>
         <p>View and manage your simulation session enrollments</p>
       </header>
 
@@ -204,7 +185,7 @@ function MySessionsPage() {
                   className={`filter-btn ${facultyFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setFacultyFilter('all')}
                 >
-                  👥 All Faculty
+                  All Faculty
                 </button>
                 {allFaculty.map(faculty => (
                   <button
@@ -212,7 +193,7 @@ function MySessionsPage() {
                     className={`filter-btn ${facultyFilter === faculty.name ? 'active' : ''}`}
                     onClick={() => setFacultyFilter(faculty.name)}
                   >
-                    👤 {faculty.name}
+                    {faculty.name}
                   </button>
                 ))}
               </div>
@@ -228,7 +209,7 @@ function MySessionsPage() {
                 role="tab"
                 aria-controls="sessions-panel"
               >
-                👨‍🏫 Faculty Sessions ({upcomingSessions.length + inProgressSessions.length + completedSessions.length + cancelledSessions.length})
+                Faculty Sessions ({upcomingSessions.length + inProgressSessions.length + completedSessions.length + cancelledSessions.length})
               </button>
               <button
                 className={`filter-btn ${sessionType === 'created' ? 'active' : ''}`}
@@ -239,7 +220,7 @@ function MySessionsPage() {
                 role="tab"
                 aria-controls="sessions-panel"
               >
-                👤 My Sessions ({createdScheduledSessions.length + createdInProgressSessions.length + createdCompletedSessions.length + createdCancelledSessions.length})
+                My Sessions ({createdScheduledSessions.length + createdInProgressSessions.length + createdCompletedSessions.length + createdCancelledSessions.length})
               </button>
             </div>
 
@@ -249,56 +230,56 @@ function MySessionsPage() {
                   className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
                 onClick={() => {
                   setStatusFilter('all');
-                  console.log(`👁️ Student viewing: All enrolled sessions`);
+                  console.log(`Student viewing: All enrolled sessions`);
                 }}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  📊 All ({filterByFaculty(upcomingSessions).length + filterByFaculty(inProgressSessions).length + filterByFaculty(completedSessions).length + filterByFaculty(cancelledSessions).length})
+                  All ({filterByFaculty(upcomingSessions).length + filterByFaculty(inProgressSessions).length + filterByFaculty(completedSessions).length + filterByFaculty(cancelledSessions).length})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'scheduled' ? 'active' : ''}`}
                 onClick={() => {
                   setStatusFilter('scheduled');
-                  console.log(`👁️ Student viewing: Scheduled sessions`);
+                  console.log(`Student viewing: Scheduled sessions`);
                 }}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  📝 Scheduled ({filterByFaculty(upcomingSessions).length})
+                  Scheduled ({filterByFaculty(upcomingSessions).length})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'in-progress' ? 'active' : ''}`}
                 onClick={() => {
                   setStatusFilter('in-progress');
-                  console.log(`👁️ Student viewing: In-progress sessions`);
+                  console.log(`Student viewing: In-progress sessions`);
                 }}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  🔄 In Progress ({filterByFaculty(inProgressSessions).length})
+                  In Progress ({filterByFaculty(inProgressSessions).length})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'completed' ? 'active' : ''}`}
                 onClick={() => {
                   setStatusFilter('completed');
-                  console.log(`👁️ Student viewing: Completed sessions`);
+                  console.log(`Student viewing: Completed sessions`);
                 }}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  ✅ Completed ({filterByFaculty(completedSessions).length})
+                  Completed ({filterByFaculty(completedSessions).length})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'cancelled' ? 'active' : ''}`}
                 onClick={() => {
                   setStatusFilter('cancelled');
-                  console.log(`👁️ Student viewing: Cancelled sessions`);
+                  console.log(`Student viewing: Cancelled sessions`);
                 }}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  ❌ Cancelled ({filterByFaculty(cancelledSessions).length})
+                  Cancelled ({filterByFaculty(cancelledSessions).length})
                 </button>
               </div>
             )}
@@ -311,7 +292,7 @@ function MySessionsPage() {
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  📊 All ({filterByFaculty(createdScheduledSessions).length + filterByFaculty(createdInProgressSessions).length + filterByFaculty(createdCompletedSessions).length + filterByFaculty(createdCancelledSessions).length})
+                  All ({filterByFaculty(createdScheduledSessions).length + filterByFaculty(createdInProgressSessions).length + filterByFaculty(createdCompletedSessions).length + filterByFaculty(createdCancelledSessions).length})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'created-scheduled' ? 'active' : ''}`}
@@ -319,7 +300,7 @@ function MySessionsPage() {
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  📝 Scheduled ({filterByFaculty(createdScheduledSessions).length})
+                  Scheduled ({filterByFaculty(createdScheduledSessions).length})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'created-in-progress' ? 'active' : ''}`}
@@ -327,7 +308,7 @@ function MySessionsPage() {
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  🔄 In Progress ({filterByFaculty(createdInProgressSessions).length})
+                  In Progress ({filterByFaculty(createdInProgressSessions).length})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'created-completed' ? 'active' : ''}`}
@@ -335,7 +316,7 @@ function MySessionsPage() {
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  ✅ Completed ({filterByFaculty(createdCompletedSessions).length})
+                  Completed ({filterByFaculty(createdCompletedSessions).length})
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'created-cancelled' ? 'active' : ''}`}
@@ -343,7 +324,7 @@ function MySessionsPage() {
                   role="tab"
                   aria-controls="sessions-panel"
                 >
-                  ❌ Cancelled ({filterByFaculty(createdCancelledSessions).length})
+                  Cancelled ({filterByFaculty(createdCancelledSessions).length})
                 </button>
               </div>
             )}
@@ -363,11 +344,11 @@ function MySessionsPage() {
           {sessionType === 'enrolled' && (
             <div className="tab-content">
               <h2>
-                {statusFilter === 'all' && '📋 All Enrolled Sessions'}
-                {statusFilter === 'scheduled' && '📝 Scheduled Sessions'}
-                {statusFilter === 'in-progress' && '🔄 In Progress Sessions'}
-                {statusFilter === 'completed' && '✅ Completed Sessions'}
-                {statusFilter === 'cancelled' && '❌ Cancelled Sessions'}
+                {statusFilter === 'all' && 'All Enrolled Sessions'}
+                {statusFilter === 'scheduled' && 'Scheduled Sessions'}
+                {statusFilter === 'in-progress' && 'In Progress Sessions'}
+                {statusFilter === 'completed' && 'Completed Sessions'}
+                {statusFilter === 'cancelled' && 'Cancelled Sessions'}
               </h2>
               <p className="tab-description">
                 {statusFilter === 'all' && 'View your enrolled sessions organized by status.'}
@@ -387,7 +368,7 @@ function MySessionsPage() {
                 <>
                   {(statusFilter === 'all' || statusFilter === 'scheduled') && filterByFaculty(upcomingSessions).length > 0 && (
                     <div className="status-section">
-                      <h3>📝 Scheduled Sessions ({filterByFaculty(upcomingSessions).length})</h3>
+                      <h3>Scheduled Sessions ({filterByFaculty(upcomingSessions).length})</h3>
                       <div className="sessions-list">
                         {filterByFaculty(upcomingSessions).map((session) => {
                           const rooms = Array.isArray(session.rooms) ? session.rooms : [];
@@ -401,15 +382,15 @@ function MySessionsPage() {
                               <div className="session-main">
                                 <div className="session-header">
                                   <h3>{session.session_name}</h3>
-                                  <span className="badge badge-info">📋 Scheduled</span>
+                                  <span className="badge badge-info">Scheduled</span>
                                 </div>
 
                                 <div className="session-details">
-                                  <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>👨‍🏫 Instructor:</strong> {session.instructor_name}</p>
-                                  <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                  <p><strong>📝 Description:</strong> {session.session_description}</p>
+                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                                  <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                                  <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                                  <p><strong>Description:</strong> {session.session_description}</p>
                                 </div>
 
                                 <div className="enrollment-info">
@@ -425,7 +406,7 @@ function MySessionsPage() {
                                   aria-label={`Unenroll from ${session.session_name}`}
                                   aria-busy={unenrolling === session.enrollment_id}
                                 >
-                                  {unenrolling === session.enrollment_id ? 'Unenrolling...' : '❌ Unenroll'}
+                                  {unenrolling === session.enrollment_id ? 'Unenrolling...' : 'Unenroll'}
                                 </button>
                               </div>
                             </div>
@@ -437,7 +418,7 @@ function MySessionsPage() {
 
                   {(statusFilter === 'all' || statusFilter === 'in-progress') && filterByFaculty(inProgressSessions).length > 0 && (
                     <div className="status-section">
-                      <h3>🔄 In Progress Sessions ({filterByFaculty(inProgressSessions).length})</h3>
+                      <h3>In Progress Sessions ({filterByFaculty(inProgressSessions).length})</h3>
                       <div className="sessions-list">
                         {filterByFaculty(inProgressSessions).map((session) => {
                           const rooms = Array.isArray(session.rooms) ? session.rooms : [];
@@ -451,15 +432,15 @@ function MySessionsPage() {
                               <div className="session-main">
                                 <div className="session-header">
                                   <h3>{session.session_name}</h3>
-                                  <span className="badge badge-warning">🔄 In Progress</span>
+                                  <span className="badge badge-warning">In Progress</span>
                                 </div>
 
                                 <div className="session-details">
-                                  <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>👨‍🏫 Instructor:</strong> {session.instructor_name}</p>
-                                  <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                  <p><strong>📝 Description:</strong> {session.session_description}</p>
+                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                                  <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                                  <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                                  <p><strong>Description:</strong> {session.session_description}</p>
                                 </div>
 
                                 <div className="enrollment-info">
@@ -468,7 +449,7 @@ function MySessionsPage() {
                               </div>
 
                               <div className="session-actions">
-                                <span className="in-progress-text">🔄 Active Session</span>
+                                <span className="in-progress-text">Active Session</span>
                               </div>
                             </div>
                           );
@@ -479,7 +460,7 @@ function MySessionsPage() {
 
                   {(statusFilter === 'all' || statusFilter === 'completed') && filterByFaculty(completedSessions).length > 0 && (
                     <div className="status-section">
-                      <h3>✅ Completed Sessions ({filterByFaculty(completedSessions).length})</h3>
+                      <h3>Completed Sessions ({filterByFaculty(completedSessions).length})</h3>
                       <div className="sessions-list">
                         {filterByFaculty(completedSessions).map((session) => {
                           const rooms = Array.isArray(session.rooms) ? session.rooms : [];
@@ -493,15 +474,15 @@ function MySessionsPage() {
                               <div className="session-main">
                                 <div className="session-header">
                                   <h3>{session.session_name}</h3>
-                                  <span className="badge badge-success">✅ Completed</span>
+                                  <span className="badge badge-success">Completed</span>
                                 </div>
 
                                 <div className="session-details">
-                                  <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>👨‍🏫 Instructor:</strong> {session.instructor_name}</p>
-                                  <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                  <p><strong>📝 Description:</strong> {session.session_description}</p>
+                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                                  <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                                  <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                                  <p><strong>Description:</strong> {session.session_description}</p>
                                 </div>
 
                                 <div className="enrollment-info">
@@ -515,10 +496,10 @@ function MySessionsPage() {
                                     className="btn-primary btn-feedback"
                                     onClick={() => handleSubmitFeedback(session.enrollment_id, session)}
                                   >
-                                    📝 Submit Feedback
+                                    Submit Feedback
                                   </button>
                                 ) : (
-                                  <span className="feedback-submitted">✅ Feedback Submitted</span>
+                                  <span className="feedback-submitted">Feedback Submitted</span>
                                 )}
                               </div>
                             </div>
@@ -530,7 +511,7 @@ function MySessionsPage() {
 
                   {(statusFilter === 'all' || statusFilter === 'cancelled') && filterByFaculty(cancelledSessions).length > 0 && (
                     <div className="status-section">
-                      <h3>❌ Cancelled Sessions ({filterByFaculty(cancelledSessions).length})</h3>
+                      <h3>Cancelled Sessions ({filterByFaculty(cancelledSessions).length})</h3>
                       <div className="sessions-list">
                         {filterByFaculty(cancelledSessions).map((session) => {
                           const rooms = Array.isArray(session.rooms) ? session.rooms : [];
@@ -544,15 +525,15 @@ function MySessionsPage() {
                               <div className="session-main">
                                 <div className="session-header">
                                   <h3>{session.session_name}</h3>
-                                  <span className="badge badge-danger">❌ Cancelled</span>
+                                  <span className="badge badge-danger">Cancelled</span>
                                 </div>
 
                                 <div className="session-details">
-                                  <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>👨‍🏫 Instructor:</strong> {session.instructor_name}</p>
-                                  <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                  <p><strong>📝 Description:</strong> {session.session_description}</p>
+                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                                  <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                                  <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                                  <p><strong>Description:</strong> {session.session_description}</p>
                                 </div>
 
                                 <div className="enrollment-info">
@@ -561,7 +542,7 @@ function MySessionsPage() {
                               </div>
 
                               <div className="session-actions">
-                                <span className="cancelled-text">❌ Session Cancelled</span>
+                                <span className="cancelled-text">Session Cancelled</span>
                               </div>
                             </div>
                           );
@@ -577,11 +558,11 @@ function MySessionsPage() {
           {sessionType === 'created' && (
             <div className="tab-content">
               <h2>
-                {statusFilter === 'created-all' && '📊 All My Created Sessions'}
-                {statusFilter === 'created-scheduled' && '📝 My Scheduled Sessions'}
-                {statusFilter === 'created-in-progress' && '🔄 My In Progress Sessions'}
-                {statusFilter === 'created-completed' && '✅ My Completed Sessions'}
-                {statusFilter === 'created-cancelled' && '❌ My Cancelled Sessions'}
+                {statusFilter === 'created-all' && 'All My Created Sessions'}
+                {statusFilter === 'created-scheduled' && 'My Scheduled Sessions'}
+                {statusFilter === 'created-in-progress' && 'My In Progress Sessions'}
+                {statusFilter === 'created-completed' && 'My Completed Sessions'}
+                {statusFilter === 'created-cancelled' && 'My Cancelled Sessions'}
               </h2>
               <p className="tab-description">
                 {statusFilter === 'created-all' && 'Sessions you created.'}
@@ -600,7 +581,7 @@ function MySessionsPage() {
                     <>
                       {(statusFilter === 'created-all' || statusFilter === 'created-scheduled') && filterByFaculty(createdScheduledSessions).length > 0 && (
                         <>
-                          <h3>📝 Scheduled Sessions</h3>
+                          <h3>Scheduled Sessions</h3>
                           {filterByFaculty(createdScheduledSessions).map((session) => {
                             const rooms = Array.isArray(session.rooms) ? session.rooms : [];
                             const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
@@ -610,13 +591,13 @@ function MySessionsPage() {
                                 <div className="session-main">
                                   <div className="session-header">
                                     <h3>{session.session_name}</h3>
-                                    <span className="badge badge-info">📋 Scheduled</span>
+                                    <span className="badge badge-info">Scheduled</span>
                                   </div>
                                   <div className="session-details">
-                                    <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                                    <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                    <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                    <p><strong>📝 Description:</strong> {session.session_description}</p>
+                                    <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                                    <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                                    <p><strong>Description:</strong> {session.session_description}</p>
                                   </div>
                                 </div>
                               </div>
@@ -627,7 +608,7 @@ function MySessionsPage() {
 
                       {(statusFilter === 'created-all' || statusFilter === 'created-in-progress') && filterByFaculty(createdInProgressSessions).length > 0 && (
                         <>
-                          <h3>🔄 In Progress Sessions</h3>
+                          <h3>In Progress Sessions</h3>
                           {filterByFaculty(createdInProgressSessions).map((session) => {
                             const rooms = Array.isArray(session.rooms) ? session.rooms : [];
                             const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
@@ -637,13 +618,13 @@ function MySessionsPage() {
                                 <div className="session-main">
                                   <div className="session-header">
                                     <h3>{session.session_name}</h3>
-                                    <span className="badge badge-warning">🔄 In Progress</span>
+                                    <span className="badge badge-warning">In Progress</span>
                                   </div>
                                   <div className="session-details">
-                                    <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                                    <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                    <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                    <p><strong>📝 Description:</strong> {session.session_description}</p>
+                                    <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                                    <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                                    <p><strong>Description:</strong> {session.session_description}</p>
                                   </div>
                                 </div>
                               </div>
@@ -654,7 +635,7 @@ function MySessionsPage() {
 
                       {(statusFilter === 'created-all' || statusFilter === 'created-completed') && filterByFaculty(createdCompletedSessions).length > 0 && (
                         <>
-                          <h3>✅ Completed</h3>
+                          <h3>Completed</h3>
                           {filterByFaculty(createdCompletedSessions).map((session) => {
                     const rooms = Array.isArray(session.rooms) ? session.rooms : [];
                     const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
@@ -666,10 +647,10 @@ function MySessionsPage() {
                             <h3>{session.session_name}</h3>
                           </div>
                           <div className="session-details">
-                            <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                            <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                            <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                            <p><strong>📝 Description:</strong> {session.session_description}</p>
+                            <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                            <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                            <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                            <p><strong>Description:</strong> {session.session_description}</p>
                           </div>
                           <div className="session-completion">
                             <small>Completed on: {formatDate(session.session_date)}</small>
@@ -682,7 +663,7 @@ function MySessionsPage() {
                       )}
                       {(statusFilter === 'created-all' || statusFilter === 'created-cancelled') && filterByFaculty(createdCancelledSessions).length > 0 && (
                         <>
-                          <h3>❌ Cancelled</h3>
+                          <h3>Cancelled</h3>
                           {filterByFaculty(createdCancelledSessions).map((session) => (
                             <div key={session.session_detail_id} className="session-item">
                               <div className="session-main">
@@ -691,10 +672,10 @@ function MySessionsPage() {
                                   <span className="badge badge-danger">Cancelled</span>
                                 </div>
                                 <div className="session-details">
-                                  <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>📍 Location:</strong> {session.location || 'N/A'}</p>
-                                  <p><strong>📝 Description:</strong> {session.session_description}</p>
+                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                                  <p><strong>Location:</strong> {session.location || 'N/A'}</p>
+                                  <p><strong>Description:</strong> {session.session_description}</p>
                                 </div>
                               </div>
                             </div>

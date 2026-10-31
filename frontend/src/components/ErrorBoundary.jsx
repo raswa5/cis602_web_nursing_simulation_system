@@ -29,8 +29,7 @@ class ErrorBoundary extends React.Component {
       return (
         <div className="error-boundary-container">
           <div className="error-boundary-content">
-            <div className="error-icon">⚠️</div>
-            <h1>Oops! Something went wrong</h1>
+            <h1>Something went wrong</h1>
             <p>We encountered an unexpected error. Don't worry, your data is safe.</p>
             
             {process.env.NODE_ENV === 'development' && this.state.error && (

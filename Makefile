@@ -1,4 +1,4 @@
-.PHONY: help setup up down logs ps infra reset lock admin
+.PHONY: help setup up down logs ps infra reset lock admin check-styles
 
 SHELL := /bin/bash
 COMPOSE := docker compose
@@ -13,6 +13,7 @@ help:
 	@echo "make reset   DELETE all data and re-seed from database/*.sql"
 	@echo "make lock    Regenerate package-lock.json files (test environment only, never in production)"
 	@echo "make admin   Create an application admin account (prompts for details)"
+	@echo "make check-styles  Fail if a CSS class is defined in more than one stylesheet"
 
 setup: .env
 
@@ -25,7 +26,7 @@ setup: .env
 	@chmod 600 .env
 	@echo "Created .env with generated secrets."
 
-up: .env
+up: .env check-styles
 	$(COMPOSE) up -d --build
 	@echo "Frontend: http://localhost:3000  Backend: http://localhost:4000"
 
@@ -44,6 +45,9 @@ admin:
 	[ "$$pw" = "$$pw2" ] || { echo "Passwords do not match"; exit 1; }; \
 	ADMIN_PASSWORD="$$pw" $(COMPOSE) exec -T -e ADMIN_PASSWORD backend \
 		node scripts/createAdmin.js --email "$$email" --name "$$name"
+
+check-styles:
+	@perl frontend/scripts/check-styles.pl frontend/src
 
 ps:
 	$(COMPOSE) ps

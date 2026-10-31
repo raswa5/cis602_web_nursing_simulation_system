@@ -1,6 +1,6 @@
 /**
  * Create an application admin (SuperTokens login + users row).
- * Usage: ADMIN_PASSWORD=... node scripts/createAdmin.js --email you@school.edu --name "Full Name"
+ * Usage: ADMIN_PASSWORD=... node scripts/createAdmin.js --email you@cis602.edu --name "Full Name"
  * Normally run via `make admin`, which prompts for these; the password is passed via env, not argv.
  */
 
@@ -8,8 +8,8 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
-const EmailPassword = require('supertokens-node/recipe/emailpassword');
-const { initSuperTokens, generateUserId } = require('../config/supertokens');
+const { initSuperTokens } = require('../config/supertokens');
+const { createAccount, checkEmail } = require('../services/userAccounts');
 const db = require('../config/db');
 
 function arg(name) {
@@ -18,7 +18,7 @@ function arg(name) {
 }
 
 function fail(message) {
-  console.error(`❌ ${message}`);
+  console.error(`${message}`);
   process.exit(1);
 }
 
@@ -27,7 +27,8 @@ async function main() {
   const name = (arg('name') || '').trim();
   const password = process.env.ADMIN_PASSWORD || '';
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail('Invalid email address');
+  const emailError = checkEmail(email);
+  if (emailError) fail(`Invalid email address: ${emailError}`);
   if (!name) fail('Name is required');
   // Mirrors SuperTokens' default sign-in password rules.
   if (password.length < 8 || !/[a-z]/i.test(password) || !/\d/.test(password)) {
@@ -39,16 +40,11 @@ async function main() {
   const existing = await db.query('SELECT user_id FROM users WHERE email = ?', [email]);
   if (existing.length > 0) fail(`A user with ${email} already exists (${existing[0].user_id})`);
 
-  const result = await EmailPassword.signUp('public', email, password);
+  const result = await createAccount({ name, email, role: 'admin', department: 'Nursing', password });
   if (result.status !== 'OK') fail(`SuperTokens rejected the sign-up: ${result.status}`);
+  const userId = result.user.user_id;
 
-  const userId = generateUserId('admin');
-  await db.query(
-    'INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES (?, ?, ?, ?, ?, ?)',
-    [userId, result.user.id, name, email, 'admin', 'Nursing']
-  );
-
-  console.log(`✅ Admin created: ${name} <${email}> (${userId}). You can now sign in on the website.`);
+  console.log(`Admin created: ${name} <${email}> (${userId}). You can now sign in on the website.`);
 }
 
 main()

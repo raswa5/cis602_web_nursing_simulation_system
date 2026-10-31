@@ -71,27 +71,6 @@ export const AuthProvider = ({ children }) => {
     };
   }, [session.loading, session.doesSessionExist, session.userId]);
 
-  const signup = async (email, password, name, role) => {
-    const result = await EmailPassword.signUp({
-      formFields: [
-        { id: 'email', value: email },
-        { id: 'password', value: password },
-        { id: 'name', value: name },
-        { id: 'role', value: role },
-        { id: 'department', value: 'Nursing' }
-      ]
-    });
-
-    if (result.status === 'FIELD_ERROR') {
-      throw new Error(result.formFields.map((field) => field.error).join(', '));
-    }
-    if (result.status === 'SIGN_UP_NOT_ALLOWED') {
-      throw new Error(result.reason);
-    }
-
-    return { success: true, needsApproval: true };
-  };
-
   const login = async (email, password) => {
     const result = await EmailPassword.signIn({
       formFields: [
@@ -108,18 +87,6 @@ export const AuthProvider = ({ children }) => {
     }
     if (result.status === 'SIGN_IN_NOT_ALLOWED') {
       throw new Error(result.reason);
-    }
-
-    return { success: true };
-  };
-
-  const forgotPassword = async (email) => {
-    const result = await EmailPassword.sendPasswordResetEmail({
-      formFields: [{ id: 'email', value: email }]
-    });
-
-    if (result.status === 'FIELD_ERROR') {
-      throw new Error(result.formFields.map((field) => field.error).join(', '));
     }
 
     return { success: true };
@@ -150,14 +117,16 @@ export const AuthProvider = ({ children }) => {
   }, [session.doesSessionExist, session.userId, userProfile]);
 
   const loading = session.loading || profileLoading;
+  const markPasswordChanged = () =>
+    setUserProfile((profile) => profile && { ...profile, must_change_password: false });
+
   const value = {
     currentUser,
     userProfile,
     loading,
-    signup,
     login,
     logout,
-    forgotPassword,
+    markPasswordChanged,
     isAuthenticated: session.doesSessionExist,
     isStudent: userProfile?.role === 'student',
     isFaculty: userProfile?.role === 'faculty',

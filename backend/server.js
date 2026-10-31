@@ -15,7 +15,7 @@ const requiredEnv = ['DB_PASSWORD', 'SUPERTOKENS_API_KEY'];
 if (isProduction) requiredEnv.push('API_DOMAIN', 'WEBSITE_DOMAIN', 'CLIENT_ORIGIN');
 const missingEnv = requiredEnv.filter((k) => !process.env[k]);
 if (missingEnv.length > 0) {
-  console.error(`❌ Missing required environment variables: ${missingEnv.join(', ')} (see .env.example)`);
+  console.error(`Missing required environment variables: ${missingEnv.join(', ')} (see .env.example)`);
   process.exit(1);
 }
 
@@ -33,10 +33,11 @@ app.use(cors({
   credentials: true
 }));
 
-// Serves /auth/* (signup, signin, session refresh); must precede the routes below.
+// Serves /auth/* (sign-in, sign-out, session refresh); must precede the routes below.
 app.use(supertokensMiddleware());
 
-app.use(express.json());
+// Raised from the 100kb default to fit bulk user uploads (up to 500 users).
+app.use(express.json({ limit: '1mb' }));
 
 app.use(express.urlencoded({ extended: true }));
 
@@ -58,22 +59,21 @@ app.use('/api/session-details', sessionDetailsRouter); // scheduled instances (s
 
 const db = require('./config/db');
 const { waitForDb } = db;
-const { seedDemoUsers } = require('./scripts/seedDemoUsers');
 
 // getUserCount needs a reachable core AND a valid API key, so it checks both.
 async function waitForSuperTokens({ retries = 30, delayMs = 2000 } = {}) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       await supertokens.getUserCount();
-      console.log('✅ SuperTokens core reachable');
+      console.log('SuperTokens core reachable');
       return;
     } catch (err) {
       if (attempt === retries || /not compatible/i.test(err.message)) {
-        console.error(`❌ SuperTokens unavailable at ${process.env.SUPERTOKENS_CONNECTION_URI}: ${err.message}`);
+        console.error(`SuperTokens unavailable at ${process.env.SUPERTOKENS_CONNECTION_URI}: ${err.message}`);
         console.error('   Check that the core is running and SUPERTOKENS_API_KEY matches its API_KEYS.');
         process.exit(1);
       }
-      console.log(`⏳ Waiting for SuperTokens (${attempt}/${retries})`);
+      console.log(`Waiting for SuperTokens (${attempt}/${retries})`);
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }
@@ -84,7 +84,7 @@ verifyEmailConfig();
 
 app.get('/', (req, res) => {
   res.json({ 
-    name: 'Nursing_simulation_system API',
+    name: 'Nursing Simulation System API',
     description: 'Healthcare Simulation Scheduling Platform',
     status: 'running',
     version: '1.0.0',
@@ -114,7 +114,7 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error('❌ Server error:', err);
+  console.error('Server error:', err);
   res.status(500).json({ 
     error: 'Internal server error',
     ...(isProduction ? {} : { message: err.message })
@@ -125,18 +125,10 @@ async function start() {
   await waitForDb();
   await waitForSuperTokens();
 
-  if (process.env.SEED_DEMO_USERS === 'true') {
-    try {
-      await seedDemoUsers();
-    } catch (err) {
-      console.error('❌ Demo user seeding failed:', err.message);
-    }
-  }
-
   app.listen(PORT, () => {
-    console.log('✨ Nursing_simulation_system - Backend Server');
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log('Nursing Simulation System - Backend Server');
+    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log('━'.repeat(50));
   });
 }

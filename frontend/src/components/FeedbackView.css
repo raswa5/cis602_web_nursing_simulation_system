@@ -48,8 +48,7 @@
   gap: 8px;
 }
 
-.feedback-loading,
-.feedback-error {
+.feedback-loading {
   text-align: center;
   padding: 40px;
   background: var(--white);
@@ -59,11 +58,6 @@
 
 .feedback-loading p {
   color: var(--text-medium);
-  margin: 0;
-}
-
-.feedback-error p {
-  color: #dc2626;
   margin: 0;
 }
 
@@ -140,14 +134,6 @@
 .student-info strong {
   color: var(--primary-blue);
   font-size: 1rem;
-}
-
-.session-details {
-  margin-top: 8px;
-  padding: 12px;
-  background: #f8fafc;
-  border-radius: 6px;
-  border: 1px solid #e5e7eb;
 }
 
 .session-info-row {

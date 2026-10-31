@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import { API_BASE_URL, getSessionTemplates, getRooms, createSessionDetail } from '../services/api';
 import './BrowseSessionsPage.css';
+import { formatDate, formatTime } from '../utils/dateTime';
 
 function BrowseSessionsPage() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [enrolling, setEnrolling] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [templates, setTemplates] = useState([]);
@@ -53,6 +56,7 @@ function BrowseSessionsPage() {
   const fetchAvailableSessions = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       
       if (!currentUser) {
         setLoading(false);
@@ -74,7 +78,7 @@ function BrowseSessionsPage() {
       setSessions(data);
     } catch (error) {
       console.error('Error fetching sessions:', error);
-      toast.error(error.message || 'Failed to load sessions');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -121,49 +125,7 @@ function BrowseSessionsPage() {
     }
   };
 
-  const formatDate = (dateString) => {
-    try {
-      if (!dateString) return 'No date';
-      const date = new Date(dateString);
-      if (isNaN(date.getTime())) return 'Invalid date';
-      
-      return date.toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    } catch (error) {
-      console.warn('Error formatting date:', dateString, error);
-      return 'Invalid date';
-    }
-  };
 
-  const formatTime = (timeString) => {
-    try {
-      if (!timeString) return 'No time';
-      // MySQL TIME columns arrive as 'HH:MM[:SS]' strings, not datetimes.
-      if (typeof timeString === 'string' && timeString.match(/^\d{2}:\d{2}(:\d{2})?$/)) {
-        const [hours, minutes] = timeString.split(':');
-        const date = new Date();
-        date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-        return date.toLocaleTimeString('en-US', {
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      }
-      const date = new Date(timeString);
-      if (isNaN(date.getTime())) return 'Invalid time';
-      
-      return date.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch (error) {
-      console.warn('Error formatting time:', timeString, error);
-      return 'Invalid time';
-    }
-  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -241,10 +203,18 @@ function BrowseSessionsPage() {
     );
   }
 
+  if (loadFailed) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load available sessions" onRetry={fetchAvailableSessions} />
+      </div>
+    );
+  }
+
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1>📚 Browse Sessions</h1>
+        <h1>Browse Sessions</h1>
         <p>Find and enroll in available simulation sessions</p>
       </header>
 
@@ -255,7 +225,7 @@ function BrowseSessionsPage() {
             <p>Create a VR or Exam session at a time that works for you</p>
           </div>
           <button className="btn-primary" onClick={handleOpenCreateModal}>
-            ➕ Create New Session
+            Create New Session
           </button>
         </div>
       )}
@@ -283,11 +253,11 @@ function BrowseSessionsPage() {
               </div>
 
               <div className="session-details">
-                <p><strong>📅 Date:</strong> {formatDate(session.session_date)}</p>
-                <p><strong>⏰ Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                <p><strong>👨‍🏫 Instructor:</strong> {session.instructor_name}</p>
-                <p><strong>📍 Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                <p><strong>👥 Capacity:</strong> {session.enrolled_count}/{session.max_students}</p>
+                <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+                <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
+                <p><strong>Capacity:</strong> {session.enrolled_count}/{session.max_students}</p>
               </div>
 
               <div className="session-description">
@@ -314,10 +284,10 @@ function BrowseSessionsPage() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Schedule Your Session</h2>
-              <button className="modal-close" onClick={handleCloseCreateModal}>×</button>
+              <button className="modal-close" onClick={handleCloseCreateModal}>Close</button>
             </div>
 
-            <form onSubmit={handleCreateSession} className="create-session-form">
+            <form onSubmit={handleCreateSession} className="modal-body">
               <div className="form-group">
                 <label htmlFor="session_id">Session Type *</label>
                 <select

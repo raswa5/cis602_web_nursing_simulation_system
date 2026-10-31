@@ -36,7 +36,7 @@ router.get('/', authenticateUser, async (req, res) => {
     const rows = await db.query(sql);
     res.json(rows || []);
   } catch (error) {
-    console.error('❌ Fetch session templates error:', error);
+    console.error('Fetch session templates error:', error);
     res.status(500).json({ error: 'Failed to fetch session templates' });
   }
 });
@@ -71,7 +71,7 @@ router.get('/:id', authenticateUser, async (req, res) => {
 
     res.json(rows[0]);
   } catch (error) {
-    console.error('❌ Get session template error:', error);
+    console.error('Get session template error:', error);
     res.status(500).json({ error: 'Failed to fetch session template' });
   }
 });
@@ -125,7 +125,7 @@ router.post('/', authenticateUser, async (req, res) => {
 
     res.status(201).json(created?.[0] || { session_id: insertedId, name });
   } catch (error) {
-    console.error('❌ Create session template error:', error);
+    console.error('Create session template error:', error);
     res.status(500).json({ error: 'Failed to create session template' });
   }
 });
@@ -188,11 +188,11 @@ router.put('/:id', authenticateUser, async (req, res) => {
     if (student_schedulable !== undefined) changedFields.push('student_schedulable');
     if (required_room_types !== undefined) changedFields.push('required_room_types');
     
-    console.log(`✅ Session template updated: ${id} (${changedFields.join(', ')}) by ${req.user.user_id}`);
+    console.log(`Session template updated: ${id} (${changedFields.join(', ')}) by ${req.user.user_id}`);
     
     res.json(updated?.[0] || { message: 'Session template updated', session_id: id });
   } catch (error) {
-    console.error('❌ Update session template error:', error);
+    console.error('Update session template error:', error);
     res.status(500).json({ error: 'Failed to update session template' });
   }
 });
@@ -214,10 +214,10 @@ router.delete('/:id', authenticateUser, async (req, res) => {
       return res.status(404).json({ error: 'Session template not found' });
     }
 
-    console.log(`✅ Session template deleted: ${id} by ${req.user.user_id}`);
+    console.log(`Session template deleted: ${id} by ${req.user.user_id}`);
     res.json({ message: 'Session template deleted successfully', session_id: id });
   } catch (error) {
-    console.error('❌ Delete session template error:', error);
+    console.error('Delete session template error:', error);
     res.status(500).json({ error: 'Failed to delete session template' });
   }
 });

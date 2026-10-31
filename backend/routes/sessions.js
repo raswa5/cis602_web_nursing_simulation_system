@@ -17,12 +17,16 @@ router.get('/calendar', authenticateUser, async (req, res) => {
         s.session_id,
         s.name,
         s.description,
+        s.category,
         sd.session_date,
         sd.start_time,
         sd.end_time,
         sd.max_students,
         sd.status,
-        u.name AS instructor_name
+        u.name AS instructor_name,
+        (SELECT GROUP_CONCAT(r.room_name ORDER BY r.room_name SEPARATOR ', ')
+           FROM session_detail_rooms sdr JOIN rooms r ON sdr.room_id = r.room_id
+          WHERE sdr.session_detail_id = sd.session_detail_id) AS room_names
       FROM session_details sd
       JOIN sessions s ON sd.session_id = s.session_id
       LEFT JOIN users u ON sd.user_id = u.user_id
@@ -37,10 +41,10 @@ router.get('/calendar', authenticateUser, async (req, res) => {
     sql += ' ORDER BY sd.session_date ASC, sd.start_time ASC';
 
     const rows = await db.query(sql, params);
-    console.log(`✅ User ${req.user.user_id} viewed calendar`);
+    console.log(`User ${req.user.user_id} viewed calendar`);
     res.json(rows || []);
   } catch (error) {
-    console.error('❌ Calendar fetch error:', error);
+    console.error('Calendar fetch error:', error);
     res.status(500).json({ error: 'Failed to fetch calendar' });
   }
 });
@@ -92,7 +96,7 @@ router.get('/all-teaching-sessions', authenticateUser, async (req, res) => {
     
     res.json(rows || []);
   } catch (error) {
-    console.error('❌ Fetch all teaching sessions error:', error);
+    console.error('Fetch all teaching sessions error:', error);
     res.status(500).json({ error: 'Failed to fetch teaching sessions' });
   }
 });
@@ -116,6 +120,7 @@ router.get('/my-teaching-sessions', authenticateUser, async (req, res) => {
         sd.end_time,
         sd.max_students,
         sd.status,
+        sd.user_id,
         u.name AS instructor_name,
         u.role AS instructor_role,
         COUNT(DISTINCT e.enrollment_id) as enrolled_count,
@@ -128,7 +133,7 @@ router.get('/my-teaching-sessions', authenticateUser, async (req, res) => {
       LEFT JOIN session_feedback f ON e.enrollment_id = f.enrollment_id
       WHERE sd.user_id = ?
       GROUP BY sd.session_detail_id, ses.name, ses.description, sd.session_date,
-               sd.start_time, sd.end_time, sd.max_students, sd.status, u.name, u.role
+               sd.start_time, sd.end_time, sd.max_students, sd.status, sd.user_id, u.name, u.role
       ORDER BY sd.session_date ASC, sd.start_time ASC
     `, [user_id]);
     
@@ -145,7 +150,7 @@ router.get('/my-teaching-sessions', authenticateUser, async (req, res) => {
     
     res.json(rows || []);
   } catch (error) {
-    console.error('❌ Fetch teaching sessions error:', error);
+    console.error('Fetch teaching sessions error:', error);
     res.status(500).json({ error: 'Failed to fetch teaching sessions' });
   }
 });

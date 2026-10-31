@@ -2,12 +2,28 @@ import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getSessionTemplates, createSessionTemplate, updateSessionTemplate, deleteSessionTemplate } from '../services/api';
+import LoadingSpinner from '../components/LoadingSpinner';
+import LoadError from '../components/LoadError';
 import './SessionTemplatesPage.css';
+
+const ROOM_TYPES = [
+  { value: 'sim_lab', label: 'Sim Lab' },
+  { value: 'debrief_room', label: 'Debrief Room' },
+  { value: 'med_room', label: 'Medicine Room' },
+  { value: 'control_room', label: 'Control Room' }
+];
+const DEFAULT_CATEGORIES = ['Clinical Simulation', 'Skills Lab', 'VR Session', 'Exam Session', 'Workshop'];
+
+const roomTypeLabels = (value) =>
+  (value || '').split(',').filter(Boolean)
+    .map((v) => ROOM_TYPES.find((t) => t.value === v)?.label || v)
+    .join(', ');
 
 function SessionTemplatesPage() {
   const { userProfile, currentUser } = useAuth();
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [filterCategory, setFilterCategory] = useState('all');
@@ -28,12 +44,13 @@ function SessionTemplatesPage() {
   const loadTemplates = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const token = await currentUser.getIdToken();
       const data = await getSessionTemplates(token);
       setTemplates(data);
     } catch (error) {
       console.error('Error loading templates:', error);
-      toast.error('Failed to load session templates');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -153,62 +170,72 @@ function SessionTemplatesPage() {
   const facultySchedulableCount = templates.filter(t => t.faculty_schedulable).length;
 
   if (loading) {
-    return <div className="page-container"><p>Loading...</p></div>;
+    return <div className="page-container"><LoadingSpinner message="Loading templates..." /></div>;
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="page-container">
+        <LoadError title="Could not load session templates" onRetry={loadTemplates} />
+      </div>
+    );
   }
 
   return (
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1>📋 Session Templates</h1>
+          <h1>Session Templates</h1>
           <p>Manage reusable session types and scenarios</p>
         </div>
       </div>
 
-      {templates.length > 0 && (
-        <div className="filters-box">
-          <div className="filters-wrapper">
-            <div className="filters-content">
-              <div className="filter-row">
-                <button 
-                  className={`filter-btn ${filterSchedulable === 'all' ? 'active' : ''}`}
-                  onClick={() => { setFilterCategory('all'); setFilterSchedulable('all'); setSchedulableType('all'); }}
-                >
-                  📋 All ({templates.length})
-                </button>
-                <button 
-                  className={`filter-btn ${filterSchedulable === 'schedulable' && schedulableType === 'student' ? 'active' : ''}`}
-                  onClick={() => { setFilterCategory('all'); setFilterSchedulable('schedulable'); setSchedulableType('student'); }}
-                >
-                  🎓 Student Schedulable ({studentSchedulableCount})
-                </button>
-                <button 
-                  className={`filter-btn ${filterSchedulable === 'schedulable' && schedulableType === 'faculty' ? 'active' : ''}`}
-                  onClick={() => { setFilterCategory('all'); setFilterSchedulable('schedulable'); setSchedulableType('faculty'); }}
-                >
-                  👨‍🏫 Faculty Schedulable ({facultySchedulableCount})
-                </button>
-              </div>
-            </div>
+      <div className="filters-box">
+        <div className="filters-wrapper">
+          <div className="filters-content">
+            {templates.length > 0 && (
+              <>
+                <div className="filter-row">
+                  <button 
+                    className={`filter-btn ${filterSchedulable === 'all' ? 'active' : ''}`}
+                    onClick={() => { setFilterCategory('all'); setFilterSchedulable('all'); setSchedulableType('all'); }}
+                  >
+                    All ({templates.length})
+                  </button>
+                  <button 
+                    className={`filter-btn ${filterSchedulable === 'schedulable' && schedulableType === 'student' ? 'active' : ''}`}
+                    onClick={() => { setFilterCategory('all'); setFilterSchedulable('schedulable'); setSchedulableType('student'); }}
+                  >
+                    Student Schedulable ({studentSchedulableCount})
+                  </button>
+                  <button 
+                    className={`filter-btn ${filterSchedulable === 'schedulable' && schedulableType === 'faculty' ? 'active' : ''}`}
+                    onClick={() => { setFilterCategory('all'); setFilterSchedulable('schedulable'); setSchedulableType('faculty'); }}
+                  >
+                    Faculty Schedulable ({facultySchedulableCount})
+                  </button>
+                </div>
 
-            <button className="btn-primary" onClick={() => setShowModal(true)}>
-              ➕ Create New Template
-            </button>
+                <div className="filter-row">
+                  {categories.map(category => (
+                    <button 
+                      key={category}
+                      className={`filter-btn ${filterCategory === category ? 'active' : ''}`}
+                      onClick={() => setFilterCategory(category)}
+                    >
+                      {category} ({getCategoryCount(category)})
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
-          <div className="filter-row">
-            {categories.map(category => (
-              <button 
-                key={category}
-                className={`filter-btn ${filterCategory === category ? 'active' : ''}`}
-                onClick={() => setFilterCategory(category)}
-              >
-                📝 {category} ({getCategoryCount(category)})
-              </button>
-            ))}
-          </div>
+          <button className="btn-primary" onClick={() => setShowModal(true)}>
+            Create Template
+          </button>
         </div>
-      )}
+      </div>
 
       {templates.length === 0 ? (
         <div className="empty-state">
@@ -225,15 +252,13 @@ function SessionTemplatesPage() {
               <div className="template-header">
                 <h3>{template.name}</h3>
                 <div className="template-badges">
-                  {template.student_schedulable && (
-                    <span className="badge badge-info">🎓 Student Schedulable</span>
+                  {Boolean(template.student_schedulable) && (
+                    <span className="badge badge-info">Student Schedulable</span>
                   )}
-                  {template.faculty_schedulable && (
-                    <span className="badge badge-success">👨‍🏫 Faculty Schedulable</span>
+                  {Boolean(template.faculty_schedulable) && (
+                    <span className="badge badge-success">Faculty Schedulable</span>
                   )}
-                  <span className="badge" style={{ backgroundColor: template.color }}>
-                    {template.category}
-                  </span>
+                  <span className="badge badge-secondary">{template.category}</span>
                 </div>
               </div>
               
@@ -241,16 +266,16 @@ function SessionTemplatesPage() {
                 <p><strong>Description:</strong> {template.description || 'No description'}</p>
                 <p><strong>Duration:</strong> {template.typical_duration} minutes</p>
                 <p><strong>Max Students:</strong> {template.recommended_max_students}</p>
-                <p><strong>Required Rooms:</strong> {template.required_room_types || 'N/A'}</p>
+                <p><strong>Required Rooms:</strong> {roomTypeLabels(template.required_room_types) || 'None'}</p>
               </div>
 
               <div className="template-actions">
-                <button className="btn-secondary" onClick={() => handleEdit(template)}>
-                  ✏️ Edit
+                <button className="btn-action-edit" onClick={() => handleEdit(template)}>
+                  Edit
                 </button>
                 {userProfile?.role === 'admin' && (
-                  <button className="btn-danger" onClick={() => handleDelete(template)}>
-                    🗑️ Delete
+                  <button className="btn-action-delete" onClick={() => handleDelete(template)}>
+                    Delete
                   </button>
                 )}
               </div>
@@ -264,10 +289,10 @@ function SessionTemplatesPage() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{editingTemplate ? 'Edit Template' : 'Create New Template'}</h2>
-              <button className="modal-close" onClick={handleCloseModal}>×</button>
+              <button className="modal-close" onClick={handleCloseModal}>Close</button>
             </div>
 
-            <form onSubmit={handleSubmit} className="template-form">
+            <form onSubmit={handleSubmit} className="modal-body">
               <div className="form-group">
                 <label htmlFor="name">Template Name *</label>
                 <input
@@ -301,11 +326,10 @@ function SessionTemplatesPage() {
                   value={formData.category}
                   onChange={handleInputChange}
                 >
-                  <option value="Clinical Simulation">Clinical Simulation</option>
-                  <option value="VR Training">VR Training</option>
-                  <option value="Skills Lab">Skills Lab</option>
-                  <option value="Exam">Exam</option>
-                  <option value="Other">Other</option>
+                  {[...new Set([...DEFAULT_CATEGORIES, ...templates.map((t) => t.category), formData.category])]
+                    .filter(Boolean)
+                    .sort()
+                    .map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
 
@@ -404,98 +428,50 @@ function SessionTemplatesPage() {
 
               <div className="form-group">
                 <label>Required Room Types</label>
-                <div className="checkbox-options">
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      value="sim_lab"
-                      checked={formData.required_room_types.includes('sim_lab')}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        const current = formData.required_room_types.split(',').filter(r => r);
-                        if (e.target.checked) {
-                          setFormData(prev => ({ ...prev, required_room_types: [...current, value].join(',') }));
-                        } else {
-                          setFormData(prev => ({ ...prev, required_room_types: current.filter(r => r !== value).join(',') }));
-                        }
-                      }}
-                    />
-                    <span>Sim Lab</span>
-                  </label>
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      value="debrief_room"
-                      checked={formData.required_room_types.includes('debrief_room')}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        const current = formData.required_room_types.split(',').filter(r => r);
-                        if (e.target.checked) {
-                          setFormData(prev => ({ ...prev, required_room_types: [...current, value].join(',') }));
-                        } else {
-                          setFormData(prev => ({ ...prev, required_room_types: current.filter(r => r !== value).join(',') }));
-                        }
-                      }}
-                    />
-                    <span>Debrief Room</span>
-                  </label>
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      value="med_room"
-                      checked={formData.required_room_types.includes('med_room')}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        const current = formData.required_room_types.split(',').filter(r => r);
-                        if (e.target.checked) {
-                          setFormData(prev => ({ ...prev, required_room_types: [...current, value].join(',') }));
-                        } else {
-                          setFormData(prev => ({ ...prev, required_room_types: current.filter(r => r !== value).join(',') }));
-                        }
-                      }}
-                    />
-                    <span>Med Room</span>
-                  </label>
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      value="control_room"
-                      checked={formData.required_room_types.includes('control_room')}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        const current = formData.required_room_types.split(',').filter(r => r);
-                        if (e.target.checked) {
-                          setFormData(prev => ({ ...prev, required_room_types: [...current, value].join(',') }));
-                        } else {
-                          setFormData(prev => ({ ...prev, required_room_types: current.filter(r => r !== value).join(',') }));
-                        }
-                      }}
-                    />
-                    <span>Control Room</span>
-                  </label>
+                <div className="checkbox-list">
+                  {ROOM_TYPES.map(({ value, label }) => {
+                    const current = formData.required_room_types.split(',').filter(Boolean);
+                    return (
+                      <label key={value} className="checkbox-option">
+                        <input
+                          type="checkbox"
+                          checked={current.includes(value)}
+                          onChange={(e) => setFormData(prev => ({
+                            ...prev,
+                            required_room_types: (e.target.checked
+                              ? [...current, value]
+                              : current.filter(r => r !== value)).join(',')
+                          }))}
+                        />
+                        <span>{label}</span>
+                      </label>
+                    );
+                  })}
                 </div>
-                <small>Select all room types needed for this session</small>
               </div>
 
-              <div className="form-group checkbox-group">
-                <label>
-                  <input
-                    type="checkbox"
-                    name="student_schedulable"
-                    checked={formData.student_schedulable}
-                    onChange={handleInputChange}
-                  />
-                  <span>Allow students to schedule this session type</span>
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    name="faculty_schedulable"
-                    checked={formData.faculty_schedulable}
-                    onChange={handleInputChange}
-                  />
-                  <span>Allow faculty to schedule this session type</span>
-                </label>
+              <div className="form-group">
+                <label>Who Can Schedule</label>
+                <div className="checkbox-list">
+                  <label className="checkbox-option">
+                    <input
+                      type="checkbox"
+                      name="student_schedulable"
+                      checked={formData.student_schedulable}
+                      onChange={handleInputChange}
+                    />
+                    <span>Students</span>
+                  </label>
+                  <label className="checkbox-option">
+                    <input
+                      type="checkbox"
+                      name="faculty_schedulable"
+                      checked={formData.faculty_schedulable}
+                      onChange={handleInputChange}
+                    />
+                    <span>Faculty</span>
+                  </label>
+                </div>
               </div>
 
               <div className="modal-actions">

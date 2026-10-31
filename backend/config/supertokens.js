@@ -1,18 +1,9 @@
-// SuperTokens setup; sign-up also creates the matching local users row.
+// SuperTokens setup. Accounts are created only by administrators (see services/userAccounts.js).
 
 const supertokens = require('supertokens-node');
 const Session = require('supertokens-node/recipe/session');
 const EmailPassword = require('supertokens-node/recipe/emailpassword');
 const db = require('./db');
-const { sendEmail } = require('./email');
-const { getWelcomeEmailTemplate } = require('./emailTemplates');
-
-// App-level user_id, e.g. NUR1234 / FAC1234 / ADM1234.
-function generateUserId(role) {
-  const timestamp = Date.now().toString().slice(-4);
-  const prefix = role === 'student' ? 'NUR' : role === 'faculty' ? 'FAC' : 'ADM';
-  return `${prefix}${timestamp}`;
-}
 
 function initSuperTokens() {
   const apiKey = process.env.SUPERTOKENS_API_KEY;
@@ -27,7 +18,7 @@ function initSuperTokens() {
       apiKey,
     },
     appInfo: {
-      appName: process.env.APP_NAME || 'Nursing_simulation_system',
+      appName: process.env.APP_NAME || 'Nursing Simulation System',
       apiDomain: process.env.API_DOMAIN || 'http://localhost:4000',
       websiteDomain: process.env.WEBSITE_DOMAIN || 'http://localhost:3000',
       apiBasePath: '/auth',
@@ -35,71 +26,41 @@ function initSuperTokens() {
     },
     recipeList: [
       EmailPassword.init({
-        signUpFeature: {
-          formFields: [
-            { id: 'name' },
-            { id: 'role' },
-            { id: 'department', optional: true },
-          ],
-        },
         override: {
           apis: (originalImplementation) => ({
             ...originalImplementation,
-            signUpPOST: async function (input) {
+            // Undefined APIs are not exposed: no self sign-up, no email lookup,
+            // and password resets go through an administrator.
+            signUpPOST: undefined,
+            emailExistsGET: undefined,
+            generatePasswordResetTokenPOST: undefined,
+            passwordResetPOST: undefined,
+            signInPOST: async function (input) {
               const getField = (id) =>
                 input.formFields.find((f) => f.id === id)?.value;
-              const role = getField('role') || 'student';
-              const name = getField('name')?.trim() || '';
+              const email = String(getField('email') || '').trim().toLowerCase();
+              const password = getField('password');
 
-              if (!name) {
-                return {
-                  status: 'FIELD_ERROR',
-                  formFields: [{ id: 'name', error: 'Name is required' }]
-                };
-              }
-              if (role !== 'student') {
-                return {
-                  status: 'FIELD_ERROR',
-                  formFields: [{
-                    id: 'role',
-                    error: 'Self-registration is only available for students'
-                  }]
-                };
-              }
+              const rows = await db.query(
+                'SELECT must_change_password, temp_password_expires_at FROM users WHERE email = ? LIMIT 1',
+                [email]
+              );
+              const row = rows[0];
+              const expired = row?.must_change_password && row.temp_password_expires_at
+                && new Date(row.temp_password_expires_at) < new Date();
 
-              const response = await originalImplementation.signUpPOST(input);
-
-              // Every SuperTokens identity needs a local profile row.
-              if (response.status === 'OK') {
-                const authUserId = response.user.id;
-                const email = response.user.emails[0];
-                const department = getField('department') || 'Nursing';
-                const userId = generateUserId(role);
-
-                await db.query(
-                  'INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES (?, ?, ?, ?, ?, ?)',
-                  [userId, authUserId, name, email, role, department]
-                );
-
-                // Best-effort: email failure must not block sign-up.
-                try {
-                  const welcomeTemplate = getWelcomeEmailTemplate({
-                    userName: name,
-                    userEmail: email,
-                    userRole: role
-                  });
-
-                  await sendEmail({
-                    to: email,
-                    subject: welcomeTemplate.subject,
-                    html: welcomeTemplate.html
-                  });
-                } catch (emailError) {
-                  console.error('❌ Failed to send welcome email:', emailError);
+              // Only reveal the expiry to someone who knows the temporary password.
+              if (expired) {
+                const check = await EmailPassword.verifyCredentials(input.tenantId, email, password, input.userContext);
+                if (check.status === 'OK') {
+                  return {
+                    status: 'SIGN_IN_NOT_ALLOWED',
+                    reason: 'Your temporary password has expired. Ask an administrator to send a new one.'
+                  };
                 }
               }
 
-              return response;
+              return originalImplementation.signInPOST(input);
             },
           }),
         },
@@ -109,4 +70,4 @@ function initSuperTokens() {
   });
 }
 
-module.exports = { initSuperTokens, generateUserId };
+module.exports = { initSuperTokens };

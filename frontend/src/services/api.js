@@ -27,7 +27,7 @@ async function apiCall(endpoint, options = {}) {
   try {
     response = await fetch(url, fetchOptions);
   } catch (networkErr) {
-    console.error('❌ Network error calling', url, networkErr);
+    console.error('Network error calling', url, networkErr);
     throw new Error('Network error: backend unreachable or CORS blocked.');
   }
 
@@ -171,6 +171,26 @@ export const getFaculty = (token) => {
 export const getUserProfile = (token) =>
   apiCall('/users/profile', {
     headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const changePassword = (currentPassword, newPassword, token) =>
+  apiCall('/users/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, newPassword }),
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+export const bulkCreateUsers = (users, token) =>
+  apiCall('/users/admin/users/bulk', {
+    method: 'POST',
+    body: JSON.stringify({ users }),
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+export const resetUserPassword = (userId, token) =>
+  apiCall(`/users/admin/users/${encodeURIComponent(userId)}/reset-password`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` }
   });
 
 export const getMySessions = (token) =>

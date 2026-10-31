@@ -61,12 +61,37 @@ Then browse to http://localhost:3000.
 
 ### 5. Create the first admin and sign in
 
-The seed data contains rooms and session templates only; there are no users. Admins cannot
-self-register, so create one:
+The seed data contains rooms and session templates only; there are no users. There is no
+self sign-up: every account is created by an administrator, so create the first admin:
 
 ```bash
 make admin         # prompts for email, name and a hidden password
 ```
+
+### 6. Onboard students and faculty
+
+In **Manage Users**, click **Upload Users (JSON)** (use **Download template** for the format):
+
+```json
+{
+  "students": [
+    { "name": "Jane Doe", "email": "jane.doe@cis602.edu", "department": "Nursing", "semester": 1 },
+    { "name": "Sam Lee", "email": "sam.lee@cis602.edu", "department": "Nursing", "semester": 3 }
+  ],
+  "faculty": [
+    { "name": "Dr. John Smith", "email": "john.smith@cis602.edu", "department": "Nursing" }
+  ]
+}
+```
+
+- Up to 500 users per file. The role comes from the section (`students` or `faculty`); either section may be omitted.
+- `name` and `email` are required; `department` defaults to Nursing.
+- `semester` (1-4) is optional and applies to students only.
+- A flat array with a `role` on each row (`student` or `faculty`) is also accepted.
+- Existing emails and invalid rows are skipped and reported; the rest are created.
+- Each new user is emailed a temporary password (valid `TEMP_PASSWORD_DAYS`, default 7) and must set a
+  new password at first sign-in. If email is not configured, the admin is shown the temporary passwords once.
+- The button on a user issues a new temporary password (e.g. after it expired).
 
 ## Commands
 

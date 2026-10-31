@@ -5,7 +5,10 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { getCalendarSessions } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { formatDate, formatTime } from '../utils/dateTime';
 import './SessionCalendar.css';
+import LoadingSpinner from './LoadingSpinner';
+import LoadError from './LoadError';
 
 function SessionCalendar() {
   const [events, setEvents] = useState([]);
@@ -35,7 +38,12 @@ function SessionCalendar() {
             instructor: session.instructor_name,
             status: session.status,
             description: session.description,
-            maxStudents: session.max_students
+            category: session.category,
+            rooms: session.room_names,
+            maxStudents: session.max_students,
+            sessionDate: session.session_date,
+            startTime: session.start_time,
+            endTime: session.end_time
           }
         };
       });
@@ -53,16 +61,15 @@ function SessionCalendar() {
     fetchSessions();
   }, [fetchSessions]);
 
-  // Keep in sync with the legend colors rendered below.
-  const getColorByStatus = (status) => {
-    const colors = {
-      'scheduled': '#3788d8',
-      'in-progress': '#f59e0b',
-      'completed': '#10b981',
-      'cancelled': '#ef4444'
-    };
-    return colors[status] || '#6b7280';
+  // Same variables drive the event colors and the legend, so they cannot drift apart.
+  const STATUS_COLORS = {
+    scheduled: { label: 'Scheduled', color: 'var(--status-scheduled)' },
+    'in-progress': { label: 'In Progress', color: 'var(--status-in-progress)' },
+    completed: { label: 'Completed', color: 'var(--status-completed)' },
+    cancelled: { label: 'Cancelled', color: 'var(--status-cancelled)' }
   };
+
+  const getColorByStatus = (status) => STATUS_COLORS[status]?.color || 'var(--text-light)';
 
   const handleEventClick = (info) => {
     const session = {
@@ -88,7 +95,7 @@ function SessionCalendar() {
     return (
       <div className="page-container">
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-          <div className="loading-spinner">Loading calendar...</div>
+          <LoadingSpinner message="Loading calendar..." />
         </div>
       </div>
     );
@@ -97,17 +104,7 @@ function SessionCalendar() {
   if (error) {
     return (
       <div className="page-container">
-        <div className="page-header">
-          <h1>📅 Simulation Lab Schedule</h1>
-          <p>View all simulation sessions in calendar format</p>
-        </div>
-        <div className="error-message">
-          Error loading calendar: {error}
-          <br />
-          <button className="btn-primary" onClick={fetchSessions} style={{ marginTop: '10px' }}>
-            Try Again
-          </button>
-        </div>
+        <LoadError title="Could not load the calendar" onRetry={fetchSessions} />
       </div>
     );
   }
@@ -115,27 +112,17 @@ function SessionCalendar() {
   return (
     <div className="page-container">
       <div className="page-header">
-        <h1>📅 Calendar View</h1>
+        <h1>Calendar View</h1>
         <p>View all simulation sessions in calendar format</p>
       </div>
 
       <div className="calendar-legend">
-        <span className="legend-item">
-          <span className="legend-dot" style={{ backgroundColor: '#3788d8' }}></span>
-          Scheduled
-        </span>
-        <span className="legend-item">
-          <span className="legend-dot" style={{ backgroundColor: '#f59e0b' }}></span>
-          In Progress
-        </span>
-        <span className="legend-item">
-          <span className="legend-dot" style={{ backgroundColor: '#10b981' }}></span>
-          Completed
-        </span>
-        <span className="legend-item">
-          <span className="legend-dot" style={{ backgroundColor: '#ef4444' }}></span>
-          Cancelled
-        </span>
+        {Object.entries(STATUS_COLORS).map(([status, { label, color }]) => (
+          <span className="legend-item" key={status}>
+            <span className="legend-dot" style={{ backgroundColor: color }}></span>
+            {label}
+          </span>
+        ))}
       </div>
 
       <div className="content-card">
@@ -163,62 +150,61 @@ function SessionCalendar() {
       {selectedSession && (
         <div className="modal-overlay" onClick={closeModal}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={closeModal}>×</button>
-            
-            <h2>{selectedSession.title}</h2>
-            
-            <div className="modal-details">
+            <div className="modal-header">
+              <h2>{selectedSession.title}</h2>
+              <button className="modal-close" onClick={closeModal}>Close</button>
+            </div>
+
+            <div className="modal-body">
               <div className="detail-row">
-                <strong>📅 Date:</strong>
-                <span>{new Date(selectedSession.start).toLocaleDateString()}</span>
+                <span className="label">Date</span>
+                <span className="value">{formatDate(selectedSession.sessionDate)}</span>
               </div>
-              
+
               <div className="detail-row">
-                <strong>⏰ Time:</strong>
+                <span className="label">Time</span>
+                <span className="value">
+                  {formatTime(selectedSession.startTime)} - {formatTime(selectedSession.endTime)}
+                </span>
+              </div>
+
+              <div className="detail-row">
+                <span className="label">Rooms</span>
+                <span className="value">{selectedSession.rooms || <span className="text-muted">Not assigned</span>}</span>
+              </div>
+
+              <div className="detail-row">
+                <span className="label">Instructor</span>
+                <span className="value">{selectedSession.instructor || <span className="text-muted">Not assigned</span>}</span>
+              </div>
+
+              <div className="detail-row">
+                <span className="label">Status</span>
                 <span>
-                  {new Date(selectedSession.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  {' - '}
-                  {new Date(selectedSession.end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  <span className={`status-badge status-${selectedSession.status}`}>
+                    {STATUS_COLORS[selectedSession.status]?.label || selectedSession.status}
+                  </span>
                 </span>
               </div>
-              
+
+              {selectedSession.category && (
+                <div className="detail-row">
+                  <span className="label">Category</span>
+                  <span className="value">{selectedSession.category}</span>
+                </div>
+              )}
+
               <div className="detail-row">
-                <strong>🏫 Rooms:</strong>
-                <span>{selectedSession.rooms || 'TBA'}</span>
+                <span className="label">Capacity</span>
+                <span className="value">{selectedSession.maxStudents} students</span>
               </div>
-              
-              <div className="detail-row">
-                <strong>👨‍🏫 Instructor:</strong>
-                <span>{selectedSession.instructor || 'TBA'}</span>
-              </div>
-              
-              <div className="detail-row">
-                <strong>📊 Status:</strong>
-                <span className={`badge badge-status-${selectedSession.status}`}>
-                  {selectedSession.status}
-                </span>
-              </div>
-              
-              <div className="detail-row">
-                <strong>🏷️ Category:</strong>
-                <span>{selectedSession.category}</span>
-              </div>
-              
-              <div className="detail-row">
-                <strong>👥 Max Students:</strong>
-                <span>{selectedSession.maxStudents}</span>
-              </div>
-              
+
               {selectedSession.description && (
                 <div className="detail-row scenario">
-                  <strong>📝 Description:</strong>
+                  <span className="label">Description</span>
                   <p>{selectedSession.description}</p>
                 </div>
               )}
-            </div>
-            
-            <div className="modal-actions">
-              <button className="btn-secondary" onClick={closeModal}>Close</button>
             </div>
           </div>
         </div>
