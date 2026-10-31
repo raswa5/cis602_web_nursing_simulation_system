@@ -2,13 +2,13 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--white);
 }
 
-/* Same purple as the hero below, with no shadow, so header and page read as one surface. */
 .home-nav {
   display: flex;
   justify-content: center;
-  padding: 28px 40px 0;
+  padding: 16px 40px;
   background: var(--brand-purple);
 }
 
@@ -31,33 +31,35 @@
   border-radius: var(--radius-small);
 }
 
-/* Hero Section */
+/* Hero Section: flex column so the content sits in the middle of the free space. */
 .hero-section {
   flex: 1;
-  background: var(--brand-purple);
-  padding: 60px 40px;
-  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 40px;
 }
 
 .hero-content {
   max-width: 900px;
-  margin: 0 auto 60px;
+  margin: 0 auto 40px;
   text-align: center;
 }
 
 .hero-content h1 {
+  color: var(--brand-purple);
   font-size: 32px;
-  font-weight: 500;
-  margin: 0 0 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
   line-height: 1.2;
 }
 
 .hero-subtitle {
+  color: var(--text-medium);
   font-size: 18px;
   margin: 0 auto 28px;
   max-width: 640px;
   line-height: 1.5;
-  opacity: 0.95;
   font-weight: 400;
 }
 
@@ -73,23 +75,25 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
+  width: 100%;
   max-width: 880px;
   margin: 0 auto;
 }
 
 .feature-card {
   background: var(--white);
+  border: 1px solid var(--border-color);
   border-top: 4px solid var(--brand-gold);
   padding: 22px 20px;
   border-radius: var(--radius-medium);
   text-align: center;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-small);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .feature-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-medium);
 }
 
 .feature-card h3 {
@@ -129,7 +133,7 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .home-nav {
-    padding: 20px 20px 0;
+    padding: 14px 20px;
   }
 
   .home-brand {
