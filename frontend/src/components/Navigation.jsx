@@ -52,10 +52,7 @@ function Navigation() {
       <div className="nav-container">
         <Link to="/dashboard" className="nav-brand">
           <img src={logo} alt="" className="nav-logo" />
-          <span className="nav-brand-text">
-            Nursing Simulation System
-            <span className="nav-brand-sub">Minnesota State University, Mankato</span>
-          </span>
+          Nursing Simulation System
         </Link>
 
         <div className="nav-menu">
