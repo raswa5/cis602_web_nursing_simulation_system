@@ -114,30 +114,8 @@
   flex-wrap: wrap;
 }
 
-.filter-btn {
-  padding: 10px 16px;
-  border: 2px solid #e9ecef;
-  border-radius: 8px;
-  background: white;
-  color: #555;
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
 
-.filter-btn:hover {
-  border-color: #0066cc;
-  background: #f0f6ff;
-  color: #0066cc;
-}
 
-.filter-btn.active {
-  background: #0066cc;
-  color: white;
-  border-color: #0066cc;
-}
 
 .tab-button {
   flex: 1;

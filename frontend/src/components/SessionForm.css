@@ -50,8 +50,8 @@
 .form-group select:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: var(--primary-blue);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: var(--brand-purple);
+  box-shadow: 0 0 0 3px rgba(73, 48, 110, 0.15);
 }
 
 .form-group textarea {

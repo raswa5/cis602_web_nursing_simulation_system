@@ -99,33 +99,8 @@
   gap: 12px;
 }
 
-.filter-btn {
-  padding: 10px 20px;
-  border: 2px solid #e2e8f0;
-  background: white;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #4a5568;
-  cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
 
-.filter-btn:hover {
-  border-color: #4299e1;
-  color: #4299e1;
-  background: #ebf8ff;
-  transform: translateY(-2px);
-}
 
-.filter-btn.active {
-  background: #4299e1;
-  border-color: #4299e1;
-  color: white;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
-}
 
 .empty-state {
   text-align: center;

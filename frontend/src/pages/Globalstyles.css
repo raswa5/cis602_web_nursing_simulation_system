@@ -311,6 +311,126 @@ h1, h2, h3, h4, h5, h6 {
   background: rgba(127, 127, 127, 0.15);
 }
 
+/* Filter pills used on list pages */
+.filter-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  background: var(--white);
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  color: var(--text-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.filter-btn:hover {
+  border-color: var(--brand-purple);
+  color: var(--brand-purple);
+}
+
+.filter-btn.active {
+  background: var(--brand-purple);
+  border-color: var(--brand-purple);
+  color: var(--white);
+}
+
+/* Table row actions */
+.btn-action-view,
+.btn-action-edit,
+.btn-action-cancel,
+.btn-action-delete,
+.btn-action-start {
+  padding: 6px 12px;
+  border: 1px solid var(--brand-purple);
+  border-radius: var(--radius-small);
+  background: var(--white);
+  color: var(--brand-purple);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-action-view:hover,
+.btn-action-edit:hover {
+  background: var(--brand-purple-light);
+}
+
+.btn-action-start {
+  background: var(--brand-purple);
+  color: var(--white);
+}
+
+.btn-action-start:hover {
+  background: var(--brand-purple-dark);
+}
+
+.btn-action-cancel {
+  border-color: var(--warning-text);
+  color: var(--warning-text);
+}
+
+.btn-action-cancel:hover {
+  background: var(--warning-bg);
+}
+
+.btn-action-delete {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-action-delete:hover {
+  background: var(--error-bg);
+}
+
+.btn-action-view:disabled,
+.btn-action-edit:disabled,
+.btn-action-cancel:disabled,
+.btn-action-delete:disabled,
+.btn-action-start:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Session status pills; both "status-x" and bare "x" modifiers are used in pages. */
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-tiny);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge.status-scheduled,
+.status-badge.scheduled {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+
+.status-badge.status-in-progress,
+.status-badge.in-progress {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+.status-badge.status-completed,
+.status-badge.completed {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.status-badge.status-cancelled,
+.status-badge.cancelled {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
 /* Danger Small Button */
 .btn-danger-small {
   padding: 6px 16px;

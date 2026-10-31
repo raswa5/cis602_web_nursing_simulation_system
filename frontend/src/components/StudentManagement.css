@@ -185,34 +185,8 @@
   flex-wrap: wrap;
 }
 
-.filter-btn {
-  padding: 10px 20px;
-  border: 1.5px solid #d1d5db;
-  border-radius: 8px;
-  background: white;
-  color: #374151;
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
 
-.filter-btn:hover {
-  border-color: #3b82f6;
-  background: #eff6ff;
-  transform: translateY(-2px);
-}
 
-.filter-btn.active {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  color: white;
-  border-color: #1d4ed8;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-}
 
 /* ==================== TABLE VIEW ==================== */
 
@@ -835,9 +809,6 @@
     flex-direction: column;
   }
 
-  .filter-btn {
-    width: 100%;
-  }
 
   .students-table {
     font-size: 0.75rem;

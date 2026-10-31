@@ -97,23 +97,8 @@
   align-items: flex-end;
 }
 
-.status-badge {
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
 
-.status-badge.in-progress {
-  background: var(--warning-bg);
-  color: var(--warning-text);
-}
 
-.status-badge.scheduled {
-  background: var(--info-bg);
-  color: var(--info-text);
-}
 
 .session-date {
   font-size: 14px;
