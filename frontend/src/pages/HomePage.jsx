@@ -33,7 +33,7 @@ function HomePage() {
   }
 
   return (
-    <div className="home-page">
+    <div className="public-page">
       <PublicHeader />
 
       <main className="hero-section">

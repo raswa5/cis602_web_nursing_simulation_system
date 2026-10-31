@@ -1,18 +1,3 @@
-.login-page {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-light);
-}
-
-.login-main {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 20px;
-}
-
 .login-wrap {
   width: 100%;
   max-width: 400px;
@@ -31,22 +16,6 @@
 
 .login-back-link:hover {
   text-decoration: underline;
-}
-
-.login-card {
-  padding: 32px;
-  background: var(--white);
-  border: 1px solid var(--border-color);
-  border-top: 3px solid var(--brand-gold);
-  border-radius: var(--radius-medium);
-  box-shadow: var(--shadow-medium);
-}
-
-.login-card h1 {
-  margin: 0 0 8px;
-  color: var(--brand-purple);
-  font-size: 30px;
-  font-weight: 700;
 }
 
 .login-intro {
@@ -108,18 +77,4 @@
 .login-help p {
   margin: 4px 0 0;
   color: var(--text-medium);
-}
-
-@media (max-width: 480px) {
-  .login-main {
-    padding: 28px 12px;
-  }
-
-  .login-card {
-    padding: 24px 20px;
-  }
-
-  .login-card h1 {
-    font-size: 26px;
-  }
 }

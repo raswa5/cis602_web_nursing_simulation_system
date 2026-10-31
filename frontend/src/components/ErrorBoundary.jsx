@@ -26,31 +26,36 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      // Rendered outside the router, so it uses the public layout without PublicHeader's links.
       return (
-        <div className="error-boundary-container">
-          <div className="error-boundary-content">
-            <h1>Something went wrong</h1>
-            <p>We encountered an unexpected error. Don't worry, your data is safe.</p>
-            
-            {process.env.NODE_ENV === 'development' && this.state.error && (
-              <details className="error-details">
-                <summary>Error Details (Development Only)</summary>
-                <pre className="error-stack">
-                  {this.state.error.toString()}
-                  {this.state.errorInfo && this.state.errorInfo.componentStack}
-                </pre>
-              </details>
-            )}
-            
-            <div className="error-actions">
-              <button onClick={this.handleReset} className="btn-primary">
-                Return to Dashboard
-              </button>
-              <button onClick={() => window.location.reload()} className="btn-secondary">
-                Reload Page
-              </button>
+        <div className="public-page">
+          <main className="public-main">
+            <div className="public-card error-boundary-card">
+              <h1>Something went wrong</h1>
+              <p className="error-boundary-text">
+                The page hit an unexpected error. Your data is safe; reload the page or return to the dashboard.
+              </p>
+
+              {process.env.NODE_ENV === 'development' && this.state.error && (
+                <details className="error-details">
+                  <summary>Error details (development only)</summary>
+                  <pre className="error-stack">
+                    {this.state.error.toString()}
+                    {this.state.errorInfo && this.state.errorInfo.componentStack}
+                  </pre>
+                </details>
+              )}
+
+              <div className="error-actions">
+                <button onClick={this.handleReset} className="btn-primary">
+                  Return to Dashboard
+                </button>
+                <button onClick={() => window.location.reload()} className="btn-secondary">
+                  Reload Page
+                </button>
+              </div>
             </div>
-          </div>
+          </main>
         </div>
       );
     }

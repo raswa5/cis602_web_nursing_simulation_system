@@ -39,17 +39,17 @@ function LoginPage() {
   };
 
   return (
-    <div className="login-page">
+    <div className="public-page">
       <PublicHeader />
 
-      <main className="login-main">
+      <main className="public-main">
         <div className="login-wrap">
           <Link to="/" className="login-back-link">
             <ArrowLeft />
             Back to home
           </Link>
 
-          <div className="login-card">
+          <div className="public-card">
             <h1>Sign in</h1>
             <p className="login-intro">Use the email and password from your administrator.</p>
 

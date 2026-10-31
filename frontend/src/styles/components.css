@@ -92,6 +92,54 @@
   }
 }
 
+/* ---------- Public page layout (home, login, change password, error screen) ---------- */
+
+.public-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-light);
+}
+
+.public-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+}
+
+.public-card {
+  width: 100%;
+  padding: 32px;
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--brand-gold);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-medium);
+}
+
+.public-card h1 {
+  margin: 0 0 8px;
+  color: var(--brand-purple);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .public-main {
+    padding: 28px 12px;
+  }
+
+  .public-card {
+    padding: 24px 20px;
+  }
+
+  .public-card h1 {
+    font-size: 26px;
+  }
+}
+
 /* ---------- Page layout ---------- */
 
 .page-container {

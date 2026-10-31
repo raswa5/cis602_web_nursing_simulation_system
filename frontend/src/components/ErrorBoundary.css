@@ -1,91 +1,39 @@
-.error-boundary-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  background: var(--brand-purple);
-  padding: 2rem;
-}
-
-.error-boundary-content {
-  background: white;
-  border-radius: 12px;
-  padding: 3rem;
-  max-width: 600px;
+.error-boundary-card {
+  max-width: 560px;
   text-align: center;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
-.error-boundary-content h1 {
-  color: var(--brand-purple);
-  margin-bottom: 1rem;
-  font-size: 2rem;
-}
-
-.error-boundary-content p {
-  color: #666;
-  margin-bottom: 2rem;
-  font-size: 1.1rem;
+.error-boundary-text {
+  margin: 0 0 24px;
+  color: var(--text-medium);
+  font-size: 15px;
 }
 
 .error-details {
+  margin: 0 0 24px;
+  padding: 12px;
+  background: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-small);
   text-align: left;
-  margin: 2rem 0;
-  padding: 1rem;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #dee2e6;
 }
 
 .error-details summary {
-  cursor: pointer;
+  color: var(--text-medium);
   font-weight: 600;
-  color: #495057;
-  margin-bottom: 0.5rem;
+  cursor: pointer;
 }
 
 .error-stack {
-  background: #fff;
-  padding: 1rem;
-  border-radius: 4px;
+  margin: 8px 0 0;
   overflow-x: auto;
-  font-size: 0.85rem;
-  color: #dc3545;
-  margin-top: 0.5rem;
+  color: var(--danger);
+  font-size: 12px;
 }
 
 .error-actions {
   display: flex;
-  gap: 1rem;
   justify-content: center;
   flex-wrap: wrap;
-}
-
-.error-actions .btn-primary,
-.error-actions .btn-secondary {
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.error-actions .btn-primary {
-  background: var(--brand-purple);
-  color: white;
-  border: none;
-}
-
-.error-actions .btn-primary:hover {
-  background: var(--brand-purple-dark);
-}
-
-.error-actions .btn-secondary {
-  background: white;
-  color: var(--brand-purple);
-  border: 2px solid var(--brand-purple);
-}
-
-.error-actions .btn-secondary:hover {
-  background: var(--brand-purple-light);
+  gap: 12px;
 }
