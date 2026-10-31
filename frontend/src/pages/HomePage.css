@@ -4,30 +4,31 @@
   flex-direction: column;
 }
 
-/* Navigation Bar */
+/* Same purple as the hero below, with no shadow, so header and page read as one surface. */
 .home-nav {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 40px;
+  justify-content: center;
+  padding: 28px 40px 0;
   background: var(--brand-purple);
-  color: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  position: relative;
-  z-index: 10;
 }
 
 .home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
   font-family: var(--font-heading);
   font-size: 24px;
   font-weight: 700;
   color: white;
 }
 
-.nav-links {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+/* The logo file has a white background, so it sits on a white tile. */
+.home-logo {
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  background: white;
+  border-radius: var(--radius-small);
 }
 
 /* Hero Section */
@@ -136,18 +137,16 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .home-nav {
-    flex-direction: column;
-    gap: 15px;
-    padding: 20px;
+    padding: 20px 20px 0;
   }
 
   .home-brand {
     font-size: 20px;
   }
 
-  .nav-links {
-    width: 100%;
-    justify-content: center;
+  .home-logo {
+    width: 40px;
+    height: 40px;
   }
 
   .hero-section {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import logo from '../assets/mnsu-logo.png';
 import './HomePage.css';
 
 function HomePage() {
@@ -9,20 +10,12 @@ function HomePage() {
 
   return (
     <div className="home-page">
-      <nav className="home-nav">
-        <div className="home-brand">Nursing Simulation System</div>
-        <div className="nav-links">
-          {isAuthenticated ? (
-            <button onClick={() => navigate('/dashboard')} className="btn-accent">
-              Go to Dashboard
-            </button>
-          ) : (
-            <button onClick={() => navigate('/login')} className="btn-accent">
-              Login
-            </button>
-          )}
+      <header className="home-nav">
+        <div className="home-brand">
+          <img src={logo} alt="" className="home-logo" />
+          Nursing Simulation System
         </div>
-      </nav>
+      </header>
 
       <div className="hero-section">
         <div className="hero-content">
