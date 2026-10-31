@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import logo from '../assets/mnsu-logo.png';
 import './Navigation.css';
@@ -14,7 +14,6 @@ const getInitials = (name = '') => {
 
 function Navigation() {
   const { userProfile, logout, isStudent, isFaculty, isAdmin } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -41,12 +40,7 @@ function Navigation() {
 
   const handleLogout = async () => {
     setMenuOpen(false);
-    try {
-      await logout();
-      navigate('/');
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
+    await logout().catch((error) => console.error('Logout error:', error));
   };
 
   const isActive = (path) => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import logo from '../assets/mnsu-logo.png';
 import './HomePage.css';
@@ -7,6 +7,10 @@ import './HomePage.css';
 function HomePage() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return (
     <div className="home-page">
@@ -28,15 +32,9 @@ function HomePage() {
             track enrollments, and coordinate lab activities.
           </p>
           <div className="hero-buttons">
-            {isAuthenticated ? (
-              <button onClick={() => navigate('/dashboard')} className="btn-accent btn-lg">
-                Go to Dashboard
-              </button>
-            ) : (
-              <button onClick={() => navigate('/login')} className="btn-accent btn-lg">
-                Login
-              </button>
-            )}
+            <button onClick={() => navigate('/login')} className="btn-accent btn-lg">
+              Login
+            </button>
           </div>
         </div>
 

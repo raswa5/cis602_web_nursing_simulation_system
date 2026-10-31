@@ -85,8 +85,8 @@ All ports are bound to `127.0.0.1` on the server. `TZ` (default `America/Chicago
 |---|---|
 | `index.js` | Loads fonts and the three global stylesheets, initialises SuperTokens, renders `App`. |
 | `supertokens.js` | Frontend SuperTokens setup (email/password sign-in, header-based session tokens). |
-| `App.js` | Routes. `ProtectedRoute` sends signed-out users to Login, forces a password change when required, and redirects users whose role cannot open a page. |
-| `context/AuthContext.jsx` | `useAuth()`: current user, profile (`role`, `name`, ...), `login`, `logout`, and `getIdToken()` for API calls. |
+| `App.js` | Routes. `ProtectedRoute` sends signed-out users to the home page, forces a password change when required, and redirects users whose role cannot open a page. |
+| `context/AuthContext.jsx` | `useAuth()`: current user, profile (`role`, `name`, ...), `login`, `logout` (always ends on the home page), and `getIdToken()` for API calls. |
 | `services/api.js` | Every backend call, one function per endpoint. Throws an error whose message is the server's readable `message`. |
 | `utils/dateTime.js` | `formatDate` ("Sat, Oct 31, 2026") and `formatTime` ("9:00 AM"); reads database dates as local calendar days. |
 
@@ -94,8 +94,8 @@ All ports are bound to `127.0.0.1` on the server. `TZ` (default `America/Chicago
 
 | Route | Component | Who | What it does |
 |---|---|---|---|
-| `/` | `pages/HomePage` | everyone | Landing page with a Login button. |
-| `/login` | `pages/LoginPage` | everyone | Sign in. No sign-up; accounts come from an administrator. |
+| `/` | `pages/HomePage` | signed out | Landing page with a Login button. Signed-in users are sent to the Dashboard. |
+| `/login` | `pages/LoginPage` | signed out | Sign in. No sign-up; accounts come from an administrator. Signed-in users are sent to the Dashboard. |
 | `/change-password` | `pages/ChangePasswordPage` | signed in | Required after a temporary password; also reachable from the account menu. |
 | `/dashboard` | `pages/DashboardPage` | all roles | Stat cards and the user's active sessions. Owners start sessions here (attendance pop-up), go back to scheduled, or complete them. |
 | `/calendar` | `components/SessionCalendar` | all roles | Month/week/day calendar of all sessions, colored by status; click a session for details. |

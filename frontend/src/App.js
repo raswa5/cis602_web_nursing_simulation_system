@@ -38,7 +38,7 @@ function ProtectedRoute({ children, roles }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (userProfile?.must_change_password && location.pathname !== '/change-password') {

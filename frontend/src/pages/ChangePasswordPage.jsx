@@ -42,8 +42,7 @@ function ChangePasswordPage() {
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
+    await logout().catch((error) => console.error('Logout error:', error));
   };
 
   return (
