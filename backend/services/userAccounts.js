@@ -11,6 +11,14 @@ const ROLE_PREFIX = { student: 'NUR', faculty: 'FAC', admin: 'ADM' };
 const TEMP_PASSWORD_DAYS = Number(process.env.TEMP_PASSWORD_DAYS) || 7;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_LEN = 100;
+const SEMESTERS = [1, 2, 3, 4];
+
+// Returns null for empty input, the semester number when valid, or undefined when invalid.
+function parseSemester(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  return SEMESTERS.includes(n) ? n : undefined;
+}
 
 // users.user_id is CHAR(8): 3-letter role prefix + 5 random digits.
 function randomUserId(role) {
@@ -34,17 +42,20 @@ function normalizeUser(input, allowedRoles) {
   if (!allowedRoles.includes(role)) return { error: `role must be one of: ${allowedRoles.join(', ')}` };
   if (department.length > MAX_LEN) return { error: `department is limited to ${MAX_LEN} characters` };
 
-  return { user: { name, email, role, department } };
+  const semester = parseSemester(input?.semester);
+  if (semester === undefined) return { error: `semester must be one of: ${SEMESTERS.join(', ')}` };
+
+  return { user: { name, email, role, department, semester: role === 'student' ? semester : null } };
 }
 
-async function insertUserRow({ authUserId, name, email, role, department, tempPasswordExpiresAt = null }) {
+async function insertUserRow({ authUserId, name, email, role, department, semester = null, tempPasswordExpiresAt = null }) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const userId = randomUserId(role);
     try {
       await db.query(
-        `INSERT INTO users (user_id, auth_user_id, name, email, role, department, must_change_password, temp_password_expires_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [userId, authUserId, name, email, role, department, Boolean(tempPasswordExpiresAt), tempPasswordExpiresAt]
+        `INSERT INTO users (user_id, auth_user_id, name, email, role, department, semester, must_change_password, temp_password_expires_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [userId, authUserId, name, email, role, department, semester, Boolean(tempPasswordExpiresAt), tempPasswordExpiresAt]
       );
       return userId;
     } catch (err) {
@@ -57,15 +68,15 @@ async function insertUserRow({ authUserId, name, email, role, department, tempPa
 }
 
 // Creates the SuperTokens login and the users row; removes the login if the row cannot be written.
-async function createAccount({ name, email, role, department, password, tempPasswordExpiresAt = null }) {
+async function createAccount({ name, email, role, department, semester = null, password, tempPasswordExpiresAt = null }) {
   const signUp = await EmailPassword.signUp('public', email, password);
   if (signUp.status !== 'OK') return { status: 'EMAIL_EXISTS' };
 
   try {
     const userId = await insertUserRow({
-      authUserId: signUp.user.id, name, email, role, department, tempPasswordExpiresAt
+      authUserId: signUp.user.id, name, email, role, department, semester, tempPasswordExpiresAt
     });
-    return { status: 'OK', user: { user_id: userId, name, email, role, department } };
+    return { status: 'OK', user: { user_id: userId, name, email, role, department, semester } };
   } catch (err) {
     await supertokens.deleteUser(signUp.user.id).catch((e) =>
       console.error('Failed to remove orphaned SuperTokens user:', e.message)
@@ -116,6 +127,7 @@ async function resetToTempPassword(userRow) {
 
 module.exports = {
   normalizeUser,
+  parseSemester,
   insertUserRow,
   createAccount,
   createUserWithTempPassword,

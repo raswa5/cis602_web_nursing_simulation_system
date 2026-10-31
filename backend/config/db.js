@@ -52,7 +52,8 @@ const REQUIRED_TABLES = [
 // create.sql only runs on an empty volume, so columns added later are applied here.
 const COLUMN_MIGRATIONS = [
   ['users', 'must_change_password', 'BOOLEAN NOT NULL DEFAULT FALSE'],
-  ['users', 'temp_password_expires_at', 'TIMESTAMP NULL']
+  ['users', 'temp_password_expires_at', 'TIMESTAMP NULL'],
+  ['users', 'semester', 'TINYINT UNSIGNED NULL CHECK (semester BETWEEN 1 AND 4) AFTER department']
 ];
 
 // MySQL can take a while to run init scripts on first boot, so retry before giving up.

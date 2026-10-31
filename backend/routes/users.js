@@ -8,6 +8,7 @@ const EmailPassword = require('supertokens-node/recipe/emailpassword');
 const { authenticateUser, requireRole } = require('../middleware/auth');
 const {
   normalizeUser,
+  parseSemester,
   createUserWithTempPassword,
   resetToTempPassword
 } = require('../services/userAccounts');
@@ -37,7 +38,7 @@ router.get('/profile', authenticateUser, async (req, res) => {
 router.get('/admin/users', requireAdmin, async (req, res) => {
   try {
     const users = await db.query(
-      'SELECT user_id, name, email, role, department, must_change_password, temp_password_expires_at, created_at FROM users ORDER BY created_at DESC'
+      'SELECT user_id, name, email, role, department, semester, must_change_password, temp_password_expires_at, created_at FROM users ORDER BY created_at DESC'
     );
     console.log(`User ${req.user.user_id} viewed users list`);
     res.json(users || []);
@@ -68,6 +69,7 @@ router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res)
         name,
         email,
         department,
+        semester,
         created_at
       FROM users
       WHERE role = 'student'
@@ -336,7 +338,7 @@ router.post('/change-password', authenticateUser, async (req, res) => {
 router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
   try {
     const { user_id } = req.params;
-    const { name, role, department } = req.body;
+    const { name, role, department, semester } = req.body;
 
     const user = await db.query(
       'SELECT * FROM users WHERE user_id = ?',
@@ -371,6 +373,19 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
     if (department !== undefined) {
       updates.push('department = ?');
       values.push(department.trim());
+    }
+
+    // Semester applies to students only; changing a student to another role clears it.
+    const finalRole = role || user[0].role;
+    if (finalRole !== 'student') {
+      updates.push('semester = NULL');
+    } else if (semester !== undefined) {
+      const parsed = parseSemester(semester);
+      if (parsed === undefined) {
+        return res.status(400).json({ error: 'Invalid semester', message: 'Semester must be 1, 2, 3 or 4' });
+      }
+      updates.push('semester = ?');
+      values.push(parsed);
     }
 
     if (updates.length === 0) {

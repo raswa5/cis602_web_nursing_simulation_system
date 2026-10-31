@@ -8,10 +8,24 @@ import LoadingSpinner from './LoadingSpinner';
 const MAX_BULK_USERS = 500;
 const BULK_ROLES = ['student', 'faculty'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TEMPLATE = [
-  { name: 'Jane Doe', email: 'jane.doe@cis602.edu', role: 'student', department: 'Nursing' },
-  { name: 'Dr. John Smith', email: 'john.smith@cis602.edu', role: 'faculty', department: 'Nursing' }
-];
+const SEMESTERS = [1, 2, 3, 4];
+const TEMPLATE = {
+  students: [
+    { name: 'Jane Doe', email: 'jane.doe@cis602.edu', department: 'Nursing', semester: 1 },
+    { name: 'Sam Lee', email: 'sam.lee@cis602.edu', department: 'Nursing', semester: 3 }
+  ],
+  faculty: [
+    { name: 'Dr. John Smith', email: 'john.smith@cis602.edu', department: 'Nursing' }
+  ]
+};
+
+// Accepts { students: [...], faculty: [...] } (role taken from the section) or a flat array with a role per row.
+const rowsFromUpload = (parsed) => {
+  if (Array.isArray(parsed)) return parsed;
+  if (Array.isArray(parsed?.users)) return parsed.users;
+  const section = (list, role) => (Array.isArray(list) ? list.map((row) => ({ ...row, role })) : []);
+  return [...section(parsed?.students, 'student'), ...section(parsed?.faculty, 'faculty')];
+};
 
 // Same rules as the server; the server remains the source of truth.
 const validateRow = (row) => {
@@ -19,6 +33,10 @@ const validateRow = (row) => {
   if (!str(row?.name)) return 'Missing name';
   if (!EMAIL_RE.test(str(row?.email))) return 'Invalid email';
   if (!BULK_ROLES.includes(str(row?.role).toLowerCase())) return 'Role must be student or faculty';
+  const semester = row?.semester;
+  if (semester !== undefined && semester !== null && semester !== '' && !SEMESTERS.includes(Number(semester))) {
+    return 'Semester must be 1, 2, 3 or 4';
+  }
   return null;
 };
 
@@ -39,7 +57,8 @@ function UserManagement() {
     name: '',
     email: '',
     role: 'student',
-    department: 'Nursing'
+    department: 'Nursing',
+    semester: ''
   });
 
   const getFilteredUsers = () => {
@@ -84,7 +103,8 @@ function UserManagement() {
       name: user.name,
       email: user.email,
       role: user.role,
-      department: user.department || 'Nursing'
+      department: user.department || 'Nursing',
+      semester: user.semester ?? ''
     });
     setShowModal(true);
   };
@@ -149,7 +169,8 @@ function UserManagement() {
           name: userForm.name.trim(),
           email: userForm.email.trim().toLowerCase(),
           role: userForm.role,
-          department: userForm.department.trim()
+          department: userForm.department.trim(),
+          semester: userForm.role === 'student' && userForm.semester !== '' ? Number(userForm.semester) : null
         })
       });
 
@@ -160,7 +181,8 @@ function UserManagement() {
           name: '',
           email: '',
           role: 'student',
-          department: 'Nursing'
+          department: 'Nursing',
+          semester: ''
         });
         loadUsers();
       } else {
@@ -196,9 +218,9 @@ function UserManagement() {
 
     try {
       const parsed = JSON.parse(await file.text());
-      const rows = Array.isArray(parsed) ? parsed : parsed?.users;
-      if (!Array.isArray(rows) || rows.length === 0) {
-        throw new Error('File must contain a JSON array of users (or { "users": [...] })');
+      const rows = rowsFromUpload(parsed);
+      if (rows.length === 0) {
+        throw new Error('File must contain "students" and/or "faculty" lists (see Download template)');
       }
       if (rows.length > MAX_BULK_USERS) {
         throw new Error(`At most ${MAX_BULK_USERS} users per upload`);
@@ -334,6 +356,7 @@ function UserManagement() {
                   <th className="col-name">Name</th>
                   <th className="col-email">Email</th>
                   <th className="col-role">Role</th>
+                  <th>Semester</th>
                   <th className="col-actions">Actions</th>
                 </tr>
               </thead>
@@ -351,6 +374,11 @@ function UserManagement() {
                         <span className="badge badge-pending" title="Has not set a password yet">pending</span>
                       )}
                     </div>
+                  </td>
+                  <td>
+                    {user.role === 'student'
+                      ? (user.semester ?? <span className="text-muted">Not set</span>)
+                      : ''}
                   </td>
                   <td className="col-actions">
                     <div className="row-actions">
@@ -440,6 +468,22 @@ function UserManagement() {
                 </select>
               </div>
 
+              {userForm.role === 'student' && (
+                <div className="form-group">
+                  <label htmlFor="user_semester">Semester</label>
+                  <select
+                    id="user_semester"
+                    value={userForm.semester}
+                    onChange={(e) => handleFormChange('semester', e.target.value)}
+                  >
+                    <option value="">Not set</option>
+                    {SEMESTERS.map((s) => (
+                      <option key={s} value={s}>Semester {s}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="form-group">
                 <label htmlFor="user_department">Department</label>
                 <input
@@ -486,7 +530,7 @@ function UserManagement() {
               <div className="table-container upload-table">
                 <table className="data-table">
                   <thead>
-                    <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th></tr>
+                    <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Semester</th><th>Status</th></tr>
                   </thead>
                   <tbody>
                     {uploadPreview.rows.map(({ row, error }, i) => (
@@ -496,6 +540,7 @@ function UserManagement() {
                         <td>{String(row?.email ?? '')}</td>
                         <td>{String(row?.role ?? '')}</td>
                         <td>{String(row?.department ?? 'Nursing')}</td>
+                        <td>{String(row?.semester ?? '')}</td>
                         <td>{error || 'OK'}</td>
                       </tr>
                     ))}
