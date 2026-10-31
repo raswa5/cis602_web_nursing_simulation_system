@@ -20,24 +20,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/:id', async (req, res) => {
-  try {
-    const rooms = await db.query(
-      'SELECT * FROM rooms WHERE room_id = ?',
-      [req.params.id]
-    );
-    
-    if (!rooms || rooms.length === 0) {
-      return res.status(404).json({ error: 'Room not found' });
-    }
-    
-    res.json(rooms[0]);
-  } catch (error) {
-    console.error('Failed to fetch room:', error);
-    res.status(500).json({ error: 'Failed to fetch room details' });
-  }
-});
-
 router.post('/', authenticateUser, requireRole('admin'), async (req, res) => {
   try {
     const { room_name, capacity, location, description, room_type = 'other' } = req.body;

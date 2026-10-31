@@ -63,70 +63,40 @@ router.get('/admin/faculty', requireAdmin, async (req, res) => {
 
 router.get('/admin/students/statistics', requireAdminOrFaculty, async (req, res) => {
   try {
-    const allStudents = await db.query(`
-      SELECT 
-        user_id,
-        name,
-        email,
-        department,
-        semester,
-        created_at
-      FROM users
-      WHERE role = 'student'
-      ORDER BY name ASC
+    const students = await db.query(`
+      SELECT
+        u.user_id,
+        u.name,
+        u.email,
+        u.department,
+        u.semester,
+        u.created_at,
+        COUNT(e.enrollment_id) AS total_enrollments,
+        COALESCE(SUM(e.attendance = 'present'), 0) AS present_count,
+        COALESCE(SUM(e.feedback_submitted = TRUE), 0) AS feedback_count
+      FROM users u
+      LEFT JOIN session_enrollments e ON e.user_id = u.user_id
+      WHERE u.role = 'student'
+      GROUP BY u.user_id
+      ORDER BY u.name ASC
     `);
 
-    if (!allStudents || allStudents.length === 0) {
-      console.log('No students found');
-      return res.json([]);
-    }
-
-    const studentsWithStats = await Promise.all(
-      allStudents.map(async (student) => {
-        const enrollmentStats = await db.query(`
-          SELECT 
-            COUNT(*) as total_enrollments,
-            SUM(CASE WHEN attendance = 'present' THEN 1 ELSE 0 END) as present_count,
-            SUM(CASE WHEN feedback_submitted = TRUE THEN 1 ELSE 0 END) as feedback_count
-          FROM session_enrollments
-          WHERE user_id = ?
-        `, [student.user_id]);
-
-        const stats = enrollmentStats && enrollmentStats.length > 0 ? enrollmentStats[0] : {
-          total_enrollments: 0,
-          present_count: 0,
-          feedback_count: 0
-        };
-
-        const totalEnrollments = parseInt(stats.total_enrollments) || 0;
-        const presentCount = parseInt(stats.present_count) || 0;
-        const feedbackCount = parseInt(stats.feedback_count) || 0;
-        
-        const attendanceRate = totalEnrollments > 0 
-          ? Math.round((presentCount / totalEnrollments) * 100)
-          : 0;
-
-        return {
-          ...student,
-          total_enrollments: totalEnrollments,
-          present_count: presentCount,
-          feedback_count: feedbackCount,
-          attendance_rate: attendanceRate
-        };
-      })
-    );
-    
-    console.log(`User ${req.user.user_id} viewed student statistics`);
-    res.json(studentsWithStats);
+    res.json(students.map((s) => {
+      const total = Number(s.total_enrollments);
+      const present = Number(s.present_count);
+      return {
+        ...s,
+        total_enrollments: total,
+        present_count: present,
+        feedback_count: Number(s.feedback_count),
+        attendance_rate: total > 0 ? Math.round((present / total) * 100) : 0
+      };
+    }));
   } catch (error) {
     console.error('Failed to fetch student statistics:', error);
-    console.error('Error details:', error.message);
-    if (error.stack) {
-      console.error('Stack trace:', error.stack);
-    }
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to fetch student statistics',
-      message: error.message 
+      message: 'Student statistics could not be loaded. Please try again.'
     });
   }
 });
@@ -411,17 +381,6 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
   } catch (error) {
     console.error('Failed to update user:', error);
     res.status(500).json({ error: 'Failed to update user' });
-  }
-});
-
-router.post('/logout', authenticateUser, async (req, res) => {
-  try {
-    await req.session.revokeSession();
-    console.log(`User ${req.user.user_id} logged out`);
-    res.json({ message: 'Logged out successfully' });
-  } catch (error) {
-    console.error('Logout error:', error);
-    res.status(500).json({ error: 'Logout failed' });
   }
 });
 

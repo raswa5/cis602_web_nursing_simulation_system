@@ -37,6 +37,13 @@ export const People = () => (
 export const Ban = () => (
   <Icon size={16}><circle cx="12" cy="12" r="10" /><path d="M4.93 4.93l14.14 14.14" /></Icon>
 );
+export const IdCard = () => (
+  <Icon size={16}>
+    <rect x="2" y="5" width="20" height="14" rx="2" />
+    <circle cx="8" cy="11" r="2" />
+    <path d="M5 16c.5-1.5 1.7-2.2 3-2.2s2.5.7 3 2.2M14 10h5M14 14h3" />
+  </Icon>
+);
 export const Key = () => (
   <Icon size={16}>
     <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />

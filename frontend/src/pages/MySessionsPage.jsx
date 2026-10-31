@@ -167,8 +167,8 @@ function MySessionsPage() {
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1>My Enrolled Sessions</h1>
-        <p>View and manage your simulation session enrollments</p>
+        <h1>My Sessions</h1>
+        <p>Sessions you are enrolled in and sessions you created</p>
       </header>
 
       <nav className="filters-box" role="tablist" aria-label="Session status tabs">
@@ -184,7 +184,7 @@ function MySessionsPage() {
                 role="tab"
                 aria-controls="sessions-panel"
               >
-                Faculty Sessions ({upcomingSessions.length + inProgressSessions.length + completedSessions.length + cancelledSessions.length})
+                Enrolled ({upcomingSessions.length + inProgressSessions.length + completedSessions.length + cancelledSessions.length})
               </button>
               <button
                 className={`filter-btn ${sessionType === 'created' ? 'active' : ''}`}
@@ -195,7 +195,7 @@ function MySessionsPage() {
                 role="tab"
                 aria-controls="sessions-panel"
               >
-                My Sessions ({createdScheduledSessions.length + createdInProgressSessions.length + createdCompletedSessions.length + createdCancelledSessions.length})
+                Created by Me ({createdScheduledSessions.length + createdInProgressSessions.length + createdCompletedSessions.length + createdCancelledSessions.length})
               </button>
             </div>
 
@@ -203,10 +203,7 @@ function MySessionsPage() {
               <div className="filter-row">
                 <button
                   className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-                onClick={() => {
-                  setStatusFilter('all');
-                  console.log(`Student viewing: All enrolled sessions`);
-                }}
+                onClick={() => setStatusFilter('all')}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
@@ -214,10 +211,7 @@ function MySessionsPage() {
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'scheduled' ? 'active' : ''}`}
-                onClick={() => {
-                  setStatusFilter('scheduled');
-                  console.log(`Student viewing: Scheduled sessions`);
-                }}
+                onClick={() => setStatusFilter('scheduled')}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
@@ -225,10 +219,7 @@ function MySessionsPage() {
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'in-progress' ? 'active' : ''}`}
-                onClick={() => {
-                  setStatusFilter('in-progress');
-                  console.log(`Student viewing: In-progress sessions`);
-                }}
+                onClick={() => setStatusFilter('in-progress')}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
@@ -236,10 +227,7 @@ function MySessionsPage() {
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'completed' ? 'active' : ''}`}
-                onClick={() => {
-                  setStatusFilter('completed');
-                  console.log(`Student viewing: Completed sessions`);
-                }}
+                onClick={() => setStatusFilter('completed')}
                   role="tab"
                   aria-controls="sessions-panel"
                 >
@@ -247,10 +235,7 @@ function MySessionsPage() {
                 </button>
                 <button
                   className={`filter-btn ${statusFilter === 'cancelled' ? 'active' : ''}`}
-                onClick={() => {
-                  setStatusFilter('cancelled');
-                  console.log(`Student viewing: Cancelled sessions`);
-                }}
+                onClick={() => setStatusFilter('cancelled')}
                   role="tab"
                   aria-controls="sessions-panel"
                 >

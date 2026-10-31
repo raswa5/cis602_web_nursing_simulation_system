@@ -41,41 +41,6 @@ router.get('/', authenticateUser, async (req, res) => {
   }
 });
 
-router.get('/:id', authenticateUser, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const rows = await db.query(
-      `
-      SELECT
-        session_id,
-        name,
-        description,
-        category,
-        color,
-        typical_duration,
-        recommended_max_students,
-        student_schedulable,
-        faculty_schedulable,
-        required_room_types,
-        created_at,
-        updated_at
-      FROM sessions
-      WHERE session_id = ?
-      `,
-      [id]
-    );
-
-    if (!rows || rows.length === 0) {
-      return res.status(404).json({ error: 'Session template not found' });
-    }
-
-    res.json(rows[0]);
-  } catch (error) {
-    console.error('Get session template error:', error);
-    res.status(500).json({ error: 'Failed to fetch session template' });
-  }
-});
-
 router.post('/', authenticateUser, async (req, res) => {
   try {
     const user_role = req.user?.role;

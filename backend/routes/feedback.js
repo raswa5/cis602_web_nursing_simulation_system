@@ -137,46 +137,6 @@ router.get('/session/:session_detail_id', authenticateUser, async (req, res) => 
   }
 });
 
-router.get('/my-feedback', authenticateUser, async (req, res) => {
-  try {
-    const user_id = req.user?.user_id;
-    const user_role = req.user?.role;
-
-    if (user_role !== 'student') {
-      return res.status(403).json({ error: 'Only students can view their feedback' });
-    }
-
-    const feedback = await db.query(`
-      SELECT
-        f.feedback_id,
-        f.feedback_id,
-        f.rating,
-        f.comments,
-        f.submitted_at,
-        f.viewed_at,
-        ses.name as session_title,
-        sd.session_date,
-        u.name as instructor_name,
-        e.enrollment_id
-      FROM session_feedback f
-      JOIN session_enrollments e ON f.enrollment_id = e.enrollment_id
-      JOIN session_details sd ON e.session_detail_id = sd.session_detail_id
-      JOIN sessions ses ON sd.session_id = ses.session_id
-      LEFT JOIN users u ON sd.user_id = u.user_id
-      WHERE e.user_id = ?
-      ORDER BY f.submitted_at DESC
-    `, [user_id]);
-
-    const unreadCount = feedback?.filter(f => !f.viewed_at).length || 0;
-    console.log(`User ${req.user.user_id} viewed feedback`);
-    res.json(feedback || []);
-
-  } catch (error) {
-    console.error('Get my feedback error:', error);
-    res.status(500).json({ error: 'Failed to fetch feedback' });
-  }
-});
-
 router.get('/all', authenticateUser, async (req, res) => {
   try {
     const user_role = req.user?.role;
@@ -194,13 +154,8 @@ router.get('/all', authenticateUser, async (req, res) => {
         ses.name as session_title,
         sd.session_date,
         sd.start_time,
-        f.feedback_id,
-        f.rating,
-        f.comments,
-        f.submitted_at,
         f.viewed_at,
         ses.name as session_name,
-        sd.session_date,
         u_student.name as student_name,
         u_instructor.name as instructor_name,
         e.enrollment_id,
@@ -214,42 +169,11 @@ router.get('/all', authenticateUser, async (req, res) => {
       ORDER BY f.submitted_at DESC
     `);
 
-    const unreadCount = feedback?.filter(f => !f.viewed_at).length || 0;
-    console.log(`User ${req.user.user_id} viewed feedback`);
     res.json(feedback || []);
 
   } catch (error) {
     console.error('Get all feedback error:', error);
     res.status(500).json({ error: 'Failed to fetch feedback' });
-  }
-});
-
-router.get('/status/:enrollment_id', authenticateUser, async (req, res) => {
-  try {
-    const { enrollment_id } = req.params;
-    const user_id = req.user?.user_id;
-
-    const enrollmentCheck = await db.query(
-      'SELECT enrollment_id FROM session_enrollments WHERE enrollment_id = ? AND user_id = ?',
-      [enrollment_id, user_id]
-    );
-
-    if (!enrollmentCheck || enrollmentCheck.length === 0) {
-      return res.status(404).json({ error: 'Enrollment not found' });
-    }
-
-    const feedbackCheck = await db.query(
-      'SELECT feedback_id FROM session_feedback WHERE enrollment_id = ?',
-      [enrollment_id]
-    );
-
-    res.json({
-      feedback_submitted: (feedbackCheck && feedbackCheck.length > 0)
-    });
-
-  } catch (error) {
-    console.error('Check feedback status error:', error);
-    res.status(500).json({ error: 'Failed to check feedback status' });
   }
 });
 
