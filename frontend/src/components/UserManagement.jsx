@@ -347,7 +347,7 @@ function UserManagement() {
                   <td className="col-actions">
                     <div className="row-actions">
                       <button
-                        className="icon-btn"
+                        className="icon-btn icon-btn-edit"
                         onClick={() => handleEdit(user)}
                         title="Edit user"
                         aria-label={`Edit ${user.name}`}
@@ -355,7 +355,7 @@ function UserManagement() {
                         <Pencil />
                       </button>
                       <button
-                        className="icon-btn"
+                        className="icon-btn icon-btn-key"
                         onClick={() => handleResetPassword(user)}
                         title="Send new temporary password"
                         aria-label={`Reset password for ${user.name}`}

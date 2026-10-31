@@ -551,7 +551,7 @@ function SessionManagement() {
                               (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
                               (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (
                               <button
-                                className="icon-btn"
+                                className="icon-btn icon-btn-edit"
                                 onClick={() => handleEdit(session)}
                                 title="Edit session"
                                 aria-label={`Edit ${session.session_name}`}

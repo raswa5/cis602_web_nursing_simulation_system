@@ -42,6 +42,11 @@
   --status-completed: #10b981;
   --status-cancelled: #ef4444;
 
+  /* Row action icons; brand gold is too light on white, so edit uses a darker amber. */
+  --icon-edit: #b45309;
+  --icon-cancel: #c2410c;
+  --icon-cancel-bg: #ffedd5;
+
   --font-size-page-title: 28px;
   --font-size-section-title: 20px;
   --font-size-card-title: 18px;

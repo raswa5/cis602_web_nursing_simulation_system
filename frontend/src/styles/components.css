@@ -352,8 +352,10 @@
 
 .btn-danger-small:hover { background: var(--error-bg); }
 
-/* Row actions: icon-only buttons; each one needs a title and aria-label. */
+/* Row actions: icon-only buttons; each one needs a title and aria-label. Variants only set the two colors. */
 .icon-btn {
+  --icon-color: var(--brand-purple);
+  --icon-hover-bg: var(--brand-purple-light);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -363,24 +365,33 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-small);
-  color: var(--text-medium);
+  color: var(--icon-color);
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition: background var(--transition-fast);
 }
 
 .icon-btn:hover {
-  background: var(--brand-purple-light);
-  color: var(--brand-purple);
+  background: var(--icon-hover-bg);
 }
 
-.icon-btn-warning:hover {
-  background: var(--warning-bg);
-  color: var(--warning-text);
+.icon-btn-edit {
+  --icon-color: var(--icon-edit);
+  --icon-hover-bg: var(--warning-bg);
 }
 
-.icon-btn-danger:hover {
-  background: var(--error-bg);
-  color: var(--danger);
+.icon-btn-key {
+  --icon-color: var(--info-text);
+  --icon-hover-bg: var(--info-bg);
+}
+
+.icon-btn-warning {
+  --icon-color: var(--icon-cancel);
+  --icon-hover-bg: var(--icon-cancel-bg);
+}
+
+.icon-btn-danger {
+  --icon-color: var(--danger);
+  --icon-hover-bg: var(--error-bg);
 }
 
 .icon-btn:focus-visible {

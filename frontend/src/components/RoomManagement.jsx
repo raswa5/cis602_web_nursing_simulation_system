@@ -213,7 +213,7 @@ function RoomManagement() {
                   <td className="col-actions">
                     <div className="row-actions">
                       <button
-                        className="icon-btn"
+                        className="icon-btn icon-btn-edit"
                         onClick={() => handleEdit(room)}
                         title="Edit room"
                         aria-label={`Edit ${room.room_name}`}

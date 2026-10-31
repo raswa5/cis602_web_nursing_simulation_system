@@ -249,7 +249,7 @@ function SessionTemplatesPage() {
 
                 <div className="template-actions">
                   <button
-                    className="icon-btn"
+                    className="icon-btn icon-btn-edit"
                     onClick={() => handleEdit(template)}
                     title="Edit template"
                     aria-label={`Edit ${template.name}`}
