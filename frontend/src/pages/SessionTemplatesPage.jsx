@@ -17,8 +17,7 @@ function SessionTemplatesPage() {
   const [showModal, setShowModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [filterCategory, setFilterCategory] = useState('all');
-  const [filterSchedulable, setFilterSchedulable] = useState('all');
-  const [schedulableType, setSchedulableType] = useState('all'); // 'all', 'student', 'faculty'
+  const [audience, setAudience] = useState('all');
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -134,28 +133,17 @@ function SessionTemplatesPage() {
     resetForm();
   };
 
-  const filteredTemplates = templates.filter(template => {
-    if (filterCategory !== 'all' && template.category !== filterCategory) {
-      return false;
-    }
-    if (filterSchedulable === 'schedulable') {
-      if (schedulableType === 'student' && !template.student_schedulable) return false;
-      if (schedulableType === 'faculty' && !template.faculty_schedulable) return false;
-    }
-    return true;
-  });
+  const matchesAudience = (template) =>
+    audience === 'all' ||
+    (audience === 'student' && template.student_schedulable) ||
+    (audience === 'faculty' && template.faculty_schedulable);
 
-  // Category counts ignore the selected category so every category button shows its total.
-  const templatesByPrimaryFilter = templates.filter(template => {
-    if (filterSchedulable === 'schedulable') {
-      if (schedulableType === 'student' && !template.student_schedulable) return false;
-      if (schedulableType === 'faculty' && !template.faculty_schedulable) return false;
-    }
-    return true;
-  });
+  const filteredTemplates = templates.filter(
+    (t) => matchesAudience(t) && (filterCategory === 'all' || t.category === filterCategory)
+  );
 
-  const categories = [...new Set(templates.map(t => t.category))];
-  const getCategoryCount = (category) => templatesByPrimaryFilter.filter(t => t.category === category).length;
+  const categories = [...new Set(templates.map(t => t.category))].sort();
+  const getCategoryCount = (category) => templates.filter(t => matchesAudience(t) && t.category === category).length;
   const studentSchedulableCount = templates.filter(t => t.student_schedulable).length;
   const facultySchedulableCount = templates.filter(t => t.faculty_schedulable).length;
 
@@ -184,40 +172,37 @@ function SessionTemplatesPage() {
         <div className="filters-wrapper">
           <div className="filters-content">
             {templates.length > 0 && (
-              <>
-                <div className="filter-row">
-                  <button 
-                    className={`filter-btn ${filterSchedulable === 'all' ? 'active' : ''}`}
-                    onClick={() => { setFilterCategory('all'); setFilterSchedulable('all'); setSchedulableType('all'); }}
-                  >
-                    All ({templates.length})
-                  </button>
-                  <button 
-                    className={`filter-btn ${filterSchedulable === 'schedulable' && schedulableType === 'student' ? 'active' : ''}`}
-                    onClick={() => { setFilterCategory('all'); setFilterSchedulable('schedulable'); setSchedulableType('student'); }}
-                  >
-                    Student Schedulable ({studentSchedulableCount})
-                  </button>
-                  <button 
-                    className={`filter-btn ${filterSchedulable === 'schedulable' && schedulableType === 'faculty' ? 'active' : ''}`}
-                    onClick={() => { setFilterCategory('all'); setFilterSchedulable('schedulable'); setSchedulableType('faculty'); }}
-                  >
-                    Faculty Schedulable ({facultySchedulableCount})
-                  </button>
-                </div>
-
-                <div className="filter-row">
-                  {categories.map(category => (
-                    <button 
-                      key={category}
-                      className={`filter-btn ${filterCategory === category ? 'active' : ''}`}
-                      onClick={() => setFilterCategory(category)}
-                    >
-                      {category} ({getCategoryCount(category)})
-                    </button>
-                  ))}
-                </div>
-              </>
+              <div className="filter-row">
+                <button
+                  className={`filter-btn ${audience === 'all' ? 'active' : ''}`}
+                  onClick={() => setAudience('all')}
+                >
+                  All ({templates.length})
+                </button>
+                <button
+                  className={`filter-btn ${audience === 'student' ? 'active' : ''}`}
+                  onClick={() => setAudience('student')}
+                >
+                  Student Schedulable ({studentSchedulableCount})
+                </button>
+                <button
+                  className={`filter-btn ${audience === 'faculty' ? 'active' : ''}`}
+                  onClick={() => setAudience('faculty')}
+                >
+                  Faculty Schedulable ({facultySchedulableCount})
+                </button>
+                <label className="filter-select templates-category-filter">
+                  <span>Category</span>
+                  <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
+                    <option value="all">All categories</option>
+                    {categories.map(category => (
+                      <option key={category} value={category}>
+                        {category} ({getCategoryCount(category)})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             )}
           </div>
 
@@ -252,12 +237,13 @@ function SessionTemplatesPage() {
                 </div>
               </div>
               
-              <div className="template-details">
-                <p><strong>Description:</strong> {template.description || 'No description'}</p>
-                <p><strong>Duration:</strong> {template.typical_duration} minutes</p>
-                <p><strong>Max Students:</strong> {template.recommended_max_students}</p>
-                <p><strong>Required Rooms:</strong> {roomTypeLabels(template.required_room_types) || 'None'}</p>
-              </div>
+              <p className="template-description">{template.description || 'No description'}</p>
+
+              <dl className="template-meta">
+                <div><dt>Duration</dt><dd>{template.typical_duration} min</dd></div>
+                <div><dt>Max students</dt><dd>{template.recommended_max_students}</dd></div>
+                <div><dt>Rooms</dt><dd>{roomTypeLabels(template.required_room_types) || 'None'}</dd></div>
+              </dl>
 
               <div className="template-actions">
                 <button className="btn-action-edit" onClick={() => handleEdit(template)}>
