@@ -9,10 +9,7 @@ function PublicHeader() {
       <div className="public-header-inner">
         <Link to="/" className="public-brand">
           <img src={logo} alt="" className="public-logo" />
-          <span className="public-brand-text">
-            <span className="public-brand-name">Nursing Simulation System</span>
-            <span className="public-brand-org">Minnesota State University, Mankato</span>
-          </span>
+          <span className="public-brand-name">Nursing Simulation System</span>
         </Link>
       </div>
     </header>

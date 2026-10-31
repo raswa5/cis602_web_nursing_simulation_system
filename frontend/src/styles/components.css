@@ -29,22 +29,10 @@
   outline-color: var(--brand-gold);
 }
 
-.public-brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
 .public-brand-name {
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 700;
-}
-
-.public-brand-org {
-  margin-top: 2px;
-  font-size: 12px;
-  opacity: 0.85;
 }
 
 /* The logo file has a white background, so it sits on a white tile. */
