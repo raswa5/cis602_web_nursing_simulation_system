@@ -1,70 +1,18 @@
-.create-session-section {
-  background: var(--brand-purple);
-  border-radius: 12px;
-  padding: 2rem;
-  margin-bottom: 2rem;
-  color: white;
-  display: flex;
-  justify-content: space-between;
+.browse-create-bar {
   align-items: center;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
-.create-session-section .section-header h2 {
-  margin: 0 0 0.5rem 0;
-  font-size: 1.5rem;
-  color: white;
-}
-
-.create-session-section .section-header p {
+.browse-create-text {
   margin: 0;
-  font-size: 0.95rem;
-  opacity: 0.9;
+  color: var(--text-medium);
+  font-size: var(--font-size-small);
 }
 
-.create-session-section .btn-primary {
-  background: white;
-  color: #667eea;
-  font-weight: 600;
-  padding: 0.75rem 1.5rem;
-  white-space: nowrap;
-}
-
-.create-session-section .btn-primary:hover {
-  background: #f8f9fa;
-  transform: translateY(-2px);
-}
-
-.page-divider {
-  height: 2px;
-  background: linear-gradient(to right, transparent, #e0e0e0, transparent);
-  margin: 2rem 0;
-}
-
-.session-description {
-  background: #f8f9fa;
-  padding: 15px;
-  border-radius: 8px;
-  margin: 15px 0;
-}
-
-.session-description p {
-  margin: 0;
-  color: #666;
-  line-height: 1.6;
-  font-size: 0.95rem;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-
-  .create-session-section {
-    flex-direction: column;
-    text-align: center;
-    gap: 1.5rem;
-  }
-
-  .create-session-section .btn-primary {
-    width: 100%;
-  }
+/* Two lines keep cards in a row the same height. */
+.browse-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
 }

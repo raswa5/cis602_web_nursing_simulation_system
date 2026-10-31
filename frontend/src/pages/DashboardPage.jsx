@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { getAllUsers, getRooms, getStudentOptions, getSessionDetails, getMySessions, getMyTeachingSessions, getSessionDetailEnrollments, updateSessionDetail, updateAttendance, enrollUsersInSessionBulk } from '../services/api';
@@ -27,6 +28,7 @@ function DashboardPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [scheduledSessions, setScheduledSessions] = useState([]);
   const [inProgressSessions, setInProgressSessions] = useState([]);
+  const [upcomingEnrolled, setUpcomingEnrolled] = useState([]);
   const [showAttendanceModal, setShowAttendanceModal] = useState(false);
   const [attendanceSession, setAttendanceSession] = useState(null);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
@@ -120,6 +122,11 @@ function DashboardPage() {
             return dateA.getTime() - dateB.getTime();
           });
           setInProgressSessions(sortedEnrolledInProgress);
+          setUpcomingEnrolled(
+            [...enrolledScheduled]
+              .sort((a, b) => `${a.session_date} ${a.start_time}`.localeCompare(`${b.session_date} ${b.start_time}`))
+              .slice(0, 3)
+          );
           
           // Counts combine enrolled and self-created sessions.
           const totalInProgress = enrolledInProgress.length + createdInProgress.length;
@@ -403,6 +410,40 @@ function DashboardPage() {
         )}
 
       </section>
+
+      {userProfile?.role === 'student' && upcomingEnrolled.length > 0 && (
+        <div className="scheduled-sessions-section">
+          <div className="dashboard-section-header">
+            <h2>Your Upcoming Sessions</h2>
+            <Link to="/my-sessions">View all</Link>
+          </div>
+          <div className="sessions-list">
+            {upcomingEnrolled.map((session) => {
+              const rooms = Array.isArray(session.rooms) ? session.rooms : [];
+              return (
+                <div key={session.enrollment_id} className="session-card">
+                  <div className="session-header">
+                    <h3>{session.session_name}</h3>
+                    <span className="session-date">{formatDate(session.session_date)}</span>
+                  </div>
+                  <div className="session-details">
+                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+                    <p><strong>Instructor:</strong> {session.instructor_name}</p>
+                    <p><strong>Room:</strong> {rooms.map(r => r.room_name).join(', ') || 'Not assigned'}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {userProfile?.role === 'student' && stats.myEnrollments === 0 && (
+        <div className="empty-state">
+          <p>You're not enrolled in any sessions yet.</p>
+          <Link to="/browse" className="btn-primary">Browse Sessions</Link>
+        </div>
+      )}
 
       {userProfile?.role === 'student' && inProgressSessions.length > 0 && (
         <div className="scheduled-sessions-section">

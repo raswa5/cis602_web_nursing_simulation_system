@@ -9,6 +9,19 @@
   margin-bottom: 20px;
 }
 
+.dashboard-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dashboard-section-header a {
+  color: var(--brand-purple);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
 .session-status-group {
   display: flex;
   align-items: center;

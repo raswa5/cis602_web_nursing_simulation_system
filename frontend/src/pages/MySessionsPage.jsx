@@ -10,6 +10,13 @@ import FacultyFilter from '../components/FacultyFilter';
 import './MySessionsPage.css';
 import { formatDate, formatTime } from '../utils/dateTime';
 
+const STATUSES = [
+  { status: 'scheduled', label: 'Scheduled', badge: 'badge-info' },
+  { status: 'in-progress', label: 'In Progress', badge: 'badge-warning' },
+  { status: 'completed', label: 'Completed', badge: 'badge-success' },
+  { status: 'cancelled', label: 'Cancelled', badge: 'badge-danger' }
+];
+
 function MySessionsPage() {
   const [sessions, setSessions] = useState([]);
   const [createdSessions, setCreatedSessions] = useState([]);
@@ -18,7 +25,7 @@ function MySessionsPage() {
   const [unenrolling, setUnenrolling] = useState(null);
   const [feedbackModal, setFeedbackModal] = useState(null);
   const [sessionType, setSessionType] = useState('enrolled'); // 'enrolled' or 'created'
-  const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'scheduled', 'in-progress', 'completed', 'cancelled'
+  const [statusFilter, setStatusFilter] = useState('all');
   const [facultyFilter, setFacultyFilter] = useState('all');
   const [allFaculty, setAllFaculty] = useState([]);
   const { userProfile, currentUser } = useAuth();
@@ -52,7 +59,7 @@ function MySessionsPage() {
     if (currentUser) {
       fetchMySessions();
     }
-  }, [currentUser, fetchMySessions, sessionType]);
+  }, [currentUser, fetchMySessions]);
 
   const handleUnenroll = async (enrollmentId, sessionTitle, sessionDetailId) => {
     const confirmed = window.confirm(`Are you sure you want to unenroll from "${sessionTitle}"?`);
@@ -90,54 +97,10 @@ function MySessionsPage() {
       sessionScenario: session.session_description
     });
   };
-
-
-
-
-  const getUpcomingSessions = () => {
-    return sessions
-      .filter(session => session.status === 'scheduled')
-      .sort((a, b) => {
-        const dateA = new Date(a.session_date);
-        const dateB = new Date(b.session_date);
-        return dateA.getTime() - dateB.getTime();
-      });
-  };
-
-  const getInProgressSessions = () => {
-    return sessions.filter(session => session.status === 'in-progress');
-  };
-
-  const getCompletedSessions = () => {
-    return sessions.filter(session => session.status === 'completed');
-  };
-
-  const getCancelledSessions = () => {
-    return sessions.filter(session => session.status === 'cancelled');
-  };
-
-  const getCreatedCompletedSessions = () => {
-    return createdSessions.filter(session => session.status === 'completed');
-  };
-
-  const getCreatedCancelledSessions = () => {
-    return createdSessions.filter(session => session.status === 'cancelled');
-  };
-
-  const getCreatedScheduledSessions = () => {
-    return createdSessions.filter(session => session.status === 'scheduled');
-  };
-
-  const getCreatedInProgressSessions = () => {
-    return createdSessions.filter(session => session.status === 'in-progress');
-  };
-
-  const filterByFaculty = (sessionsArray) => {
-    if (userProfile?.role !== 'admin' || facultyFilter === 'all') {
-      return sessionsArray;
-    }
-    return sessionsArray.filter(session => session.instructor_name === facultyFilter);
-  };
+  const filterByFaculty = (list) =>
+    userProfile?.role !== 'admin' || facultyFilter === 'all'
+      ? list
+      : list.filter(session => session.instructor_name === facultyFilter);
 
   if (loading) {
     return (
@@ -155,14 +118,71 @@ function MySessionsPage() {
     );
   }
 
-  const upcomingSessions = getUpcomingSessions();
-  const inProgressSessions = getInProgressSessions();
-  const completedSessions = getCompletedSessions();
-  const cancelledSessions = getCancelledSessions();
-  const createdScheduledSessions = getCreatedScheduledSessions();
-  const createdInProgressSessions = getCreatedInProgressSessions();
-  const createdCompletedSessions = getCreatedCompletedSessions();
-  const createdCancelledSessions = getCreatedCancelledSessions();
+  const isEnrolledTab = sessionType === 'enrolled';
+  const tabSessions = filterByFaculty(isEnrolledTab ? sessions : createdSessions)
+    .slice()
+    .sort((a, b) => `${a.session_date} ${a.start_time}`.localeCompare(`${b.session_date} ${b.start_time}`));
+  const countFor = (status) => tabSessions.filter(s => s.status === status).length;
+
+  const switchTab = (type) => {
+    setSessionType(type);
+    setStatusFilter('all');
+  };
+
+  const renderCard = (session, { label, badge }) => {
+    const rooms = Array.isArray(session.rooms) ? session.rooms : [];
+    const roomNames = rooms.map(r => r.room_name).join(', ');
+    const location = rooms[0]?.location;
+    const busy = unenrolling === session.enrollment_id;
+    const showActions = isEnrolledTab && (session.status === 'scheduled' || session.status === 'completed');
+
+    return (
+      <div key={session.enrollment_id || session.session_detail_id} className="session-card">
+        <div className="session-header">
+          <h3>{session.session_name}</h3>
+          <span className={`badge ${badge}`}>{label}</span>
+        </div>
+
+        <div className="session-details">
+          <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
+          <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
+          {isEnrolledTab && <p><strong>Instructor:</strong> {session.instructor_name}</p>}
+          <p><strong>Location:</strong> {roomNames || 'Not assigned'}{location && ` - ${location}`}</p>
+          {session.session_description && (
+            <p className="my-sessions-description">{session.session_description}</p>
+          )}
+          {isEnrolledTab && session.enrolled_at && (
+            // enrolled_at is a full timestamp, so parse it as an instant rather than a calendar day.
+            <p className="my-sessions-enrolled">
+              Enrolled {new Date(session.enrolled_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            </p>
+          )}
+        </div>
+
+        {showActions && (
+          <div className="session-actions">
+            {session.status === 'scheduled' && (
+              <button
+                className="btn-danger-small"
+                onClick={() => handleUnenroll(session.enrollment_id, session.session_name, session.session_detail_id)}
+                disabled={busy}
+                aria-busy={busy}
+              >
+                {busy ? 'Unenrolling...' : 'Unenroll'}
+              </button>
+            )}
+            {session.status === 'completed' && (session.feedback_submitted ? (
+              <span className="feedback-submitted">Feedback submitted</span>
+            ) : (
+              <button className="btn-primary" onClick={() => handleSubmitFeedback(session.enrollment_id, session)}>
+                Submit Feedback
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="page-container">
@@ -171,123 +191,41 @@ function MySessionsPage() {
         <p>Sessions you are enrolled in and sessions you created</p>
       </header>
 
-      <nav className="filters-box" role="tablist" aria-label="Session status tabs">
+      <nav className="filters-box" aria-label="Session filters">
         <div className="filters-wrapper">
           <div className="filters-content">
             <div className="filter-row">
               <button
-                className={`filter-btn ${sessionType === 'enrolled' ? 'active' : ''}`}
-                onClick={() => {
-                  setSessionType('enrolled');
-                  setStatusFilter('all');
-                }}
-                role="tab"
-                aria-controls="sessions-panel"
+                className={`filter-btn ${isEnrolledTab ? 'active' : ''}`}
+                onClick={() => switchTab('enrolled')}
               >
-                Enrolled ({upcomingSessions.length + inProgressSessions.length + completedSessions.length + cancelledSessions.length})
+                Enrolled ({filterByFaculty(sessions).length})
               </button>
               <button
-                className={`filter-btn ${sessionType === 'created' ? 'active' : ''}`}
-                onClick={() => {
-                  setSessionType('created');
-                  setStatusFilter('created-all');
-                }}
-                role="tab"
-                aria-controls="sessions-panel"
+                className={`filter-btn ${!isEnrolledTab ? 'active' : ''}`}
+                onClick={() => switchTab('created')}
               >
-                Created by Me ({createdScheduledSessions.length + createdInProgressSessions.length + createdCompletedSessions.length + createdCancelledSessions.length})
+                Created by Me ({filterByFaculty(createdSessions).length})
               </button>
             </div>
 
-            {sessionType === 'enrolled' && (
-              <div className="filter-row">
-                <button
-                  className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+            <div className="filter-row">
+              <button
+                className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
                 onClick={() => setStatusFilter('all')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  All ({filterByFaculty(upcomingSessions).length + filterByFaculty(inProgressSessions).length + filterByFaculty(completedSessions).length + filterByFaculty(cancelledSessions).length})
-                </button>
+              >
+                All ({tabSessions.length})
+              </button>
+              {STATUSES.map(({ status, label }) => (
                 <button
-                  className={`filter-btn ${statusFilter === 'scheduled' ? 'active' : ''}`}
-                onClick={() => setStatusFilter('scheduled')}
-                  role="tab"
-                  aria-controls="sessions-panel"
+                  key={status}
+                  className={`filter-btn ${statusFilter === status ? 'active' : ''}`}
+                  onClick={() => setStatusFilter(status)}
                 >
-                  Scheduled ({filterByFaculty(upcomingSessions).length})
+                  {label} ({countFor(status)})
                 </button>
-                <button
-                  className={`filter-btn ${statusFilter === 'in-progress' ? 'active' : ''}`}
-                onClick={() => setStatusFilter('in-progress')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  In Progress ({filterByFaculty(inProgressSessions).length})
-                </button>
-                <button
-                  className={`filter-btn ${statusFilter === 'completed' ? 'active' : ''}`}
-                onClick={() => setStatusFilter('completed')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  Completed ({filterByFaculty(completedSessions).length})
-                </button>
-                <button
-                  className={`filter-btn ${statusFilter === 'cancelled' ? 'active' : ''}`}
-                onClick={() => setStatusFilter('cancelled')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  Cancelled ({filterByFaculty(cancelledSessions).length})
-                </button>
-              </div>
-            )}
-
-            {sessionType === 'created' && (
-              <div className="filter-row">
-                <button
-                  className={`filter-btn ${statusFilter === 'created-all' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('created-all')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  All ({filterByFaculty(createdScheduledSessions).length + filterByFaculty(createdInProgressSessions).length + filterByFaculty(createdCompletedSessions).length + filterByFaculty(createdCancelledSessions).length})
-                </button>
-                <button
-                  className={`filter-btn ${statusFilter === 'created-scheduled' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('created-scheduled')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  Scheduled ({filterByFaculty(createdScheduledSessions).length})
-                </button>
-                <button
-                  className={`filter-btn ${statusFilter === 'created-in-progress' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('created-in-progress')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  In Progress ({filterByFaculty(createdInProgressSessions).length})
-                </button>
-                <button
-                  className={`filter-btn ${statusFilter === 'created-completed' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('created-completed')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  Completed ({filterByFaculty(createdCompletedSessions).length})
-                </button>
-                <button
-                  className={`filter-btn ${statusFilter === 'created-cancelled' ? 'active' : ''}`}
-                  onClick={() => setStatusFilter('created-cancelled')}
-                  role="tab"
-                  aria-controls="sessions-panel"
-                >
-                  Cancelled ({filterByFaculty(createdCancelledSessions).length})
-                </button>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
           {userProfile?.role === 'admin' && allFaculty.length > 0 && (
             <FacultyFilter faculty={allFaculty} value={facultyFilter} onChange={setFacultyFilter} />
@@ -295,362 +233,34 @@ function MySessionsPage() {
         </div>
       </nav>
 
-      {sessions.length === 0 ? (
+      {tabSessions.length === 0 ? (
         <div className="empty-state">
-          <p>You're not enrolled in any sessions yet.</p>
-          <button onClick={() => navigate('/browse')} className="btn-primary">
-            Browse Available Sessions
-          </button>
+          {isEnrolledTab ? (
+            <>
+              <p>You're not enrolled in any sessions yet.</p>
+              <button onClick={() => navigate('/browse')} className="btn-primary">
+                Browse Sessions
+              </button>
+            </>
+          ) : (
+            <p>You haven't created any sessions yet.</p>
+          )}
         </div>
       ) : (
-        <div className="sessions-section">
-          {sessionType === 'enrolled' && (
-            <div className="tab-content">
-              <h2>
-                {statusFilter === 'all' && 'All Enrolled Sessions'}
-                {statusFilter === 'scheduled' && 'Scheduled Sessions'}
-                {statusFilter === 'in-progress' && 'In Progress Sessions'}
-                {statusFilter === 'completed' && 'Completed Sessions'}
-                {statusFilter === 'cancelled' && 'Cancelled Sessions'}
-              </h2>
-              <p className="tab-description">
-                {statusFilter === 'all' && 'View your enrolled sessions organized by status.'}
-                {statusFilter === 'scheduled' && 'Sessions you are scheduled to attend.'}
-                {statusFilter === 'in-progress' && 'Sessions currently in progress.'}
-                {statusFilter === 'completed' && 'Sessions you have completed.'}
-                {statusFilter === 'cancelled' && 'Sessions that were cancelled.'}
-              </p>
-              {filterByFaculty(upcomingSessions).length === 0 && filterByFaculty(inProgressSessions).length === 0 && filterByFaculty(completedSessions).length === 0 && filterByFaculty(cancelledSessions).length === 0 ? (
-                <div className="empty-tab">
-                  <p>No sessions enrolled yet.</p>
-                  <button onClick={() => navigate('/browse')} className="btn-primary">
-                    Browse Available Sessions
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {(statusFilter === 'all' || statusFilter === 'scheduled') && filterByFaculty(upcomingSessions).length > 0 && (
-                    <div className="status-section">
-                      <h3>Scheduled Sessions ({filterByFaculty(upcomingSessions).length})</h3>
-                      <div className="sessions-list">
-                        {filterByFaculty(upcomingSessions).map((session) => {
-                          const rooms = Array.isArray(session.rooms) ? session.rooms : [];
-                          const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
-                          const location = rooms.length > 0 && rooms[0].location ? rooms[0].location : '';
-                          return (
-                            <div
-                              key={session.enrollment_id}
-                              className="session-item scheduled"
-                            >
-                              <div className="session-main">
-                                <div className="session-header">
-                                  <h3>{session.session_name}</h3>
-                                  <span className="badge badge-info">Scheduled</span>
-                                </div>
-
-                                <div className="session-details">
-                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>Instructor:</strong> {session.instructor_name}</p>
-                                  <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                  <p><strong>Description:</strong> {session.session_description}</p>
-                                </div>
-
-                                <div className="enrollment-info">
-                                  <small>Enrolled on: {new Date(session.enrolled_at).toLocaleDateString()}</small>
-                                </div>
-                              </div>
-
-                              <div className="session-actions">
-                                <button
-                                  className={`btn-danger ${unenrolling === session.enrollment_id ? 'btn-loading' : ''}`}
-                                  onClick={() => handleUnenroll(session.enrollment_id, session.session_name, session.session_detail_id)}
-                                  disabled={unenrolling === session.enrollment_id}
-                                  aria-label={`Unenroll from ${session.session_name}`}
-                                  aria-busy={unenrolling === session.enrollment_id}
-                                >
-                                  {unenrolling === session.enrollment_id ? 'Unenrolling...' : 'Unenroll'}
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {(statusFilter === 'all' || statusFilter === 'in-progress') && filterByFaculty(inProgressSessions).length > 0 && (
-                    <div className="status-section">
-                      <h3>In Progress Sessions ({filterByFaculty(inProgressSessions).length})</h3>
-                      <div className="sessions-list">
-                        {filterByFaculty(inProgressSessions).map((session) => {
-                          const rooms = Array.isArray(session.rooms) ? session.rooms : [];
-                          const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
-                          const location = rooms.length > 0 && rooms[0].location ? rooms[0].location : '';
-                          return (
-                            <div
-                              key={session.enrollment_id}
-                              className="session-item in-progress"
-                            >
-                              <div className="session-main">
-                                <div className="session-header">
-                                  <h3>{session.session_name}</h3>
-                                  <span className="badge badge-warning">In Progress</span>
-                                </div>
-
-                                <div className="session-details">
-                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>Instructor:</strong> {session.instructor_name}</p>
-                                  <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                  <p><strong>Description:</strong> {session.session_description}</p>
-                                </div>
-
-                                <div className="enrollment-info">
-                                  <small>Enrolled on: {new Date(session.enrolled_at).toLocaleDateString()}</small>
-                                </div>
-                              </div>
-
-                              <div className="session-actions">
-                                <span className="in-progress-text">Active Session</span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {(statusFilter === 'all' || statusFilter === 'completed') && filterByFaculty(completedSessions).length > 0 && (
-                    <div className="status-section">
-                      <h3>Completed Sessions ({filterByFaculty(completedSessions).length})</h3>
-                      <div className="sessions-list">
-                        {filterByFaculty(completedSessions).map((session) => {
-                          const rooms = Array.isArray(session.rooms) ? session.rooms : [];
-                          const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
-                          const location = rooms.length > 0 && rooms[0].location ? rooms[0].location : '';
-                          return (
-                            <div
-                              key={session.enrollment_id}
-                              className="session-item completed"
-                            >
-                              <div className="session-main">
-                                <div className="session-header">
-                                  <h3>{session.session_name}</h3>
-                                  <span className="badge badge-success">Completed</span>
-                                </div>
-
-                                <div className="session-details">
-                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>Instructor:</strong> {session.instructor_name}</p>
-                                  <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                  <p><strong>Description:</strong> {session.session_description}</p>
-                                </div>
-
-                                <div className="enrollment-info">
-                                  <small>Enrolled on: {new Date(session.enrolled_at).toLocaleDateString()}</small>
-                                </div>
-                              </div>
-
-                              <div className="session-actions">
-                                {!session.feedback_submitted ? (
-                                  <button
-                                    className="btn-primary btn-feedback"
-                                    onClick={() => handleSubmitFeedback(session.enrollment_id, session)}
-                                  >
-                                    Submit Feedback
-                                  </button>
-                                ) : (
-                                  <span className="feedback-submitted">Feedback Submitted</span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {(statusFilter === 'all' || statusFilter === 'cancelled') && filterByFaculty(cancelledSessions).length > 0 && (
-                    <div className="status-section">
-                      <h3>Cancelled Sessions ({filterByFaculty(cancelledSessions).length})</h3>
-                      <div className="sessions-list">
-                        {filterByFaculty(cancelledSessions).map((session) => {
-                          const rooms = Array.isArray(session.rooms) ? session.rooms : [];
-                          const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
-                          const location = rooms.length > 0 && rooms[0].location ? rooms[0].location : '';
-                          return (
-                            <div
-                              key={session.enrollment_id}
-                              className="session-item cancelled"
-                            >
-                              <div className="session-main">
-                                <div className="session-header">
-                                  <h3>{session.session_name}</h3>
-                                  <span className="badge badge-danger">Cancelled</span>
-                                </div>
-
-                                <div className="session-details">
-                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>Instructor:</strong> {session.instructor_name}</p>
-                                  <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                  <p><strong>Description:</strong> {session.session_description}</p>
-                                </div>
-
-                                <div className="enrollment-info">
-                                  <small>Enrolled on: {new Date(session.enrolled_at).toLocaleDateString()}</small>
-                                </div>
-                              </div>
-
-                              <div className="session-actions">
-                                <span className="cancelled-text">Session Cancelled</span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-
-          {sessionType === 'created' && (
-            <div className="tab-content">
-              <h2>
-                {statusFilter === 'created-all' && 'All My Created Sessions'}
-                {statusFilter === 'created-scheduled' && 'My Scheduled Sessions'}
-                {statusFilter === 'created-in-progress' && 'My In Progress Sessions'}
-                {statusFilter === 'created-completed' && 'My Completed Sessions'}
-                {statusFilter === 'created-cancelled' && 'My Cancelled Sessions'}
-              </h2>
-              <p className="tab-description">
-                {statusFilter === 'created-all' && 'Sessions you created.'}
-                {statusFilter === 'created-scheduled' && 'Sessions you created that are scheduled.'}
-                {statusFilter === 'created-in-progress' && 'Sessions you created that are currently in progress.'}
-                {statusFilter === 'created-completed' && 'Sessions you created that are now completed.'}
-                {statusFilter === 'created-cancelled' && 'Sessions you created that were cancelled.'}
-              </p>
-              {filterByFaculty(createdCompletedSessions).length === 0 && filterByFaculty(createdCancelledSessions).length === 0 ? (
-                <div className="empty-tab">
-                  <p>You haven't created any sessions yet.</p>
-                </div>
-              ) : (
-                <div className="sessions-list">
-                  {(filterByFaculty(createdCompletedSessions).length > 0 || filterByFaculty(createdCancelledSessions).length > 0) && (
-                    <>
-                      {(statusFilter === 'created-all' || statusFilter === 'created-scheduled') && filterByFaculty(createdScheduledSessions).length > 0 && (
-                        <>
-                          <h3>Scheduled Sessions</h3>
-                          {filterByFaculty(createdScheduledSessions).map((session) => {
-                            const rooms = Array.isArray(session.rooms) ? session.rooms : [];
-                            const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
-                            const location = rooms.length > 0 && rooms[0].location ? rooms[0].location : '';
-                            return (
-                              <div key={session.session_detail_id} className="session-item scheduled">
-                                <div className="session-main">
-                                  <div className="session-header">
-                                    <h3>{session.session_name}</h3>
-                                    <span className="badge badge-info">Scheduled</span>
-                                  </div>
-                                  <div className="session-details">
-                                    <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                    <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                    <p><strong>Description:</strong> {session.session_description}</p>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </>
-                      )}
-
-                      {(statusFilter === 'created-all' || statusFilter === 'created-in-progress') && filterByFaculty(createdInProgressSessions).length > 0 && (
-                        <>
-                          <h3>In Progress Sessions</h3>
-                          {filterByFaculty(createdInProgressSessions).map((session) => {
-                            const rooms = Array.isArray(session.rooms) ? session.rooms : [];
-                            const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
-                            const location = rooms.length > 0 && rooms[0].location ? rooms[0].location : '';
-                            return (
-                              <div key={session.session_detail_id} className="session-item in-progress">
-                                <div className="session-main">
-                                  <div className="session-header">
-                                    <h3>{session.session_name}</h3>
-                                    <span className="badge badge-warning">In Progress</span>
-                                  </div>
-                                  <div className="session-details">
-                                    <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                                    <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                    <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                                    <p><strong>Description:</strong> {session.session_description}</p>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </>
-                      )}
-
-                      {(statusFilter === 'created-all' || statusFilter === 'created-completed') && filterByFaculty(createdCompletedSessions).length > 0 && (
-                        <>
-                          <h3>Completed</h3>
-                          {filterByFaculty(createdCompletedSessions).map((session) => {
-                    const rooms = Array.isArray(session.rooms) ? session.rooms : [];
-                    const roomNames = rooms.length > 0 ? rooms.map(r => r.room_name).join(', ') : 'N/A';
-                    const location = rooms.length > 0 && rooms[0].location ? rooms[0].location : '';
-                    return (
-                      <div key={session.session_detail_id} className="session-item">
-                        <div className="session-main">
-                          <div className="session-header">
-                            <h3>{session.session_name}</h3>
-                          </div>
-                          <div className="session-details">
-                            <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                            <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                            <p><strong>Location:</strong> {roomNames}{location && ` - ${location}`}</p>
-                            <p><strong>Description:</strong> {session.session_description}</p>
-                          </div>
-                          <div className="session-completion">
-                            <small>Completed on: {formatDate(session.session_date)}</small>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                        </>
-                      )}
-                      {(statusFilter === 'created-all' || statusFilter === 'created-cancelled') && filterByFaculty(createdCancelledSessions).length > 0 && (
-                        <>
-                          <h3>Cancelled</h3>
-                          {filterByFaculty(createdCancelledSessions).map((session) => (
-                            <div key={session.session_detail_id} className="session-item">
-                              <div className="session-main">
-                                <div className="session-header">
-                                  <h3>{session.session_name}</h3>
-                                  <span className="badge badge-danger">Cancelled</span>
-                                </div>
-                                <div className="session-details">
-                                  <p><strong>Date:</strong> {formatDate(session.session_date)}</p>
-                                  <p><strong>Time:</strong> {formatTime(session.start_time)} - {formatTime(session.end_time)}</p>
-                                  <p><strong>Location:</strong> {session.location || 'N/A'}</p>
-                                  <p><strong>Description:</strong> {session.session_description}</p>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+        STATUSES
+          .filter(({ status }) => (statusFilter === 'all' || statusFilter === status) && countFor(status) > 0)
+          .map((section) => (
+            <section key={section.status} className="section">
+              <h2>{section.label} ({countFor(section.status)})</h2>
+              <div className="sessions-grid">
+                {tabSessions.filter(s => s.status === section.status).map(s => renderCard(s, section))}
+              </div>
+            </section>
+          ))
+      )}
+      {tabSessions.length > 0 && statusFilter !== 'all' && countFor(statusFilter) === 0 && (
+        <div className="empty-state">
+          <p>No {STATUSES.find(s => s.status === statusFilter)?.label.toLowerCase()} sessions.</p>
         </div>
       )}
 
