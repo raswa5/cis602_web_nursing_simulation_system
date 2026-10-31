@@ -162,7 +162,7 @@ function StudentManagement() {
 
   if (loading) {
     return (
-      <div className="student-management">
+      <div className="page-container">
         <div className="loading-state">Loading students...</div>
       </div>
     );
@@ -170,7 +170,7 @@ function StudentManagement() {
 
   if (error) {
     return (
-      <div className="student-management">
+      <div className="page-container">
         <div className="error-state">
           <h3>Error Loading Students</h3>
           <p>{error}</p>
@@ -183,7 +183,7 @@ function StudentManagement() {
   }
 
   return (
-    <div className="student-management">
+    <div className="page-container">
       <div className="student-header">
         <div className="header-content">
           <h1>Student Management</h1>

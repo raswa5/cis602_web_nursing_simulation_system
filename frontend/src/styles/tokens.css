@@ -50,6 +50,8 @@
   --font-size-tiny: 12px;
 
   --spacing-container: 32px;
+  /* "none" uses the full window width; set e.g. 1600px to cap it on very wide screens. */
+  --page-max-width: none;
   --spacing-section: 24px;
   --spacing-card: 24px;
   --spacing-gap: 20px;

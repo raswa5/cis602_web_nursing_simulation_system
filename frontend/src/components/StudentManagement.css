@@ -3,16 +3,6 @@
  * Comprehensive UI with table/card views, sorting, bulk actions, and modals
  */
 
-/* ==================== MAIN CONTAINER ==================== */
-
-.student-management {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 2rem;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
-  min-height: calc(100vh - 80px);
-}
-
 /* ==================== HEADER SECTION ==================== */
 
 .student-header {
@@ -496,10 +486,6 @@
 }
 
 @media (max-width: 768px) {
-  .student-management {
-    padding: 1rem;
-  }
-
   .student-header {
     padding: 20px;
   }
@@ -533,10 +519,6 @@
 }
 
 @media (max-width: 480px) {
-  .student-management {
-    padding: 0.5rem;
-  }
-
   .header-content h1 {
     font-size: 1.2rem;
   }
