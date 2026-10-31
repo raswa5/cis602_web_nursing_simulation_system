@@ -269,6 +269,11 @@ function UserManagement() {
   };
 
   const validCount = uploadPreview ? uploadPreview.rows.filter((r) => !r.error).length : 0;
+  const invalidCount = uploadPreview ? uploadPreview.rows.length - validCount : 0;
+  const countRole = (role) => uploadPreview
+    ? uploadPreview.rows.filter((r) => !r.error && String(r.row?.role).toLowerCase() === role).length
+    : 0;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const unsentPasswords = uploadResult ? uploadResult.created.filter((u) => !u.emailSent) : [];
 
   if (loading) {
@@ -524,8 +529,16 @@ function UserManagement() {
             </div>
             <div className="modal-body">
               <p className="upload-summary">
-                {validCount} of {uploadPreview.rows.length} rows look valid. Invalid rows will be reported and skipped.
-                Each new user receives an email with a temporary password.
+                <strong>
+                  Ready to add {plural(countRole('student'), 'student', 'students')} and{' '}
+                  {plural(countRole('faculty'), 'faculty member', 'faculty members')}.
+                </strong>
+                {invalidCount > 0 && (
+                  <> {plural(invalidCount, 'row has a problem', 'rows have problems')} and will be skipped; see the Status column.</>
+                )}
+              </p>
+              <p className="upload-summary">
+                Everyone gets a temporary password by email and picks their own password the first time they sign in.
               </p>
               <div className="table-container upload-table">
                 <table className="data-table">
@@ -555,7 +568,7 @@ function UserManagement() {
                   disabled={uploading || validCount === 0}
                   onClick={handleConfirmUpload}
                 >
-                  {uploading ? 'Creating users...' : `Create ${validCount} user(s)`}
+                  {uploading ? 'Adding users...' : `Add ${plural(validCount, 'user', 'users')}`}
                 </button>
               </div>
             </div>
