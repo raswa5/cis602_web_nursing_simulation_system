@@ -54,19 +54,11 @@
 
 .hero-subtitle {
   font-size: 18px;
-  margin: 0 0 15px;
+  margin: 0 auto 28px;
+  max-width: 640px;
+  line-height: 1.5;
   opacity: 0.95;
   font-weight: 400;
-}
-
-.hero-description {
-  font-size: 16px;
-  line-height: 1.6;
-  margin: 0 0 30px;
-  opacity: 0.9;
-  max-width: 700px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .hero-buttons {
@@ -79,17 +71,17 @@
 /* Features Grid */
 .features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 30px;
-  max-width: 1200px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 880px;
   margin: 0 auto;
 }
 
 .feature-card {
   background: var(--white);
   border-top: 4px solid var(--brand-gold);
-  padding: 40px 30px;
-  border-radius: 16px;
+  padding: 22px 20px;
+  border-radius: var(--radius-medium);
   text-align: center;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s, box-shadow 0.2s;
@@ -102,15 +94,15 @@
 
 .feature-card h3 {
   color: var(--brand-purple);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 500;
-  margin: 0 0 15px;
+  margin: 0 0 8px;
 }
 
 .feature-card p {
   color: var(--text-medium);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.5;
   margin: 0;
 }
 
@@ -159,10 +151,6 @@
 
   .hero-subtitle {
     font-size: 16px;
-  }
-
-  .hero-description {
-    font-size: 14px;
   }
 
   .hero-buttons {

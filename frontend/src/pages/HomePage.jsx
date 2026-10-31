@@ -23,13 +23,10 @@ function HomePage() {
 
       <div className="hero-section">
         <div className="hero-content">
-          <h1>Welcome to Nursing Simulation System</h1>
+          <h1>Conflict-free simulation scheduling</h1>
           <p className="hero-subtitle">
-            Healthcare Simulation Scheduling Platform for Nursing Students
-          </p>
-          <p className="hero-description">
-            A comprehensive platform for nursing students and faculty to manage simulation sessions,
-            track enrollments, and coordinate lab activities.
+            Schedule nursing simulation rooms, faculty and students in one place, with every booking
+            checked for conflicts automatically.
           </p>
           <div className="hero-buttons">
             <button onClick={() => navigate('/login')} className="btn-accent btn-lg">
@@ -40,16 +37,16 @@ function HomePage() {
 
         <div className="features-grid">
           <div className="feature-card">
-            <h3>Easy Scheduling</h3>
-            <p>View and manage all simulation sessions in an intuitive calendar interface</p>
+            <h3>Automatic conflict checks</h3>
+            <p>Room and instructor double-bookings are caught before a session is saved.</p>
           </div>
           <div className="feature-card">
-            <h3>Student Enrollment</h3>
-            <p>Browse available sessions and enroll with just one click</p>
+            <h3>Shared calendar</h3>
+            <p>Every session, room and instructor on one schedule.</p>
           </div>
           <div className="feature-card">
-            <h3>Faculty Management</h3>
-            <p>Create and manage simulation sessions, track attendance, and collect feedback</p>
+            <h3>Attendance and feedback</h3>
+            <p>Record who attended and collect student ratings after each session.</p>
           </div>
         </div>
       </div>
