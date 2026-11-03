@@ -262,6 +262,25 @@
   font-weight: 500;
 }
 
+.calendar-card .fc .fc-daygrid-more-link {
+  margin: 0 6px;
+  color: var(--brand-purple);
+  font-size: var(--font-size-tiny);
+  font-weight: 600;
+}
+
+.calendar-card .fc .fc-popover {
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-medium);
+}
+
+.calendar-card .fc .fc-popover-header {
+  padding: 8px 10px;
+  background: var(--brand-purple-light);
+  color: var(--brand-purple);
+  font-weight: 600;
+}
+
 @media (max-width: 768px) {
   .calendar-card .fc .fc-toolbar.fc-header-toolbar {
     flex-direction: column;

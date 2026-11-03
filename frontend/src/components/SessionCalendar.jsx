@@ -172,6 +172,8 @@ function SessionCalendar() {
           dayCellContent={renderDayCell}
           eventContent={renderEvent}
           eventDisplay="block"
+          dayMaxEvents={3}
+          moreLinkContent={(arg) => `+${arg.num} more`}
           events={events}
           eventClick={handleEventClick}
           dateClick={handleDateClick}

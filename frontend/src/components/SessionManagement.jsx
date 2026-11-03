@@ -333,12 +333,8 @@ function SessionManagement() {
       loadSessions();
     } catch (err) {
       console.error('Error saving session:', err);
-      if (err.status === 409) {
-        const errorData = err.data || {};
-        setFormError(errorData.message || errorData.error || 'Scheduling conflict detected');
-      } else {
-        setFormError(err.message || 'Failed to save session');
-      }
+      // Conflict messages name the room, person and time, so give them longer on screen.
+      toast.error(err.message || 'Failed to save session', { duration: err.status === 409 ? 8000 : 5000 });
     } finally {
       setFormLoading(false);
     }

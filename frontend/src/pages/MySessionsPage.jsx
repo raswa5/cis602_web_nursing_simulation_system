@@ -151,7 +151,7 @@ function MySessionsPage() {
       fetchMySessions();
     } catch (error) {
       console.error('Error updating session:', error);
-      setEditError(error.data?.message || error.message || 'Failed to update session');
+      toast.error(error.message || 'Failed to update session', { duration: error.status === 409 ? 8000 : 5000 });
     } finally {
       setSaving(false);
     }
