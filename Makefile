@@ -1,4 +1,4 @@
-.PHONY: help setup up down logs ps infra reset uninstall lock admin check-styles backup backup-config ensure-backup
+.PHONY: help setup up down logs ps infra reset uninstall lock admin check-styles backup backup-config ensure-backup update-data
 
 SHELL := /bin/bash
 COMPOSE := docker compose
@@ -13,6 +13,7 @@ help:
 	@echo "make backup  Take a database backup now"
 	@echo "make backup-config  Change the backup folder, interval and retention"
 	@echo "make reset   DELETE all data and re-seed from database/*.sql"
+	@echo "make update-data  Apply database/update.sql to the running database"
 	@echo "make uninstall  DELETE containers, data, images and .env (back to before make setup)"
 	@echo "make lock    Regenerate package-lock.json files (test environment only, never in production)"
 	@echo "make admin   Create an application admin account (prompts for details)"
@@ -29,9 +30,9 @@ setup: .env ensure-backup
 	@chmod 600 .env
 	@echo "Created .env with generated secrets."
 
-# Asks for backup settings until both the folder and the schedule are set.
+# Asks for backup settings until the folder, schedule and owner IDs are set.
 ensure-backup: .env
-	@grep -qE '^BACKUP_DIR=.+' .env && grep -qE '^BACKUP_INTERVAL_HOURS=.+' .env || bash backup/configure.sh
+	@grep -qE '^BACKUP_DIR=.+' .env && grep -qE '^BACKUP_INTERVAL_HOURS=.+' .env && grep -qE '^BACKUP_UID=.+' .env || bash backup/configure.sh
 
 backup-config: .env
 	@bash backup/configure.sh
@@ -74,6 +75,11 @@ reset:
 	@read -p "This deletes ALL database and login data. Type 'yes' to continue: " ans; \
 	[ "$$ans" = "yes" ] || { echo "Aborted."; exit 1; }
 	$(COMPOSE) down -v
+
+update-data:
+	@test -f database/update.sql || { echo "database/update.sql not found."; exit 1; }
+	$(COMPOSE) exec -T app-db sh -c 'exec mysql -uroot -p"$$MYSQL_ROOT_PASSWORD" "$$MYSQL_DATABASE"' < database/update.sql
+	@echo "Applied database/update.sql."
 	$(COMPOSE) up -d --build
 
 uninstall:

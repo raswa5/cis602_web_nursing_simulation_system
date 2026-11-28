@@ -14,7 +14,8 @@ backup_once() {
   stamp=$(date +%Y%m%d-%H%M%S)
   tmp="$DEST/.supertokens-$stamp.tmp"
   # PGPASSWORD comes from the container environment, so it never shows in the process list.
-  pg_dumpall -h supertokens-db -U supertokens --clean | gzip > "$tmp"
+  # Only the supertokens database is dumped, not the cluster roles, so a restore keeps the password from the current .env.
+  pg_dump -h supertokens-db -U supertokens --clean --if-exists supertokens | gzip > "$tmp"
   mv "$tmp" "$DEST/supertokens-$stamp.sql.gz"
   echo "$(date '+%F %T') wrote supertokens-$stamp.sql.gz"
 }

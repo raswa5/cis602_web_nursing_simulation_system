@@ -27,7 +27,7 @@ ask_number() {
 }
 
 default_dir=$(current BACKUP_DIR)
-default_dir=${default_dir:-$PWD/backups}
+default_dir=${default_dir:-$HOME/backups}
 read -rp "Backup folder [$default_dir]: " dir
 dir=${dir:-$default_dir}
 dir=${dir/#\~/$HOME}
@@ -45,7 +45,9 @@ chmod 700 "$dir" "$dir/app-db" "$dir/supertokens"
 set_var BACKUP_DIR "$dir"
 set_var BACKUP_INTERVAL_HOURS "$interval"
 set_var BACKUP_RETENTION_DAYS "$retain"
+set_var BACKUP_UID "$(id -u)"
+set_var BACKUP_GID "$(id -g)"
 
 echo "Backups go to $dir every $interval hour(s), kept for $retain day(s)."
 echo "Run make up to apply a changed schedule."
-echo "Backups contain passwords and personal data. Store that folder somewhere private."
+echo "Backups contain passwords and personal data. Store that folder securely."

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Dumps the app database and a copy of .env, since recovery needs both. Pass "once" to run a single backup and exit.
+# Dumps the app database. Pass "once" to run a single backup and exit.
 set -euo pipefail
 umask 077
 
@@ -18,13 +18,11 @@ backup_once() {
   mysqldump -h app-db -u root --single-transaction --routines --triggers --events \
     --databases "$DB_NAME" | gzip > "$tmp"
   mv "$tmp" "$DEST/app-db-$stamp.sql.gz"
-  cp /config/.env "$DEST/env-$stamp.env"
   echo "$(date '+%F %T') wrote app-db-$stamp.sql.gz"
 }
 
 prune() {
   find "$DEST" -name 'app-db-*.sql.gz' -mtime +"$RETAIN_DAYS" -delete
-  find "$DEST" -name 'env-*.env' -mtime +"$RETAIN_DAYS" -delete
 }
 
 if [ "${1:-}" = once ]; then

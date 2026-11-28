@@ -19,8 +19,8 @@ router.get('/my-enrollments', authenticateUser, async (req, res) => {
     const enrollments = await db.query(`
       SELECT e.enrollment_id, e.session_detail_id, e.user_id, e.registered_at as enrolled_at,
              e.attendance, e.feedback_submitted, ses.name as session_name, 
-             sd.session_date, sd.start_time, sd.end_time, u.name as instructor_name,
-             ses.description as session_description, sd.status
+             sd.session_date, sd.start_time, sd.end_time, sd.user_id as instructor_id,
+             u.name as instructor_name, ses.description as session_description, sd.status
       FROM session_enrollments e
       JOIN session_details sd ON e.session_detail_id = sd.session_detail_id
       JOIN sessions ses ON sd.session_id = ses.session_id

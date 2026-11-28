@@ -104,6 +104,7 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 | `make logs`  | Follow logs |
 | `make admin` | Create an admin account |
 | `make reset` | **Delete all data** and re-seed from `database/*.sql` |
+| `make update-data` | Apply `database/update.sql` to the running database (run it again to re-apply) |
 | `make uninstall` | **Delete everything**: containers, database and login data, built images, and `.env`. Backup files are kept. Returns to the state before `make setup` (source code is kept) |
 | `make backup` | Take a database backup now (MySQL and SuperTokens) |
 | `make backup-config` | Change the backup folder, interval and retention |
@@ -111,14 +112,14 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 
 ## Backups
 
-`make setup` asks where backups should be saved, how often to make them (default every 24 hours) and how long to keep them (default 14 days). Two containers handle this automatically:
+`make setup` asks where backups should be saved (default `~/backups`, for example `/home/app/backups` on the VM, outside the repo), how often to make them (default every 24 hours) and how long to keep them (default 14 days). Two containers handle this automatically:
 
 - `app-db-backup` dumps the application database.
 - `supertokens-backup` dumps the sign-in database (accounts and passwords).
 
-Each backup is saved in a subfolder of the backup folder: `app-db/` and `supertokens/`. Each run of `app-db-backup` also copies `.env` to `app-db/env-<date>.env`. That copy is needed to restore secrets such as `DB_PASSWORD`, so keep it with the dumps. Change any setting later with `make backup-config`; it applies after `make up`.
+Each backup is saved in a subfolder of the backup folder: `app-db/` and `supertokens/`. The `.env` file is not backed up. Keep a copy of your `.env` somewhere safe yourself, because a restore needs the same secrets (`DB_PASSWORD`, `SUPERTOKENS_API_KEY`) and `make uninstall` deletes `.env`. Change any setting later with `make backup-config`; it applies after `make up`.
 
-**Backups contain passwords, secrets and personal data.** Store the folder on an encrypted, access-controlled disk. On Linux the containers run as root, so the files are owned by root; use `sudo` to read or copy them.
+**Backups contain password hashes and personal data.** Store the folder on an encrypted, access-controlled disk. The backup containers run as the user who ran `make setup` (`BACKUP_UID` and `BACKUP_GID` in `.env`), so you can read the files without `sudo`. Backups made before this change are owned by root; fix them once with `sudo chown -R "$USER" "<backup folder>"`.
 
 To restore (this overwrites the current data). Replace `<backup folder>` with your folder from `.env` (`BACKUP_DIR`):
 
@@ -126,8 +127,8 @@ To restore (this overwrites the current data). Replace `<backup folder>` with yo
 # Application database
 gunzip -c "<backup folder>/app-db/<file>.sql.gz" | docker compose exec -T app-db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
 
-# Sign-in database
-gunzip -c "<backup folder>/supertokens/<file>.sql.gz" | docker compose exec -T supertokens-db sh -c 'psql -U supertokens -d postgres'
+# Sign-in database (restore into the existing supertokens database)
+gunzip -c "<backup folder>/supertokens/<file>.sql.gz" | docker compose exec -T supertokens-db sh -c 'psql -U supertokens -d supertokens'
 ```
 
 Restore both, then run `make up`.
@@ -164,6 +165,6 @@ change the version, test, commit, deploy.
 | Backend logs `Waiting for MySQL` | Normal on first start while seed data loads |
 | Port already in use | Something else is on 3000, 3307, 3567 or 4000; stop it |
 | Frontend calls an old API URL | `API_DOMAIN` is baked in at build time; run `make up` again |
-| Changed `database/*.sql` but nothing changed | SQL runs only on an empty volume; `make reset` |
+| Changed `database/*.sql` but nothing changed | `create.sql` and `insert.sql` run only on an empty volume (`make reset`). To change existing data, use `database/update.sql` with `make update-data` |
 
 Email is optional: without `EMAIL_USER`/`EMAIL_PASS`, emails are skipped and logged.

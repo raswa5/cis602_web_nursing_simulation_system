@@ -122,6 +122,7 @@ services:
     restart: unless-stopped
     logging: *logging
     entrypoint: ["bash", "/scripts/mysql-backup.sh"]
+    user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
     environment:
       MYSQL_PWD: ${DB_ROOT_PASSWORD}
       DB_NAME: ${DB_NAME:-CIS602NURSSIM}
@@ -130,8 +131,7 @@ services:
       TZ: ${TZ:-America/Chicago}
     volumes:
       - ./backup/mysql-backup.sh:/scripts/mysql-backup.sh:ro,z
-      - ./.env:/config/.env:ro,z
-      - ${BACKUP_DIR:-./backups}/app-db:/backups/app-db:z
+      - ${BACKUP_DIR:-${HOME}/backups}/app-db:/backups/app-db:z
     depends_on:
       app-db:
         condition: service_healthy
@@ -141,6 +141,7 @@ services:
     restart: unless-stopped
     logging: *logging
     entrypoint: ["bash", "/scripts/postgres-backup.sh"]
+    user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
     environment:
       PGPASSWORD: ${SUPERTOKENS_DB_PASSWORD}
       BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
@@ -148,7 +149,7 @@ services:
       TZ: ${TZ:-America/Chicago}
     volumes:
       - ./backup/postgres-backup.sh:/scripts/postgres-backup.sh:ro,z
-      - ${BACKUP_DIR:-./backups}/supertokens:/backups/supertokens:z
+      - ${BACKUP_DIR:-${HOME}/backups}/supertokens:/backups/supertokens:z
     depends_on:
       supertokens-db:
         condition: service_healthy

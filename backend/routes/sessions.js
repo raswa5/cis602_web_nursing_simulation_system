@@ -120,6 +120,7 @@ router.get('/my-teaching-sessions', authenticateUser, async (req, res) => {
         sd.max_students,
         sd.status,
         sd.user_id,
+        sd.user_id AS instructor_id,
         u.name AS instructor_name,
         u.role AS instructor_role,
         COUNT(DISTINCT e.enrollment_id) as enrolled_count,
