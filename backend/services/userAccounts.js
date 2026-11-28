@@ -147,6 +147,11 @@ async function resetToTempPassword(userRow) {
     recipeUserId: supertokens.convertToRecipeUserId(userRow.auth_user_id),
     password: tempPassword
   });
+  if (update.status === 'UNKNOWN_USER_ID_ERROR') {
+    const error = new Error('Account has no sign-in');
+    error.code = 'NO_SIGN_IN';
+    throw error;
+  }
   if (update.status !== 'OK') throw new Error(`Password reset failed: ${update.status}`);
 
   // Log out any device still holding the old password's session.

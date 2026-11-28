@@ -271,6 +271,12 @@ router.post('/admin/users/:user_id/reset-password', requireAdmin, async (req, re
     console.log(`Temporary password issued for ${rows[0].user_id} by ${req.user.user_id}`);
     res.json({ message: 'Temporary password issued', ...result });
   } catch (error) {
+    if (error.code === 'NO_SIGN_IN') {
+      return res.status(400).json({
+        error: 'Cannot reset password',
+        message: 'This account has no sign-in, so it has no password to reset.'
+      });
+    }
     console.error('Failed to reset password:', error);
     res.status(500).json({ error: 'Failed to reset password' });
   }
