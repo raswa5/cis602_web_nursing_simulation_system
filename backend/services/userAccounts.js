@@ -143,23 +143,26 @@ async function resetToTempPassword(userRow) {
   const tempPassword = generateTempPassword();
   const expiresAt = tempPasswordExpiry();
 
+  let authUserId = userRow.auth_user_id;
   const update = await EmailPassword.updateEmailOrPassword({
-    recipeUserId: supertokens.convertToRecipeUserId(userRow.auth_user_id),
+    recipeUserId: supertokens.convertToRecipeUserId(authUserId),
     password: tempPassword
   });
   if (update.status === 'UNKNOWN_USER_ID_ERROR') {
-    const error = new Error('Account has no sign-in');
-    error.code = 'NO_SIGN_IN';
-    throw error;
+    // Placeholder accounts (no sign-in yet) get a sign-in created here.
+    const signUp = await EmailPassword.signUp('public', userRow.email, tempPassword);
+    if (signUp.status !== 'OK') throw new Error(`Could not create sign-in: ${signUp.status}`);
+    authUserId = signUp.user.id;
+  } else if (update.status !== 'OK') {
+    throw new Error(`Password reset failed: ${update.status}`);
   }
-  if (update.status !== 'OK') throw new Error(`Password reset failed: ${update.status}`);
 
   // Log out any device still holding the old password's session.
-  await Session.revokeAllSessionsForUser(userRow.auth_user_id);
+  await Session.revokeAllSessionsForUser(authUserId);
 
   await db.query(
-    'UPDATE users SET must_change_password = TRUE, temp_password_expires_at = ? WHERE user_id = ?',
-    [expiresAt, userRow.user_id]
+    'UPDATE users SET auth_user_id = ?, must_change_password = TRUE, temp_password_expires_at = ? WHERE user_id = ?',
+    [authUserId, expiresAt, userRow.user_id]
   );
 
   const emailSent = await sendTempPasswordEmail({ ...userRow, tempPassword, expiresAt });
