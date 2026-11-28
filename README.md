@@ -103,7 +103,7 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 | `make ps`    | Container status and health |
 | `make logs`  | Follow logs |
 | `make admin` | Create an admin account |
-| `make reset` | **Delete all data** and re-seed from `database/*.sql` |
+| `make clean` | **Delete all data** and re-seed from `database/*.sql` |
 | `make update-data` | Apply `database/update.sql` to the running database (run it again to re-apply) |
 | `make uninstall` | **Delete everything**: containers, database and login data, built images, and `.env`. Backup files are kept. Returns to the state before `make setup` (source code is kept) |
 | `make backup` | Take a database backup now (MySQL and SuperTokens) |
@@ -151,7 +151,7 @@ change the version, test, commit, deploy.
 2. Put a reverse proxy with TLS (nginx, Caddy, or university IT's load balancer) in front of ports 3000 and 4000.
 3. Create the first admin with `make admin`.
 4. Keep the backup folder on a separate, encrypted disk or copy it off-site regularly. `make backup` takes a backup on demand. Also back up the Docker volumes `cis602_web_nursing_simulation_system_mysql-data` and `cis602_web_nursing_simulation_system_supertokens-data` if IT has a volume-level backup.
-5. Never run `make lock` or `make reset` in production.
+5. Never run `make lock` or `make clean` in production.
 
 ## Troubleshooting
 
@@ -163,6 +163,6 @@ change the version, test, commit, deploy.
 | Backend logs `Waiting for MySQL` | Normal on first start while seed data loads |
 | Port already in use | Something else is on 3000, 3307, 3567 or 4000; stop it |
 | Frontend calls an old API URL | `API_DOMAIN` is baked in at build time; run `make up` again |
-| Changed `database/*.sql` but nothing changed | `create.sql` and `insert.sql` run only on an empty volume (`make reset`). To change existing data, use `database/update.sql` with `make update-data` |
+| Changed `database/*.sql` but nothing changed | `create.sql` and `insert.sql` run only on an empty volume (`make clean`). To change existing data, use `database/update.sql` with `make update-data` |
 
 Email is optional: without `EMAIL_USER`/`EMAIL_PASS`, emails are skipped and logged.

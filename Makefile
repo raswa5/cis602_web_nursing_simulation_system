@@ -1,4 +1,4 @@
-.PHONY: help setup up down logs ps infra reset uninstall lock admin check-styles backup backup-config ensure-backup update-data
+.PHONY: help setup up down logs ps infra clean uninstall lock admin check-styles backup backup-config ensure-backup update-data require-env
 
 SHELL := /bin/bash
 COMPOSE := docker compose
@@ -12,7 +12,7 @@ help:
 	@echo "make infra   Start only MySQL + SuperTokens (for local npm dev)"
 	@echo "make backup  Take a database backup now"
 	@echo "make backup-config  Change the backup folder, interval and retention"
-	@echo "make reset   DELETE all data and re-seed from database/*.sql"
+	@echo "make clean   DELETE all data and re-seed from database/*.sql"
 	@echo "make update-data  Apply database/update.sql to the running database"
 	@echo "make uninstall  DELETE containers, data, images and .env (back to before make setup)"
 	@echo "make lock    Regenerate package-lock.json files (test environment only, never in production)"
@@ -37,7 +37,11 @@ ensure-backup: .env
 backup-config: .env
 	@bash backup/configure.sh
 
-up: .env ensure-backup check-styles
+# Stops before .env would be created, so the user runs make setup first.
+require-env:
+	@test -f .env || { echo "No .env file found. Run make setup first."; exit 1; }
+
+up: require-env ensure-backup check-styles
 	$(COMPOSE) up -d --build
 	@echo "Frontend: http://localhost:3000  Backend: http://localhost:4000"
 
@@ -70,7 +74,7 @@ ps:
 infra: .env
 	$(COMPOSE) up -d app-db supertokens
 
-reset:
+clean:
 	@read -p "This deletes ALL database and login data. Type 'yes' to continue: " ans; \
 	[ "$$ans" = "yes" ] || { echo "Aborted."; exit 1; }
 	$(COMPOSE) down -v
