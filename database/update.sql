@@ -129,8 +129,9 @@ UPDATE session_details
 SET status = IF(session_detail_id % 5 = 0, 'cancelled', 'completed')
 WHERE status = 'scheduled' AND session_date < '2026-11-28';
 
--- Students are copied to a temporary table first: MySQL error 1137 forbids reading a
--- derived table or CTE twice in one statement.
+-- Student IDs are not contiguous (NUR00230 to NUR99994), so students are ranked into a temporary table.
+-- MySQL error 1137 forbids reading the same temporary table twice in one statement, so the count
+-- goes into a variable first and the enrollment insert reads the table once.
 DROP TEMPORARY TABLE IF EXISTS student_pool;
 CREATE TEMPORARY TABLE student_pool (
     rn INT NOT NULL PRIMARY KEY,
@@ -140,22 +141,15 @@ INSERT INTO student_pool (rn, user_id)
 SELECT ROW_NUMBER() OVER (ORDER BY user_id) - 1, user_id
 FROM users
 WHERE role = 'student';
+SET @pool_n = (SELECT COUNT(*) FROM student_pool);
 
 -- Six students per completed session, picked by a rotating offset so the groups differ.
 INSERT IGNORE INTO session_enrollments (session_detail_id, user_id)
-WITH RECURSIVE picks AS (
-    SELECT 0 AS j
-    UNION ALL
-    SELECT j + 1 FROM picks WHERE j < 5
-),
-pool_size AS (
-    SELECT COUNT(*) AS n FROM student_pool
-)
 SELECT sd.session_detail_id, sp.user_id
 FROM session_details sd
-CROSS JOIN picks p
-JOIN pool_size ps
-JOIN student_pool sp ON sp.rn = MOD(sd.session_detail_id * 7 + p.j, ps.n)
+CROSS JOIN (SELECT 0 AS j UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
+            UNION ALL SELECT 4 UNION ALL SELECT 5) p
+JOIN student_pool sp ON sp.rn = MOD(sd.session_detail_id * 7 + p.j, @pool_n)
 WHERE sd.status = 'completed' AND sd.session_date < '2026-11-28';
 
 DROP TEMPORARY TABLE student_pool;
