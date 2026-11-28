@@ -123,3 +123,63 @@ JOIN session_details sd
  AND sd.user_id = p.user_id;
 
 DROP TEMPORARY TABLE seed_plan;
+
+-- Sessions before 2026-11-28: every fifth one is cancelled, the rest are completed.
+UPDATE session_details
+SET status = IF(session_detail_id % 5 = 0, 'cancelled', 'completed')
+WHERE status = 'scheduled' AND session_date < '2026-11-28';
+
+-- Six students per completed session, picked by a rotating offset so the groups differ.
+DROP TEMPORARY TABLE IF EXISTS past_students;
+CREATE TEMPORARY TABLE past_students (
+    rn INT NOT NULL PRIMARY KEY,
+    user_id CHAR(8) NOT NULL
+);
+INSERT INTO past_students (rn, user_id)
+SELECT ROW_NUMBER() OVER (ORDER BY user_id) - 1, user_id
+FROM users
+WHERE role = 'student';
+
+INSERT INTO session_enrollments (session_detail_id, user_id)
+WITH RECURSIVE picks AS (
+    SELECT 0 AS j
+    UNION ALL
+    SELECT j + 1 FROM picks WHERE j < 5
+),
+total AS (
+    SELECT COUNT(*) AS n FROM past_students
+)
+SELECT sd.session_detail_id, ps.user_id
+FROM session_details sd
+CROSS JOIN picks p
+CROSS JOIN total t
+JOIN past_students ps ON ps.rn = MOD(sd.session_detail_id * 7 + p.j, t.n)
+WHERE sd.status = 'completed' AND sd.session_date < '2026-11-28'
+ON DUPLICATE KEY UPDATE session_detail_id = session_detail_id;
+
+DROP TEMPORARY TABLE past_students;
+
+-- Attendance: about one in ten enrolled students is absent.
+UPDATE session_enrollments e
+JOIN session_details sd ON sd.session_detail_id = e.session_detail_id
+SET e.attendance = IF(e.enrollment_id % 10 = 0, 'absent', 'present')
+WHERE sd.status = 'completed' AND sd.session_date < '2026-11-28' AND e.attendance IS NULL;
+
+-- Feedback from about 80% of the students who attended.
+INSERT INTO session_feedback (enrollment_id, rating, comments)
+SELECT e.enrollment_id,
+       3 + MOD(e.enrollment_id, 3),
+       ELT(1 + MOD(e.enrollment_id, 4),
+           'Clear walkthrough and good pacing.',
+           'Would like more time on the airway scenario.',
+           'The debrief afterwards was helpful.',
+           'The manikin setup felt realistic.')
+FROM session_enrollments e
+WHERE e.attendance = 'present'
+  AND e.enrollment_id % 5 <> 0
+  AND NOT EXISTS (SELECT 1 FROM session_feedback f WHERE f.enrollment_id = e.enrollment_id);
+
+UPDATE session_enrollments e
+JOIN session_feedback f ON f.enrollment_id = e.enrollment_id
+SET e.feedback_submitted = TRUE
+WHERE e.feedback_submitted = FALSE;
