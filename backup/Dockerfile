@@ -1,4 +1,5 @@
 FROM python:3.12-slim
+LABEL org.opencontainers.image.base.name="python:3.12-slim"
 
 # The MySQL and PostgreSQL clients are needed for mysqldump and pg_dump.
 RUN apt-get update \

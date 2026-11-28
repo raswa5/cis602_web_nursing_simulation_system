@@ -1,6 +1,5 @@
 FROM node:22-alpine
-
-WORKDIR /app
+LABEL org.opencontainers.image.base.name="node:22-alpine"
 ENV NODE_ENV=production
 
 COPY package.json package-lock.json* ./

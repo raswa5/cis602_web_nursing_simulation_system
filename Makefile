@@ -69,7 +69,10 @@ check-styles:
 	@perl frontend/scripts/check-styles.pl frontend/src
 
 ps:
-	@$(COMPOSE) ps --format 'table {{.Name}}\t{{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+	@ids=$$($(COMPOSE) ps -aq); \
+	if [ -z "$$ids" ]; then echo "No containers yet. Run make up first."; else \
+	docker ps -a $$(for i in $$ids; do printf -- '--filter id=%s ' $$i; done) \
+	--format 'table {{.Names}}\t{{.Label "com.docker.compose.service"}}\t{{or (.Label "org.opencontainers.image.base.name") .Image}}\t{{.Status}}\t{{.Ports}}'; fi
 
 infra: .env
 	$(COMPOSE) up -d app-db supertokens
