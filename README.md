@@ -104,7 +104,7 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 | `make logs`  | Follow logs |
 | `make admin` | Create an admin account |
 | `make clean` | **Delete all data** and re-seed from `database/*.sql` |
-| `make update-data` | Apply `database/update.sql` to the running database. The student update can be repeated; the schedule inserts rows, so run the schedule part only once |
+| `make update-data` | Apply `database/update.sql` to the running database. The file can be run again: existing faculty and schedule rows are left alone |
 | `make uninstall` | **Delete everything**: containers, database and login data, built images, and `.env`. Backup files are kept. Returns to the state before `make setup` (source code is kept) |
 | `make backup` | Take a database backup now (MySQL and SuperTokens) |
 | `make backup-config` | Change the backup folder, interval and retention |

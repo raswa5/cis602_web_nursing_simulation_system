@@ -1,4 +1,5 @@
--- Run by make update-data. The student update below is safe to repeat; the schedule inserts rows every time, so it must run only once.
+-- Run by make update-data. Every part is safe to repeat: faculty rows are skipped if they exist,
+-- and the schedule adds nothing when sessions already exist in its date range.
 
 -- Students no longer need to change a temporary password before using the app.
 UPDATE users
@@ -18,7 +19,23 @@ INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES
 ('FAC00007', 'seed-fac-00007', 'Seed Faculty 07', 'seed.faculty07@example.edu', 'faculty', 'Nursing'),
 ('FAC00008', 'seed-fac-00008', 'Seed Faculty 08', 'seed.faculty08@example.edu', 'faculty', 'Nursing'),
 ('FAC00009', 'seed-fac-00009', 'Seed Faculty 09', 'seed.faculty09@example.edu', 'faculty', 'Nursing'),
-('FAC00010', 'seed-fac-00010', 'Seed Faculty 10', 'seed.faculty10@example.edu', 'faculty', 'Nursing');
+('FAC00010', 'seed-fac-00010', 'Seed Faculty 10', 'seed.faculty10@example.edu', 'faculty', 'Nursing')
+ON DUPLICATE KEY UPDATE user_id = user_id;
+
+-- Replaces the placeholder names from the insert above; safe to repeat.
+UPDATE users SET name = CASE user_id
+    WHEN 'FAC00001' THEN 'Karen Olson'
+    WHEN 'FAC00002' THEN 'Michael Brandt'
+    WHEN 'FAC00003' THEN 'Linda Hartwell'
+    WHEN 'FAC00004' THEN 'David Okafor'
+    WHEN 'FAC00005' THEN 'Susan Reyes'
+    WHEN 'FAC00006' THEN 'James Lindqvist'
+    WHEN 'FAC00007' THEN 'Maria Gutierrez'
+    WHEN 'FAC00008' THEN 'Robert Nyhus'
+    WHEN 'FAC00009' THEN 'Angela Pham'
+    WHEN 'FAC00010' THEN 'Thomas Keller'
+    END
+WHERE user_id IN ('FAC00001','FAC00002','FAC00003','FAC00004','FAC00005','FAC00006','FAC00007','FAC00008','FAC00009','FAC00010');
 
 DROP TEMPORARY TABLE IF EXISTS seed_plan;
 CREATE TEMPORARY TABLE seed_plan (
@@ -73,7 +90,10 @@ SELECT p.session_date, p.start_time, p.end_time, t.session_id, f.user_id, t.reco
        t.required_room_types
 FROM plan p
 JOIN tmpl t ON t.is_exam = p.is_exam AND t.tn = ((p.n - 1) MOD t.tot) + 1
-JOIN fac f ON f.fn = ((p.n - 1) MOD f.tot) + 1;
+JOIN fac f ON f.fn = ((p.n - 1) MOD f.tot) + 1
+WHERE NOT EXISTS (
+    SELECT 1 FROM session_details WHERE session_date BETWEEN '2026-09-01' AND '2027-05-31'
+);
 
 INSERT INTO session_details (session_id, session_date, start_time, end_time, user_id, max_students)
 SELECT session_id, session_date, start_time, end_time, user_id, max_students
