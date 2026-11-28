@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const supertokens = require('supertokens-node');
 const EmailPassword = require('supertokens-node/recipe/emailpassword');
+const Session = require('supertokens-node/recipe/session');
 const db = require('../config/db');
 const { sendEmail } = require('../config/email');
 const { getTempPasswordEmailTemplate } = require('../config/emailTemplates');
@@ -129,6 +130,9 @@ async function resetToTempPassword(userRow) {
     password: tempPassword
   });
   if (update.status !== 'OK') throw new Error(`Password reset failed: ${update.status}`);
+
+  // Log out any device still holding the old password's session.
+  await Session.revokeAllSessionsForUser(userRow.auth_user_id);
 
   await db.query(
     'UPDATE users SET must_change_password = TRUE, temp_password_expires_at = ? WHERE user_id = ?',

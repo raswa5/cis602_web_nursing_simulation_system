@@ -40,7 +40,6 @@ router.get('/my-enrollments', authenticateUser, async (req, res) => {
       enrollment.rooms = rooms || [];
     }
 
-    console.log(`User ${user_id} viewed session page`);
     res.json(enrollments || []);
   } catch (error) {
     console.error('Failed to fetch enrollments:', error);
@@ -50,37 +49,68 @@ router.get('/my-enrollments', authenticateUser, async (req, res) => {
 
 router.post('/', authenticateUser, async (req, res) => {
   try {
-    const { session_detail_id } = req.body;
     const user_id = req.user?.user_id;
 
     if (!user_id) {
       return res.status(401).json({ error: 'User not authenticated' });
     }
     
-    console.log('Enrolling user:', user_id, 'in session_detail:', session_detail_id);
+    const { session_detail_id } = req.body;
 
     if (!session_detail_id) {
       return res.status(400).json({ error: 'session_detail_id is required' });
     }
 
-    const existing = await db.query(
-      'SELECT * FROM session_enrollments WHERE session_detail_id = ? AND user_id = ?',
-      [session_detail_id, user_id]
-    );
-
-    if (existing && existing.length > 0) {
-      return res.status(409).json({ 
-        error: 'Already enrolled',
-        message: 'You are already enrolled in this session' 
-      });
+    if (req.user.role !== 'student') {
+      return res.status(403).json({ error: 'Only students can enroll in sessions' });
     }
 
-    const enrollmentResult = await db.query(
-      'INSERT INTO session_enrollments (session_detail_id, user_id) VALUES (?, ?)',
-      [session_detail_id, user_id]
-    );
+    const tx = await db.beginTransaction();
+    let enrollment_id;
+    try {
+      // Locking the session row serializes concurrent enrollments so the seat count stays accurate.
+      const [session] = await tx.query(`
+        SELECT sd.status, sd.max_students, sd.user_id,
+               sd.session_date < CURDATE() AS is_past,
+               (SELECT COUNT(*) FROM session_enrollments e WHERE e.session_detail_id = sd.session_detail_id) AS enrolled_count
+        FROM session_details sd
+        WHERE sd.session_detail_id = ?
+        FOR UPDATE`, [session_detail_id]);
 
-    const enrollment_id = enrollmentResult.insertId;
+      let rejection = null;
+      if (!session) {
+        rejection = [404, { error: 'Session not found', message: 'This session no longer exists.' }];
+      } else if (session.user_id === user_id) {
+        rejection = [403, { error: 'Cannot enroll', message: 'You created or teach this session.' }];
+      } else if (session.status !== 'scheduled') {
+        rejection = [409, { error: 'Session not open', message: 'This session is not open for enrollment.' }];
+      } else if (session.is_past) {
+        rejection = [409, { error: 'Session has passed', message: 'This session has already taken place.' }];
+      } else if (session.enrolled_count >= session.max_students) {
+        rejection = [409, { error: 'Session full', message: 'This session has no seats left.' }];
+      }
+
+      if (rejection) {
+        await tx.rollback();
+        return res.status(rejection[0]).json(rejection[1]);
+      }
+
+      const insert = await tx.query(
+        'INSERT INTO session_enrollments (session_detail_id, user_id) VALUES (?, ?)',
+        [session_detail_id, user_id]
+      );
+      enrollment_id = insert.insertId;
+      await tx.commit();
+    } catch (err) {
+      await tx.rollback();
+      if (err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({
+          error: 'Already enrolled',
+          message: 'You are already enrolled in this session'
+        });
+      }
+      throw err;
+    }
 
     const enrollmentData = await db.query(`
       SELECT
@@ -144,7 +174,6 @@ router.post('/', authenticateUser, async (req, res) => {
       }
     }
 
-    console.log('Enrollment successful');
     res.status(201).json({ message: 'Successfully enrolled in session' });
   } catch (error) {
     console.error('Enrollment failed:', error);
@@ -163,11 +192,19 @@ router.delete('/:session_detail_id', authenticateUser, async (req, res) => {
     }
 
     const sessionInfo = await db.query(`
-      SELECT ses.name as session_name, sd.session_date
+      SELECT ses.name as session_name, sd.session_date, sd.status,
+             sd.session_date < CURDATE() AS is_past
       FROM session_details sd
       JOIN sessions ses ON sd.session_id = ses.session_id
       WHERE sd.session_detail_id = ?
     `, [session_detail_id]);
+
+    if (sessionInfo?.length > 0 && (sessionInfo[0].status !== 'scheduled' || sessionInfo[0].is_past)) {
+      return res.status(409).json({
+        error: 'Cannot unenroll',
+        message: 'You can only unenroll from upcoming scheduled sessions.'
+      });
+    }
 
     const sessionName = sessionInfo?.length > 0 ? sessionInfo[0].session_name : 'Unknown';
 
@@ -208,6 +245,7 @@ router.get('/available', authenticateUser, async (req, res) => {
       LEFT JOIN users u ON sd.user_id = u.user_id
       LEFT JOIN session_enrollments e ON sd.session_detail_id = e.session_detail_id
       WHERE sd.status = 'scheduled'
+        AND sd.session_date >= CURDATE()
         AND (sd.user_id IS NULL OR sd.user_id != ?)
         AND sd.session_detail_id NOT IN (
           SELECT session_detail_id FROM session_enrollments WHERE user_id = ?
@@ -246,6 +284,9 @@ router.put('/attendance', authenticateUser, async (req, res) => {
     if (attendanceRecords.some(r => !['present', 'absent', null].includes(r.attendance ?? null))) {
       return res.status(400).json({ error: "attendance must be 'present', 'absent' or null" });
     }
+    if (attendanceRecords.some(r => !Number.isInteger(r.enrollment_id))) {
+      return res.status(400).json({ error: 'Invalid attendance records', message: 'Each record needs a numeric enrollment_id.' });
+    }
 
     // Only faculty/admin or the session's instructor may record attendance.
     if (req.user.role !== 'faculty' && req.user.role !== 'admin') {
@@ -283,6 +324,11 @@ router.post('/bulk', authenticateUser, async (req, res) => {
     if (!session_detail_id || !Array.isArray(attendees) || attendees.length === 0) {
       return res.status(400).json({ error: 'session_detail_id and attendees are required' });
     }
+    const badAttendee = attendees.some(a => !a || (a.user_id !== undefined && typeof a.user_id !== 'string')
+      || (a.attendance !== undefined && a.attendance !== null && !['present', 'absent'].includes(a.attendance)));
+    if (badAttendee || !Number.isInteger(session_detail_id)) {
+      return res.status(400).json({ error: 'Invalid attendees', message: 'Each attendee needs a user_id, and attendance must be present or absent.' });
+    }
 
     // Only the session's creator, faculty, or admin may add attendees.
     const sdRows = await db.query(
@@ -301,31 +347,75 @@ router.post('/bulk', authenticateUser, async (req, res) => {
       return res.status(403).json({ error: 'Only the session creator, faculty, or admin can add attendees' });
     }
 
+    const requestedIds = [...new Set(attendees.map(a => a.user_id).filter(Boolean))];
+    if (requestedIds.length > 0) {
+      const students = await db.query(
+        'SELECT user_id FROM users WHERE role = ? AND user_id IN (?)',
+        ['student', requestedIds]
+      );
+      if (students.length !== requestedIds.length) {
+        return res.status(400).json({
+          error: 'Invalid attendees',
+          message: 'Only students can be added as attendees.'
+        });
+      }
+    }
+
+    const tx = await db.beginTransaction();
     const createdOrUpdated = [];
-
-    for (const at of attendees) {
-      if (!at.user_id) continue;
-
-      const existing = await db.query(
-        'SELECT enrollment_id FROM session_enrollments WHERE session_detail_id = ? AND user_id = ? LIMIT 1',
-        [session_detail_id, at.user_id]
+    try {
+      const [session] = await tx.query(
+        'SELECT max_students FROM session_details WHERE session_detail_id = ? FOR UPDATE',
+        [session_detail_id]
+      );
+      const [{ enrolled_count }] = await tx.query(
+        'SELECT COUNT(*) AS enrolled_count FROM session_enrollments WHERE session_detail_id = ?',
+        [session_detail_id]
       );
 
-      if (existing && existing.length > 0) {
-        if (at.attendance) {
-          await db.query(
-            'UPDATE session_enrollments SET attendance = ? WHERE enrollment_id = ?',
-            [at.attendance, existing[0].enrollment_id]
-          );
-        }
-        createdOrUpdated.push({ enrollment_id: existing[0].enrollment_id, user_id: at.user_id, updated: true });
-      } else {
-        const result = await db.query(
-          'INSERT INTO session_enrollments (session_detail_id, user_id, attendance) VALUES (?, ?, ?)',
-          [session_detail_id, at.user_id, at.attendance || null]
-        );
-        createdOrUpdated.push({ enrollment_id: result.insertId, user_id: at.user_id, created: true });
+      const existingRows = requestedIds.length > 0
+        ? await tx.query(
+            'SELECT enrollment_id, user_id FROM session_enrollments WHERE session_detail_id = ? AND user_id IN (?)',
+            [session_detail_id, requestedIds]
+          )
+        : [];
+      const existingByUser = new Map(existingRows.map(r => [r.user_id, r.enrollment_id]));
+      const newCount = requestedIds.filter(id => !existingByUser.has(id)).length;
+
+      if (enrolled_count + newCount > session.max_students) {
+        await tx.rollback();
+        return res.status(409).json({
+          error: 'Session full',
+          message: `Adding these attendees would exceed the session capacity of ${session.max_students}.`
+        });
       }
+
+      for (const at of attendees) {
+        if (!at.user_id) continue;
+
+        if (existingByUser.has(at.user_id)) {
+          const enrollment_id = existingByUser.get(at.user_id);
+          if (at.attendance) {
+            await tx.query(
+              'UPDATE session_enrollments SET attendance = ? WHERE enrollment_id = ?',
+              [at.attendance, enrollment_id]
+            );
+          }
+          createdOrUpdated.push({ enrollment_id, user_id: at.user_id, updated: true });
+        } else {
+          const result = await tx.query(
+            'INSERT INTO session_enrollments (session_detail_id, user_id, attendance) VALUES (?, ?, ?)',
+            [session_detail_id, at.user_id, at.attendance || null]
+          );
+          existingByUser.set(at.user_id, result.insertId);
+          createdOrUpdated.push({ enrollment_id: result.insertId, user_id: at.user_id, created: true });
+        }
+      }
+
+      await tx.commit();
+    } catch (err) {
+      await tx.rollback();
+      throw err;
     }
 
     res.status(201).json({ message: 'Attendees processed', processed: createdOrUpdated.length, details: createdOrUpdated });

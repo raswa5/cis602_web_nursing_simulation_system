@@ -1,21 +1,24 @@
-.PHONY: help setup up down logs ps infra reset lock admin check-styles
+.PHONY: help setup up down logs ps infra reset uninstall lock admin check-styles backup backup-config ensure-backup
 
 SHELL := /bin/bash
 COMPOSE := docker compose
 
 help:
-	@echo "make setup   Create .env from .env.example with random secrets"
+	@echo "make setup   Create .env from .env.example with random secrets, then ask about backups"
 	@echo "make up      Build and start the full stack (http://localhost:3000)"
 	@echo "make down    Stop all containers (data is kept)"
 	@echo "make logs    Follow logs from all services"
 	@echo "make ps      Show container status"
 	@echo "make infra   Start only MySQL + SuperTokens (for local npm dev)"
+	@echo "make backup  Take a database backup now"
+	@echo "make backup-config  Change the backup folder, interval and retention"
 	@echo "make reset   DELETE all data and re-seed from database/*.sql"
+	@echo "make uninstall  DELETE containers, data, images and .env (back to before make setup)"
 	@echo "make lock    Regenerate package-lock.json files (test environment only, never in production)"
 	@echo "make admin   Create an application admin account (prompts for details)"
 	@echo "make check-styles  Fail if a CSS class is defined in more than one stylesheet"
 
-setup: .env
+setup: .env ensure-backup
 
 .env:
 	@cp .env.example .env
@@ -26,9 +29,21 @@ setup: .env
 	@chmod 600 .env
 	@echo "Created .env with generated secrets."
 
-up: .env check-styles
+# Asks for backup settings until both the folder and the schedule are set.
+ensure-backup: .env
+	@grep -qE '^BACKUP_DIR=.+' .env && grep -qE '^BACKUP_INTERVAL_HOURS=.+' .env || bash backup/configure.sh
+
+backup-config: .env
+	@bash backup/configure.sh
+
+up: .env ensure-backup check-styles
 	$(COMPOSE) up -d --build
 	@echo "Frontend: http://localhost:3000  Backend: http://localhost:4000"
+
+backup: .env
+	$(COMPOSE) run --rm app-db-backup once
+	$(COMPOSE) run --rm supertokens-backup once
+	@echo "Backups written to $$(grep -E '^BACKUP_DIR=' .env | cut -d= -f2-)"
 
 down:
 	$(COMPOSE) down
@@ -60,6 +75,14 @@ reset:
 	[ "$$ans" = "yes" ] || { echo "Aborted."; exit 1; }
 	$(COMPOSE) down -v
 	$(COMPOSE) up -d --build
+
+uninstall:
+	@read -p "This deletes ALL containers, database and login data, images and .env. Type 'yes' to continue: " ans; \
+	[ "$$ans" = "yes" ] || { echo "Aborted."; exit 1; }
+	$(COMPOSE) down -v --rmi all --remove-orphans
+	@rm -f .env
+	@echo "Uninstalled. Backup files were NOT deleted; remove the BACKUP_DIR folder yourself if you no longer need them."
+	@echo "Run 'make setup' and 'make up' to install again."
 
 # Full install in a temp dir: --package-lock-only can produce lockfiles that `npm ci` rejects.
 # Runs as the host user so generated lockfiles aren't root-owned on Linux.

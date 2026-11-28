@@ -41,7 +41,6 @@ router.get('/calendar', authenticateUser, async (req, res) => {
     sql += ' ORDER BY sd.session_date ASC, sd.start_time ASC';
 
     const rows = await db.query(sql, params);
-    console.log(`User ${req.user.user_id} viewed calendar`);
     res.json(rows || []);
   } catch (error) {
     console.error('Calendar fetch error:', error);

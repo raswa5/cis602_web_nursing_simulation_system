@@ -27,7 +27,7 @@ function SessionManagement() {
     session_date: '',
     start_time: '',
     end_time: '',
-    instructor_name: '',
+    instructor_id: '',
     max_students: 12,
     status: 'scheduled'
   });
@@ -105,7 +105,7 @@ function SessionManagement() {
   }, [showModal, loadSessionTemplates, loadRooms, loadFaculty, userProfile]);
 
   const getMySessionsCount = () => {
-    return sessions.filter(s => s.instructor_name === userProfile.name).length;
+    return sessions.filter(s => s.user_id === userProfile.user_id).length;
   };
 
   const getStudentSessionsCount = () => {
@@ -119,7 +119,7 @@ function SessionManagement() {
   const getStatusCount = (status) => {
     let filteredSessions = sessions;
     if (userProfile?.role === 'faculty' && ownershipFilter === 'my-sessions') {
-      filteredSessions = filteredSessions.filter(s => s.instructor_name === userProfile.name);
+      filteredSessions = filteredSessions.filter(s => s.user_id === userProfile.user_id);
     } else if (ownershipFilter === 'student-sessions') {
       filteredSessions = filteredSessions.filter(s => s.instructor_role === 'student');
     } else if (ownershipFilter === 'faculty-sessions') {
@@ -134,7 +134,7 @@ function SessionManagement() {
   const getFilteredSessions = () => {
     let filtered = sessions;
     if (userProfile?.role === 'faculty' && ownershipFilter === 'my-sessions') {
-      filtered = filtered.filter(session => session.instructor_name === userProfile.name);
+      filtered = filtered.filter(session => session.user_id === userProfile.user_id);
     } else if (ownershipFilter === 'student-sessions') {
       filtered = filtered.filter(session => session.instructor_role === 'student');
     } else if (ownershipFilter === 'faculty-sessions') {
@@ -149,13 +149,12 @@ function SessionManagement() {
   const handleCreateNew = () => {
     setEditingSession(null);
     setFormError('');
-    const currentInstructor = userProfile?.role === 'faculty' ? userProfile.name : '';
     setFormData({
       session_id: '',
       session_date: '',
       start_time: '',
       end_time: '',
-      instructor_name: currentInstructor,
+      instructor_id: '',
       max_students: 12,
       status: 'scheduled'
     });
@@ -173,7 +172,7 @@ function SessionManagement() {
       session_date: session.session_date?.split('T')[0] || '',
       start_time: session.start_time || '',
       end_time: session.end_time || '',
-      instructor_name: session.instructor_name || '',
+      instructor_id: session.instructor_role === 'faculty' ? session.user_id : '',
       max_students: session.max_students || 12,
       status: session.status || 'scheduled'
     });
@@ -318,6 +317,7 @@ function SessionManagement() {
       const submissionData = {
         ...formData,
         session_id: parseInt(formData.session_id),
+        instructor_id: formData.instructor_id || undefined,
         rooms: roomsArray
       };
 
@@ -536,8 +536,8 @@ function SessionManagement() {
                         <td className="col-actions">
                           <div className="row-actions">
                             {(userProfile?.role === 'admin' ||
-                              (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
-                              (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (
+                              (userProfile?.role === 'faculty' && session.user_id === userProfile.user_id) ||
+                              (userProfile?.role === 'student' && session.user_id === userProfile.user_id)) && (
                               <button
                                 className="icon-btn"
                                 onClick={() => handleViewEnrollments(session)}
@@ -549,8 +549,8 @@ function SessionManagement() {
                               </button>
                             )}
                             {(userProfile?.role === 'admin' ||
-                              (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
-                              (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (
+                              (userProfile?.role === 'faculty' && session.user_id === userProfile.user_id) ||
+                              (userProfile?.role === 'student' && session.user_id === userProfile.user_id)) && (
                               <button
                                 className="icon-btn icon-btn-edit"
                                 onClick={() => handleEdit(session)}
@@ -562,7 +562,7 @@ function SessionManagement() {
                             )}
                             {(userProfile?.role === 'faculty' ||
                               userProfile?.role === 'student') &&
-                              session.instructor_name === userProfile.name &&
+                              session.user_id === userProfile.user_id &&
                               (session.status === 'scheduled' || session.status === 'in-progress') && (
                               <button
                                 className="icon-btn icon-btn-warning"
@@ -719,28 +719,28 @@ function SessionManagement() {
                 <div className="form-row">
                   {userProfile?.role === 'faculty' ? (
                     <div className="form-group">
-                      <label htmlFor="instructor_name">Instructor</label>
+                      <label htmlFor="instructor_id">Instructor</label>
                       <input
                         type="text"
-                        id="instructor_name"
-                        name="instructor_name"
-                        value={formData.instructor_name}
+                        id="instructor_id"
+                        name="instructor_id"
+                        value={userProfile?.name || ''}
                         readOnly
                         title="You are automatically assigned as the instructor"
                       />
                     </div>
                   ) : (
                     <div className="form-group">
-                      <label htmlFor="instructor_name">Instructor/Faculty</label>
+                      <label htmlFor="instructor_id">Instructor/Faculty</label>
                       <select
-                        id="instructor_name"
-                        name="instructor_name"
-                        value={formData.instructor_name}
+                        id="instructor_id"
+                        name="instructor_id"
+                        value={formData.instructor_id}
                         onChange={handleFormChange}
                       >
                         <option value="">Select a faculty member...</option>
                         {faculty.map(facultyMember => (
-                          <option key={facultyMember.user_id} value={facultyMember.name}>
+                          <option key={facultyMember.user_id} value={facultyMember.user_id}>
                             {facultyMember.name}
                           </option>
                         ))}

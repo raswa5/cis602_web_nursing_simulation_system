@@ -9,6 +9,14 @@ const { authenticateUser } = require('../middleware/auth');
 const canManage = (user, sessionDetail) =>
   user.role === 'admin' || user.role === 'faculty' || sessionDetail.user_id === user.user_id;
 
+const invalidInstructorResponse = { error: 'Invalid instructor', message: 'Choose a faculty member as the instructor.' };
+
+// Returns the user_id when it belongs to a faculty member, otherwise null.
+const findFacultyId = async (instructorId) => {
+  const rows = await db.query(`SELECT user_id FROM users WHERE user_id = ? AND role = 'faculty'`, [instructorId]);
+  return rows[0]?.user_id ?? null;
+};
+
 // MySQL TIME ('HH:MM:SS') to '9:00 AM'.
 const fmtTime = (t) => {
   const [h, m] = String(t).split(':').map(Number);
@@ -19,15 +27,27 @@ const roomConflictMessage = (c) =>
 const instructorConflictMessage = (c) =>
   `${c.instructor_name} is already teaching "${c.session_name}" from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)}. Choose another instructor or time.`;
 
+// Locks rooms (lowest id first) and then the instructor so concurrent bookings on the same
+// room or instructor run one at a time; the conflict check must run after this inside the transaction.
+async function lockBookingResources(tx, roomIds, userId) {
+  const ids = [...new Set(roomIds)].sort((a, b) => a - b);
+  if (ids.length > 0) {
+    await tx.query('SELECT room_id FROM rooms WHERE room_id IN (?) ORDER BY room_id FOR UPDATE', [ids]);
+  }
+  if (userId) {
+    await tx.query('SELECT user_id FROM users WHERE user_id = ? FOR UPDATE', [userId]);
+  }
+}
+
 // Returns a 409 response body if any room or the instructor is double-booked, otherwise null.
 // excludeId skips the session being edited; non-cancelled sessions on the same date count as busy.
-async function findConflict({ rooms, userId, date, start, end, excludeId = 0 }) {
+async function findConflict({ query, rooms, userId, date, start, end, excludeId = 0 }) {
   const overlap = `sd.session_date = ? AND sd.status != 'cancelled' AND sd.session_detail_id != ?
     AND sd.start_time < ? AND sd.end_time > ?`;
   const slot = [date, excludeId, end, start];
 
   for (const room of rooms) {
-    const [hit] = await db.query(`
+    const [hit] = await query(`
       SELECT s.name AS session_name, sd.start_time, sd.end_time, r.room_name
       FROM session_detail_rooms sdr
       JOIN session_details sd ON sdr.session_detail_id = sd.session_detail_id
@@ -39,7 +59,7 @@ async function findConflict({ rooms, userId, date, start, end, excludeId = 0 }) 
   }
 
   if (userId) {
-    const [hit] = await db.query(`
+    const [hit] = await query(`
       SELECT s.name AS session_name, sd.start_time, sd.end_time, u.name AS instructor_name
       FROM session_details sd
       JOIN sessions s ON sd.session_id = s.session_id
@@ -114,7 +134,6 @@ router.get('/', authenticateUser, async (req, res) => {
       sd.rooms = rooms || [];
     }
 
-    console.log(`User ${req.user.user_id} viewed sessions`);
     res.json(sessionDetails || []);
   } catch (error) {
     console.error('Fetch session details error:', error);
@@ -131,7 +150,7 @@ router.post('/', authenticateUser, async (req, res) => {
       end_time,
       max_students,
       status,
-      instructor_name,
+      instructor_id,
       rooms // Array of {room_id, room_purpose}
     } = req.body;
 
@@ -145,30 +164,29 @@ router.post('/', authenticateUser, async (req, res) => {
       return res.status(400).json({ error: 'At least one room is required' });
     }
 
-    // Defaults to the creator unless a faculty instructor is named.
-    let session_user_id = creator_user_id;
-    if (instructor_name) {
-      const instructorResult = await db.query(
-        'SELECT user_id FROM users WHERE name = ? AND role = ?',
-        [instructor_name, 'faculty']
-      );
-      if (instructorResult.length > 0) {
-        session_user_id = instructorResult[0].user_id;
-      }
-    }
-
     if (rooms.some((r) => !r.room_id || !r.room_purpose)) {
       return res.status(400).json({ error: 'Each room must have room_id and room_purpose' });
     }
 
-    const conflict = await findConflict({
-      rooms, userId: session_user_id, date: session_date, start: start_time, end: end_time
-    });
-    if (conflict) return res.status(409).json(conflict);
+    // Defaults to the creator unless a faculty instructor is chosen.
+    let session_user_id = creator_user_id;
+    if (instructor_id) {
+      session_user_id = await findFacultyId(instructor_id);
+      if (!session_user_id) return res.status(400).json(invalidInstructorResponse);
+    }
 
     const tx = await db.beginTransaction();
 
     try {
+      await lockBookingResources(tx, rooms.map((r) => r.room_id), session_user_id);
+      const conflict = await findConflict({
+        query: tx.query, rooms, userId: session_user_id, date: session_date, start: start_time, end: end_time
+      });
+      if (conflict) {
+        await tx.rollback();
+        return res.status(409).json(conflict);
+      }
+
       const result = await tx.query(
         `
         INSERT INTO session_details (session_id, session_date, start_time, end_time, user_id, max_students, status)
@@ -252,7 +270,7 @@ router.put('/:id', authenticateUser, async (req, res) => {
       end_time,
       max_students,
       status,
-      instructor_name,
+      instructor_id,
       rooms // Optional: array of {room_id, room_purpose}
     } = req.body;
 
@@ -278,31 +296,35 @@ router.put('/:id', authenticateUser, async (req, res) => {
     const newStatus = status || current.status;
 
     let newUserId = current.user_id;
-    if (instructor_name !== undefined) {
-      const instructorResult = await db.query(
-        'SELECT user_id FROM users WHERE name = ? AND role = ?',
-        [instructor_name, 'faculty']
-      );
-      if (instructorResult.length > 0) {
-        newUserId = instructorResult[0].user_id;
-      }
+    if (instructor_id !== undefined) {
+      newUserId = await findFacultyId(instructor_id);
+      if (!newUserId) return res.status(400).json(invalidInstructorResponse);
     }
 
-    // Re-check conflicts only when schedule, rooms, or instructor change on a non-cancelled session.
-    if ((session_date || start_time || end_time || instructor_name !== undefined || rooms) && newStatus !== 'cancelled') {
-      const roomsToCheck = rooms || await db.query(
-        'SELECT room_id, room_purpose FROM session_detail_rooms WHERE session_detail_id = ?',
-        [id]
-      );
-      const conflict = await findConflict({
-        rooms: roomsToCheck, userId: newUserId, date: newDate, start: newStartTime, end: newEndTime, excludeId: id
-      });
-      if (conflict) return res.status(409).json(conflict);
-    }
+    // Moving a cancelled session back to an active status must not double-book it.
+    const reactivating = current.status === 'cancelled' && newStatus !== 'cancelled';
+    const scheduleChanged = Boolean(session_date || start_time || end_time || rooms || instructor_id !== undefined);
+    const needsConflictCheck = newStatus !== 'cancelled' && (scheduleChanged || reactivating);
 
     const tx = await db.beginTransaction();
 
     try {
+      if (needsConflictCheck) {
+        const roomsToCheck = rooms || await tx.query(
+          'SELECT room_id, room_purpose FROM session_detail_rooms WHERE session_detail_id = ?',
+          [id]
+        );
+        await lockBookingResources(tx, roomsToCheck.map((r) => r.room_id), newUserId);
+        const conflict = await findConflict({
+          query: tx.query, rooms: roomsToCheck, userId: newUserId,
+          date: newDate, start: newStartTime, end: newEndTime, excludeId: id
+        });
+        if (conflict) {
+          await tx.rollback();
+          return res.status(409).json(conflict);
+        }
+      }
+
       const updates = [];
       const values = [];
 
@@ -311,7 +333,7 @@ router.put('/:id', authenticateUser, async (req, res) => {
       if (end_time !== undefined) { updates.push('end_time = ?'); values.push(end_time); }
       if (max_students !== undefined) { updates.push('max_students = ?'); values.push(max_students); }
       if (status !== undefined) { updates.push('status = ?'); values.push(status); }
-      if (instructor_name !== undefined) { updates.push('user_id = ?'); values.push(newUserId); }
+      if (instructor_id !== undefined) { updates.push('user_id = ?'); values.push(newUserId); }
 
       if (updates.length > 0) {
         values.push(id);
@@ -439,6 +461,7 @@ router.get('/:id/enrollments', authenticateUser, async (req, res) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
+    const isStaff = req.user.role === 'admin' || req.user.role === 'faculty';
     const enrollments = await db.query(`
       SELECT 
         e.enrollment_id,
@@ -447,7 +470,7 @@ router.get('/:id/enrollments', authenticateUser, async (req, res) => {
         e.attendance,
         e.feedback_submitted,
         u.name AS student_name,
-        u.email AS student_email
+        ${isStaff ? 'u.email' : 'NULL'} AS student_email
       FROM session_enrollments e
       JOIN users u ON e.user_id = u.user_id
       WHERE e.session_detail_id = ?

@@ -104,7 +104,33 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 | `make logs`  | Follow logs |
 | `make admin` | Create an admin account |
 | `make reset` | **Delete all data** and re-seed from `database/*.sql` |
+| `make uninstall` | **Delete everything**: containers, database and login data, built images, and `.env`. Backup files are kept. Returns to the state before `make setup` (source code is kept) |
+| `make backup` | Take a database backup now (MySQL and SuperTokens) |
+| `make backup-config` | Change the backup folder, interval and retention |
 | `make lock`  | Regenerate lockfiles (test environment only, see below) |
+
+## Backups
+
+`make setup` asks where backups should be saved, how often to make them (default every 24 hours) and how long to keep them (default 14 days). Two containers handle this automatically:
+
+- `app-db-backup` dumps the application database.
+- `supertokens-backup` dumps the sign-in database (accounts and passwords).
+
+Each backup is saved in a subfolder of the backup folder: `app-db/` and `supertokens/`. Each run of `app-db-backup` also copies `.env` to `app-db/env-<date>.env`. That copy is needed to restore secrets such as `DB_PASSWORD`, so keep it with the dumps. Change any setting later with `make backup-config`; it applies after `make up`.
+
+**Backups contain passwords, secrets and personal data.** Store the folder on an encrypted, access-controlled disk. On Linux the containers run as root, so the files are owned by root; use `sudo` to read or copy them.
+
+To restore (this overwrites the current data). Replace `<backup folder>` with your folder from `.env` (`BACKUP_DIR`):
+
+```sh
+# Application database
+gunzip -c "<backup folder>/app-db/<file>.sql.gz" | docker compose exec -T app-db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
+
+# Sign-in database
+gunzip -c "<backup folder>/supertokens/<file>.sql.gz" | docker compose exec -T supertokens-db sh -c 'psql -U supertokens -d postgres'
+```
+
+Restore both, then run `make up`.
 
 ## Updating dependencies
 
@@ -125,7 +151,7 @@ change the version, test, commit, deploy.
 1. In `.env`: set `API_DOMAIN`, `WEBSITE_DOMAIN` and `CLIENT_ORIGIN` to the public HTTPS URLs.
 2. Put a reverse proxy with TLS (nginx, Caddy, or university IT's load balancer) in front of ports 3000 and 4000.
 3. Create the first admin with `make admin`.
-4. Back up the Docker volumes `cis602_web_nursing_simulation_system_mysql-data` and `cis602_web_nursing_simulation_system_supertokens-data`.
+4. Keep the backup folder on a separate, encrypted disk or copy it off-site regularly. `make backup` takes a backup on demand. Also back up the Docker volumes `cis602_web_nursing_simulation_system_mysql-data` and `cis602_web_nursing_simulation_system_supertokens-data` if IT has a volume-level backup.
 5. Never run `make lock` or `make reset` in production.
 
 ## Troubleshooting

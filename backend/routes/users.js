@@ -19,7 +19,7 @@ const requireAdmin = [authenticateUser, requireRole('admin')];
 
 const requireAdminOrFaculty = [authenticateUser, requireRole('admin', 'faculty')];
 
-router.get('/', authenticateUser, async (req, res) => {
+router.get('/', requireAdminOrFaculty, async (req, res) => {
   try {
     const users = await db.query(
       'SELECT user_id, name, email, role, department, created_at FROM users ORDER BY created_at DESC'
@@ -28,6 +28,19 @@ router.get('/', authenticateUser, async (req, res) => {
   } catch (error) {
     console.error('Failed to fetch users:', error);
     res.status(500).json({ error: 'Failed to fetch users' });
+  }
+});
+
+// Students see classmates by name only; emails stay with staff.
+router.get('/students', authenticateUser, async (req, res) => {
+  try {
+    const students = await db.query(
+      "SELECT user_id, name FROM users WHERE role = 'student' ORDER BY name ASC"
+    );
+    res.json(students || []);
+  } catch (error) {
+    console.error('Failed to fetch students:', error);
+    res.status(500).json({ error: 'Failed to fetch students' });
   }
 });
 
@@ -40,7 +53,6 @@ router.get('/admin/users', requireAdmin, async (req, res) => {
     const users = await db.query(
       'SELECT user_id, name, email, role, department, semester, must_change_password, temp_password_expires_at, created_at FROM users ORDER BY created_at DESC'
     );
-    console.log(`User ${req.user.user_id} viewed users list`);
     res.json(users || []);
   } catch (error) {
     console.error('Failed to fetch users:', error);
@@ -309,6 +321,20 @@ router.put('/admin/users/:user_id', requireAdmin, async (req, res) => {
   try {
     const { user_id } = req.params;
     const { name, role, department, semester } = req.body;
+
+    if (name !== undefined && typeof name !== 'string') {
+      return res.status(400).json({ error: 'Invalid name', message: 'Name must be text.' });
+    }
+    if (department !== undefined && department !== null && typeof department !== 'string') {
+      return res.status(400).json({ error: 'Invalid department', message: 'Department must be text.' });
+    }
+
+    if (req.user.user_id === user_id && role !== undefined && role !== req.user.role) {
+      return res.status(400).json({
+        error: 'Cannot change own role',
+        message: 'Ask another administrator to change your role.'
+      });
+    }
 
     const user = await db.query(
       'SELECT * FROM users WHERE user_id = ?',

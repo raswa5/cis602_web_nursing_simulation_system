@@ -53,8 +53,8 @@ const feedbackRouter = require('./routes/feedback');
 
 app.use('/api/feedback', feedbackRouter);
 app.use('/api/sessions', sessionsRouter);
-app.use('/api/session-templates', sessionTemplatesRouter); // templates (sessions table)
-app.use('/api/session-details', sessionDetailsRouter); // scheduled instances (session_details table)
+app.use('/api/session-templates', sessionTemplatesRouter);
+app.use('/api/session-details', sessionDetailsRouter);
 
 
 const db = require('./config/db');
