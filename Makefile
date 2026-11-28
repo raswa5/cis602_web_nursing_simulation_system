@@ -13,7 +13,7 @@ help:
 	@echo "make backup  Take a database backup now"
 	@echo "make backup-config  Change the backup folder, interval and retention"
 	@echo "make clean   DELETE all data and re-seed from database/*.sql"
-	@echo "make update-data  Apply database/update.sql to the running database"
+	@echo "make update-data  Apply database/update.sql to the running database (run it once)"
 	@echo "make uninstall  DELETE containers, data, images and .env (back to before make setup)"
 	@echo "make lock    Regenerate package-lock.json files (test environment only, never in production)"
 	@echo "make admin   Create an application admin account (prompts for details)"
