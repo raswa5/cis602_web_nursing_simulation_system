@@ -65,7 +65,7 @@ check-styles:
 	@perl frontend/scripts/check-styles.pl frontend/src
 
 ps:
-	$(COMPOSE) ps --format 'table {{.Name}}\t{{.Service}}\t{{.Status}}\t{{.Ports}}'
+	@$(COMPOSE) ps --format 'table {{.Name}}\t{{.Service}}\t{{.Status}}\t{{.Ports}}'
 
 infra: .env
 	$(COMPOSE) up -d app-db supertokens
