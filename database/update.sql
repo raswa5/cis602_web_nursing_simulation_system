@@ -10,30 +10,43 @@ WHERE role = 'student';
 -- Exam windows (Oct 12-16 and Nov 30 - Dec 4) get exam sessions only; no simulation sessions.
 
 INSERT INTO users (user_id, auth_user_id, name, email, role, department) VALUES
-('FAC00001', 'seed-fac-00001', 'Seed Faculty 01', 'seed.faculty01@example.edu', 'faculty', 'Nursing'),
-('FAC00002', 'seed-fac-00002', 'Seed Faculty 02', 'seed.faculty02@example.edu', 'faculty', 'Nursing'),
-('FAC00003', 'seed-fac-00003', 'Seed Faculty 03', 'seed.faculty03@example.edu', 'faculty', 'Nursing'),
-('FAC00004', 'seed-fac-00004', 'Seed Faculty 04', 'seed.faculty04@example.edu', 'faculty', 'Nursing'),
-('FAC00005', 'seed-fac-00005', 'Seed Faculty 05', 'seed.faculty05@example.edu', 'faculty', 'Nursing'),
-('FAC00006', 'seed-fac-00006', 'Seed Faculty 06', 'seed.faculty06@example.edu', 'faculty', 'Nursing'),
-('FAC00007', 'seed-fac-00007', 'Seed Faculty 07', 'seed.faculty07@example.edu', 'faculty', 'Nursing'),
-('FAC00008', 'seed-fac-00008', 'Seed Faculty 08', 'seed.faculty08@example.edu', 'faculty', 'Nursing'),
-('FAC00009', 'seed-fac-00009', 'Seed Faculty 09', 'seed.faculty09@example.edu', 'faculty', 'Nursing'),
-('FAC00010', 'seed-fac-00010', 'Seed Faculty 10', 'seed.faculty10@example.edu', 'faculty', 'Nursing')
+('FAC00001', 'seed-fac-00001', 'Seed Faculty 01', 'seed.faculty01@cis602.edu', 'faculty', 'Nursing'),
+('FAC00002', 'seed-fac-00002', 'Seed Faculty 02', 'seed.faculty02@cis602.edu', 'faculty', 'Nursing'),
+('FAC00003', 'seed-fac-00003', 'Seed Faculty 03', 'seed.faculty03@cis602.edu', 'faculty', 'Nursing'),
+('FAC00004', 'seed-fac-00004', 'Seed Faculty 04', 'seed.faculty04@cis602.edu', 'faculty', 'Nursing'),
+('FAC00005', 'seed-fac-00005', 'Seed Faculty 05', 'seed.faculty05@cis602.edu', 'faculty', 'Nursing'),
+('FAC00006', 'seed-fac-00006', 'Seed Faculty 06', 'seed.faculty06@cis602.edu', 'faculty', 'Nursing'),
+('FAC00007', 'seed-fac-00007', 'Seed Faculty 07', 'seed.faculty07@cis602.edu', 'faculty', 'Nursing'),
+('FAC00008', 'seed-fac-00008', 'Seed Faculty 08', 'seed.faculty08@cis602.edu', 'faculty', 'Nursing'),
+('FAC00009', 'seed-fac-00009', 'Seed Faculty 09', 'seed.faculty09@cis602.edu', 'faculty', 'Nursing'),
+('FAC00010', 'seed-fac-00010', 'Seed Faculty 10', 'seed.faculty10@cis602.edu', 'faculty', 'Nursing')
 ON DUPLICATE KEY UPDATE user_id = user_id;
 
--- Replaces the placeholder names from the insert above; safe to repeat.
-UPDATE users SET name = CASE user_id
-    WHEN 'FAC00001' THEN 'Karen Olson'
-    WHEN 'FAC00002' THEN 'Michael Brandt'
-    WHEN 'FAC00003' THEN 'Linda Hartwell'
-    WHEN 'FAC00004' THEN 'David Okafor'
-    WHEN 'FAC00005' THEN 'Susan Reyes'
-    WHEN 'FAC00006' THEN 'James Lindqvist'
-    WHEN 'FAC00007' THEN 'Maria Gutierrez'
-    WHEN 'FAC00008' THEN 'Robert Nyhus'
-    WHEN 'FAC00009' THEN 'Angela Pham'
-    WHEN 'FAC00010' THEN 'Thomas Keller'
+-- Replaces the placeholder names and emails from the insert above; safe to repeat.
+UPDATE users
+SET name = CASE user_id
+        WHEN 'FAC00001' THEN 'Karen Olson'
+        WHEN 'FAC00002' THEN 'Michael Brandt'
+        WHEN 'FAC00003' THEN 'Linda Hartwell'
+        WHEN 'FAC00004' THEN 'David Okafor'
+        WHEN 'FAC00005' THEN 'Susan Reyes'
+        WHEN 'FAC00006' THEN 'James Lindqvist'
+        WHEN 'FAC00007' THEN 'Maria Gutierrez'
+        WHEN 'FAC00008' THEN 'Robert Nyhus'
+        WHEN 'FAC00009' THEN 'Angela Pham'
+        WHEN 'FAC00010' THEN 'Thomas Keller'
+    END,
+    email = CASE user_id
+        WHEN 'FAC00001' THEN 'karen.olson@cis602.edu'
+        WHEN 'FAC00002' THEN 'michael.brandt@cis602.edu'
+        WHEN 'FAC00003' THEN 'linda.hartwell@cis602.edu'
+        WHEN 'FAC00004' THEN 'david.okafor@cis602.edu'
+        WHEN 'FAC00005' THEN 'susan.reyes@cis602.edu'
+        WHEN 'FAC00006' THEN 'james.lindqvist@cis602.edu'
+        WHEN 'FAC00007' THEN 'maria.gutierrez@cis602.edu'
+        WHEN 'FAC00008' THEN 'robert.nyhus@cis602.edu'
+        WHEN 'FAC00009' THEN 'angela.pham@cis602.edu'
+        WHEN 'FAC00010' THEN 'thomas.keller@cis602.edu'
     END
 WHERE user_id IN ('FAC00001','FAC00002','FAC00003','FAC00004','FAC00005','FAC00006','FAC00007','FAC00008','FAC00009','FAC00010');
 
