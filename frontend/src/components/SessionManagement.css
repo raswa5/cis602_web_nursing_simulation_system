@@ -5,7 +5,7 @@
 
 .enrollment-students-table {
   overflow-x: auto;
-  margin-top: 16px;
+  margin-top: 8px;
   height: 100%;
 }
 
@@ -43,7 +43,7 @@
 
 .enrollment-students-table th,
 .enrollment-students-table td {
-  padding: 16px 12px;
+  padding: 6px 10px;
   text-align: left;
   border-bottom: 1px solid #e5e7eb;
   word-wrap: break-word;
@@ -53,12 +53,12 @@
 .enrollment-students-table th {
   background: #f9fafb;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.85rem;
   color: #374151;
 }
 
 .enrollment-students-table td {
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: #1f2937;
 }
 
