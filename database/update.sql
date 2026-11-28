@@ -130,21 +130,16 @@ SET status = IF(session_detail_id % 5 = 0, 'cancelled', 'completed')
 WHERE status = 'scheduled' AND session_date < '2026-11-28';
 
 -- Six students per completed session, picked by a rotating offset so the groups differ.
-DROP TEMPORARY TABLE IF EXISTS past_students;
-CREATE TEMPORARY TABLE past_students (
-    rn INT NOT NULL PRIMARY KEY,
-    user_id CHAR(8) NOT NULL
-);
-INSERT INTO past_students (rn, user_id)
-SELECT ROW_NUMBER() OVER (ORDER BY user_id) - 1, user_id
-FROM users
-WHERE role = 'student';
-
 INSERT INTO session_enrollments (session_detail_id, user_id)
 WITH RECURSIVE picks AS (
     SELECT 0 AS j
     UNION ALL
     SELECT j + 1 FROM picks WHERE j < 5
+),
+past_students AS (
+    SELECT ROW_NUMBER() OVER (ORDER BY user_id) - 1 AS rn, user_id
+    FROM users
+    WHERE role = 'student'
 ),
 total AS (
     SELECT COUNT(*) AS n FROM past_students
@@ -156,8 +151,6 @@ CROSS JOIN total t
 JOIN past_students ps ON ps.rn = MOD(sd.session_detail_id * 7 + p.j, t.n)
 WHERE sd.status = 'completed' AND sd.session_date < '2026-11-28'
 ON DUPLICATE KEY UPDATE session_detail_id = session_detail_id;
-
-DROP TEMPORARY TABLE past_students;
 
 -- Attendance: about one in ten enrolled students is absent.
 UPDATE session_enrollments e
