@@ -50,4 +50,4 @@ set_var BACKUP_GID "$(id -g)"
 
 echo "Backups go to $dir every $interval hour(s), kept for $retain day(s)."
 echo "Run make up to apply a changed schedule."
-echo "Backups contain passwords and personal data. Store that folder securely."
+echo "Backups contain personal data, and the sign-in backup also contains password hashes. Store that folder securely."

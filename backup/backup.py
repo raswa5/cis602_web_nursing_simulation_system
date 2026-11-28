@@ -19,7 +19,7 @@ DB_NAME = os.environ.get("DB_NAME", "CIS602NURSSIM")
 # Passwords come from MYSQL_PWD and PGPASSWORD in the container environment, so they never appear in the process list.
 JOBS = [
     ("app-db", "app-db", [
-        "mysqldump", "-h", "app-db", "-u", "root",
+        "mysqldump", "-h", "app-db", "-u", "root", "--skip-ssl",
         "--single-transaction", "--routines", "--triggers", "--events",
         "--databases", DB_NAME,
     ]),

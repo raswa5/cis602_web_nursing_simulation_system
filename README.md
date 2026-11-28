@@ -114,10 +114,12 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 
 `make setup` asks where backups should be saved (default `~/backups`, for example `/home/app/backups` on the VM, outside the repo), how often to make them (default every 24 hours) and how long to keep them (default 14 days). A single `backup` container runs `backup/backup.py`, which dumps both databases:
 
-- the application database (`app-db/` in the backup folder)
-- the sign-in database, which holds accounts and password hashes (`supertokens/`) The `.env` file is not backed up. Keep a copy of your `.env` somewhere safe yourself, because a restore needs the same secrets (`DB_PASSWORD`, `SUPERTOKENS_API_KEY`) and `make uninstall` deletes `.env`. Change any setting later with `make backup-config`; it applies after `make up`.
+- the application database (`app-db/` in the backup folder), which holds names, emails, enrollments, attendance and feedback, but no passwords
+- the sign-in database (`supertokens/`), which holds password hashes and login sessions
 
-**Backups contain password hashes and personal data.** Store the folder on an encrypted, access-controlled disk. The backup containers run as the user who ran `make setup` (`BACKUP_UID` and `BACKUP_GID` in `.env`), so you can read the files without `sudo`. Backups made before this change are owned by root; fix them once with `sudo chown -R "$USER" "<backup folder>"`.
+The `.env` file is not backed up. Keep a copy of your `.env` somewhere safe yourself, because a restore needs the same secrets (`DB_PASSWORD`, `SUPERTOKENS_API_KEY`) and `make uninstall` deletes `.env`. Change any setting later with `make backup-config`; it applies after `make up`.
+
+**Both backups contain personal data, and the sign-in backup also contains password hashes.** Store the folder on an encrypted, access-controlled disk. The backup containers run as the user who ran `make setup` (`BACKUP_UID` and `BACKUP_GID` in `.env`), so you can read the files without `sudo`. Backups made before this change are owned by root; fix them once with `sudo chown -R "$USER" "<backup folder>"`.
 
 To restore (this overwrites the current data). Replace `<backup folder>` with your folder from `.env` (`BACKUP_DIR`):
 
