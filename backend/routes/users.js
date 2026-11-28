@@ -51,7 +51,7 @@ router.get('/profile', authenticateUser, async (req, res) => {
 router.get('/admin/users', requireAdmin, async (req, res) => {
   try {
     const users = await db.query(
-      'SELECT user_id, name, email, role, department, semester, must_change_password, temp_password_expires_at, created_at FROM users ORDER BY created_at DESC'
+      'SELECT user_id, name, email, role, department, semester, section, must_change_password, temp_password_expires_at, created_at FROM users ORDER BY created_at DESC'
     );
     res.json(users || []);
   } catch (error) {

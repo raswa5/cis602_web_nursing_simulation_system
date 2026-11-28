@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
     department VARCHAR(100) DEFAULT 'Nursing',
     -- Program semester for students (1-4); NULL for faculty and admins.
     semester TINYINT UNSIGNED NULL CHECK (semester BETWEEN 1 AND 4),
+    -- Section within the semester (1-8); NULL for faculty and admins.
+    section TINYINT UNSIGNED NULL CHECK (section BETWEEN 1 AND 8),
     must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
     temp_password_expires_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

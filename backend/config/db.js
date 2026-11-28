@@ -53,7 +53,8 @@ const REQUIRED_TABLES = [
 const COLUMN_MIGRATIONS = [
   ['users', 'must_change_password', 'BOOLEAN NOT NULL DEFAULT FALSE'],
   ['users', 'temp_password_expires_at', 'TIMESTAMP NULL'],
-  ['users', 'semester', 'TINYINT UNSIGNED NULL CHECK (semester BETWEEN 1 AND 4) AFTER department']
+  ['users', 'semester', 'TINYINT UNSIGNED NULL CHECK (semester BETWEEN 1 AND 4) AFTER department'],
+  ['users', 'section', 'TINYINT UNSIGNED NULL CHECK (section BETWEEN 1 AND 8) AFTER semester']
 ];
 
 // MySQL can take a while to run init scripts on first boot, so retry before giving up.
