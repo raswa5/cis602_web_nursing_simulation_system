@@ -71,6 +71,7 @@ services:
 
   backend:
     container_name: nursing-backend
+    image: nursing-backend:latest
     build: ./backend
     restart: unless-stopped
     logging: *logging
@@ -112,6 +113,7 @@ services:
 
   frontend:
     container_name: nursing-frontend
+    image: nursing-frontend:latest
     build:
       context: ./frontend
       args:
@@ -124,6 +126,7 @@ services:
   # Dumps both databases on a schedule (see backup/backup.py). Set BACKUP_DIR with `make backup-config`.
   backup:
     container_name: nursing-backup
+    image: nursing-backup:latest
     build: ./backup
     restart: unless-stopped
     logging: *logging
