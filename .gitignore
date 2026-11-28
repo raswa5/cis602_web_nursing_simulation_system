@@ -6,6 +6,7 @@ backend/setup_env
 
 # Database backups (contain secrets and personal data)
 backups/
+__pycache__/
 
 # Dependencies and generated output
 node_modules/

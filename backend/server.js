@@ -36,7 +36,7 @@ app.use(cors({
 // Serves /auth/* (sign-in, sign-out, session refresh); must precede the routes below.
 app.use(supertokensMiddleware());
 
-// Raised from the 100kb default to fit bulk user uploads (up to 500 users).
+// Above the 100kb default so bulk uploads fit.
 app.use(express.json({ limit: '1mb' }));
 
 app.use(express.urlencoded({ extended: true }));
@@ -60,7 +60,7 @@ app.use('/api/session-details', sessionDetailsRouter);
 const db = require('./config/db');
 const { waitForDb } = db;
 
-// getUserCount needs a reachable core AND a valid API key, so it checks both.
+// Checks that the core is reachable and the API key is valid.
 async function waitForSuperTokens({ retries = 30, delayMs = 2000 } = {}) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
@@ -92,7 +92,7 @@ app.get('/', (req, res) => {
   });
 });
 
-// Readiness probe used by the Docker healthcheck and monitoring.
+// Used by the Docker healthcheck and monitoring.
 app.get('/health', async (req, res) => {
   try {
     await db.query('SELECT 1');
@@ -103,7 +103,7 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// SuperTokens error handler must come after all routes and before other error handlers.
+// Must come after all routes and before other error handlers.
 app.use(supertokensErrorHandler());
 
 app.use((req, res) => {

@@ -68,7 +68,7 @@ router.post('/', authenticateUser, async (req, res) => {
     const tx = await db.beginTransaction();
     let enrollment_id;
     try {
-      // Locking the session row serializes concurrent enrollments so the seat count stays accurate.
+      // Locks the session row so concurrent enrollments can't overfill it.
       const [session] = await tx.query(`
         SELECT sd.status, sd.max_students, sd.user_id,
                sd.session_date < CURDATE() AS is_past,

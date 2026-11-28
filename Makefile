@@ -13,7 +13,7 @@ help:
 	@echo "make backup  Take a database backup now"
 	@echo "make backup-config  Change the backup folder, interval and retention"
 	@echo "make clean   DELETE all data and re-seed from database/*.sql"
-	@echo "make update-data  Apply database/update.sql to the running database (run it once)"
+	@echo "make update-data  Run database/update.sql against the running database"
 	@echo "make uninstall  DELETE containers, data, images and .env (back to before make setup)"
 	@echo "make lock    Regenerate package-lock.json files (test environment only, never in production)"
 	@echo "make admin   Create an application admin account (prompts for details)"
@@ -30,14 +30,14 @@ setup: .env ensure-backup
 	@chmod 600 .env
 	@echo "Created .env with generated secrets."
 
-# Asks for backup settings until the folder, schedule and owner IDs are set.
+# Prompts for any backup setting missing from .env.
 ensure-backup: .env
 	@grep -qE '^BACKUP_DIR=.+' .env && grep -qE '^BACKUP_INTERVAL_HOURS=.+' .env && grep -qE '^BACKUP_UID=.+' .env || bash backup/configure.sh
 
 backup-config: .env
 	@bash backup/configure.sh
 
-# Stops before .env would be created, so the user runs make setup first.
+# Runs before .env exists, so make setup has to come first.
 require-env:
 	@test -f .env || { echo "No .env file found. Run make setup first."; exit 1; }
 
@@ -96,8 +96,8 @@ uninstall:
 	@echo "Uninstalled. Backup files were NOT deleted; remove the BACKUP_DIR folder yourself if you no longer need them."
 	@echo "Run 'make setup' and 'make up' to install again."
 
-# Full install in a temp dir: --package-lock-only can produce lockfiles that `npm ci` rejects.
-# Runs as the host user so generated lockfiles aren't root-owned on Linux.
+# Installs in a temp dir; lockfiles from --package-lock-only break npm ci.
+# Runs as the host user so the lockfile is not root-owned.
 lock_dir = docker run --rm --user "$$(id -u):$$(id -g)" -e npm_config_cache=/tmp/.npm \
 	-v "$(CURDIR)/$(1):/app:z" -w /tmp node:22-alpine \
 	sh -c 'mkdir build && cd build && cp /app/package.json . && npm install --ignore-scripts --no-audit --no-fund && cp package-lock.json /app/'

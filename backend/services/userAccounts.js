@@ -47,7 +47,7 @@ function randomUserId(role) {
   return `${ROLE_PREFIX[role]}${crypto.randomInt(0, 100000).toString().padStart(5, '0')}`;
 }
 
-// The suffix guarantees SuperTokens' letter+digit password rule.
+// The suffix satisfies SuperTokens' letter-plus-digit password rule.
 function generateTempPassword() {
   return `${crypto.randomBytes(9).toString('base64url')}a1`;
 }
@@ -100,7 +100,7 @@ async function insertUserRow({ authUserId, name, email, role, department, semest
   throw new Error('Could not allocate a unique user_id');
 }
 
-// Creates the SuperTokens login and the users row; removes the login if the row cannot be written.
+// Removes the login again if the users row cannot be written.
 async function createAccount({ name, email, role, department, semester = null, section = null, password, tempPasswordExpiresAt = null }) {
   const signUp = await EmailPassword.signUp('public', email, password);
   if (signUp.status !== 'OK') return { status: 'EMAIL_EXISTS' };
@@ -128,7 +128,7 @@ async function sendTempPasswordEmail({ name, email, role, tempPassword, expiresA
   return result.success;
 }
 
-// The temp password is returned only when the email could not be sent, so an admin can hand it over.
+// Returned only when the email fails, so an admin can pass it on.
 async function createUserWithTempPassword(user) {
   const tempPassword = generateTempPassword();
   const expiresAt = tempPasswordExpiry();

@@ -121,7 +121,7 @@ services:
     ports:
       - "127.0.0.1:3000:80"
 
-  # Dumps both databases on a schedule (see backup/backup.py). Set BACKUP_DIR with `make backup-config`.
+  # Scheduled database dumps; see backup/backup.py.
   backup:
     container_name: nursing-backup
     build: ./backup

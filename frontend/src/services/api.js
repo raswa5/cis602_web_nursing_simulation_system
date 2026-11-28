@@ -1,6 +1,6 @@
 export const API_BASE_URL = `${process.env.REACT_APP_API_URL || 'http://localhost:4000'}/api`;
 
-// Throws an Error carrying status and parsed body on non-2xx responses.
+// Throws on non-2xx responses, with the status and body attached.
 async function apiCall(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
   const hasBody = options.body !== undefined && options.body !== null;

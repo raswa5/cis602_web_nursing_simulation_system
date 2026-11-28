@@ -1,5 +1,5 @@
 #!/bin/bash
-# Asks where backups go and how often, then saves the answers to .env.
+# Prompts for backup settings and saves them to .env.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

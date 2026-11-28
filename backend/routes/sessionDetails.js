@@ -27,8 +27,7 @@ const roomConflictMessage = (c) =>
 const instructorConflictMessage = (c) =>
   `${c.instructor_name} is already teaching "${c.session_name}" from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)}. Choose another instructor or time.`;
 
-// Locks rooms (lowest id first) and then the instructor so concurrent bookings on the same
-// room or instructor run one at a time; the conflict check must run after this inside the transaction.
+// Locks rooms (lowest id first), then the instructor. Run the conflict check after this, inside the transaction.
 async function lockBookingResources(tx, roomIds, userId) {
   const ids = [...new Set(roomIds)].sort((a, b) => a - b);
   if (ids.length > 0) {
