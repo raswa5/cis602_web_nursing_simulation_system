@@ -116,41 +116,24 @@ services:
     ports:
       - "127.0.0.1:3000:80"
 
-  # Backup jobs run the scripts in ./backup on a loop. Set BACKUP_DIR with `make backup-config`.
-  app-db-backup:
-    image: mysql:8.0.36
+  # Dumps both databases on a schedule (see backup/backup.py). Set BACKUP_DIR with `make backup-config`.
+  backup:
+    build: ./backup
     restart: unless-stopped
     logging: *logging
-    entrypoint: ["bash", "/scripts/mysql-backup.sh"]
     user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
     environment:
       MYSQL_PWD: ${DB_ROOT_PASSWORD}
+      PGPASSWORD: ${SUPERTOKENS_DB_PASSWORD}
       DB_NAME: ${DB_NAME:-CIS602NURSSIM}
       BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
       TZ: ${TZ:-America/Chicago}
     volumes:
-      - ./backup/mysql-backup.sh:/scripts/mysql-backup.sh:ro,z
-      - ${BACKUP_DIR:-${HOME}/backups}/app-db:/backups/app-db:z
+      - ${BACKUP_DIR:-${HOME}/backups}:/backups
     depends_on:
       app-db:
         condition: service_healthy
-
-  supertokens-backup:
-    image: postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
-    restart: unless-stopped
-    logging: *logging
-    entrypoint: ["bash", "/scripts/postgres-backup.sh"]
-    user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
-    environment:
-      PGPASSWORD: ${SUPERTOKENS_DB_PASSWORD}
-      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
-      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
-      TZ: ${TZ:-America/Chicago}
-    volumes:
-      - ./backup/postgres-backup.sh:/scripts/postgres-backup.sh:ro,z
-      - ${BACKUP_DIR:-${HOME}/backups}/supertokens:/backups/supertokens:z
-    depends_on:
       supertokens-db:
         condition: service_healthy
 

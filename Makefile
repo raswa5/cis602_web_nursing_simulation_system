@@ -42,8 +42,7 @@ up: .env ensure-backup check-styles
 	@echo "Frontend: http://localhost:3000  Backend: http://localhost:4000"
 
 backup: .env
-	$(COMPOSE) run --rm app-db-backup once
-	$(COMPOSE) run --rm supertokens-backup once
+	$(COMPOSE) run --rm backup once
 	@echo "Backups written to $$(grep -E '^BACKUP_DIR=' .env | cut -d= -f2-)"
 
 down:
@@ -66,7 +65,7 @@ check-styles:
 	@perl frontend/scripts/check-styles.pl frontend/src
 
 ps:
-	$(COMPOSE) ps
+	$(COMPOSE) ps --format 'table {{.Service}}\t{{.State}}\t{{.Status}}\t{{.Ports}}'
 
 infra: .env
 	$(COMPOSE) up -d app-db supertokens
