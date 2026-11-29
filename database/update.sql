@@ -18,9 +18,9 @@ INSERT IGNORE INTO equipment (name, equipment_type, location) VALUES
 UPDATE equipment SET location = 'Moulage Room' WHERE equipment_type = 'manikin' AND location IS NULL;
 
 -- Past VR sessions (1 Sep to 15 Nov 2026) for semester 1 and 2 students, 2 per session.
--- Each session is owned by a student who is not enrolled in it. Earlier runs gave faculty owners;
--- those VR sessions in the range are deleted first (their enrollments cascade).
--- Skipped if a student-owned VR session already exists in that range, so re-running is safe.
+-- Each completed session is owned by one of the two students enrolled in it (the one who scheduled it).
+-- Earlier runs gave faculty owners; those VR sessions in the range are deleted first (their enrollments cascade).
+-- Skipped if a student-owned VR session already exists in that range, so delete the old seed before re-running.
 DELIMITER $$
 DROP PROCEDURE IF EXISTS seed_vr_sessions$$
 CREATE PROCEDURE seed_vr_sessions()
@@ -92,13 +92,14 @@ BEGIN
     SELECT i, FLOOR(i * @S / @total), IF(i % 10 = 9, 'cancelled', 'completed'), i % @tmpl_count
     FROM seq;
 
-    -- Completed session c is enrolled with student pair c (students 2c and 2c+1), so its owner comes from another pair.
+    -- Completed session c is enrolled with student pair c (students 2c and 2c+1); its owner is one of them, the student who scheduled it.
+    -- Cancelled sessions have no students, so their owner is random.
     CREATE TEMPORARY TABLE vr_pairs AS
     SELECT i, ROW_NUMBER() OVER (ORDER BY i) - 1 AS c FROM vr_plan WHERE status = 'completed';
     UPDATE vr_plan p LEFT JOIN vr_pairs d ON d.i = p.i
     SET p.owner_rn = IF(d.c IS NULL,
       FLOOR(RAND() * @n),
-      LEAST(2 * MOD(d.c + 1 + FLOOR(RAND() * (@needed - 1)), @needed) + FLOOR(RAND() * 2), @n - 1));
+      LEAST(2 * d.c + FLOOR(RAND() * 2), @n - 1));
 
     INSERT INTO session_details (session_id, session_date, start_time, end_time, user_id, max_students, status)
     SELECT t.session_id, s.session_date, s.start_time, s.end_time, f.user_id, 2, p.status
