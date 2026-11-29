@@ -104,16 +104,22 @@ function SessionManagement() {
     }
   }, [showModal, loadSessionTemplates, loadRooms, loadFaculty, userProfile]);
 
+  const matchesStatusFilter = (s) => statusFilter === 'all' || s.status === statusFilter;
+
+  const getAllSessionsCount = () => {
+    return sessions.filter(matchesStatusFilter).length;
+  };
+
   const getMySessionsCount = () => {
-    return sessions.filter(s => s.user_id === userProfile.user_id).length;
+    return sessions.filter(s => s.user_id === userProfile.user_id && matchesStatusFilter(s)).length;
   };
 
   const getStudentSessionsCount = () => {
-    return sessions.filter(s => s.instructor_role === 'student').length;
+    return sessions.filter(s => s.instructor_role === 'student' && matchesStatusFilter(s)).length;
   };
 
   const getFacultySessionsCount = () => {
-    return sessions.filter(s => s.instructor_role === 'faculty').length;
+    return sessions.filter(s => s.instructor_role === 'faculty' && matchesStatusFilter(s)).length;
   };
 
   const getStatusCount = (status) => {
@@ -428,7 +434,7 @@ function SessionManagement() {
                   className={`filter-btn ${ownershipFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setOwnershipFilter('all')}
                 >
-                  All Sessions ({getStatusCount('all')})
+                  All Sessions ({getAllSessionsCount()})
                 </button>
                 {userProfile?.role === 'faculty' && (
                   <>
