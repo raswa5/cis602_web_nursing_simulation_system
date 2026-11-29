@@ -805,7 +805,7 @@ function SessionManagement() {
 
         {showEnrollments && (
           <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="modal-content modal-wide">
               <div className="modal-header">
                 <h3>Enrolled Students</h3>
                 <button 

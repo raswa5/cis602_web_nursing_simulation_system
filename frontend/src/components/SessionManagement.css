@@ -12,37 +12,26 @@
 .enrollment-students-table table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.enrollment-students-table th:nth-child(1),
-.enrollment-students-table td:nth-child(1) {
-  width: 14%;
 }
 
 .enrollment-students-table th:nth-child(2),
-.enrollment-students-table td:nth-child(2) {
-  width: 38%;
-  white-space: nowrap;
-}
-
+.enrollment-students-table td:nth-child(2),
 .enrollment-students-table th:nth-child(3),
 .enrollment-students-table td:nth-child(3),
 .enrollment-students-table th:nth-child(4),
 .enrollment-students-table td:nth-child(4),
 .enrollment-students-table th:nth-child(5),
 .enrollment-students-table td:nth-child(5) {
-  width: 16%;
   white-space: nowrap;
 }
 
 .enrollment-students-table .attendance-badge {
-  padding: 2px 8px;
+  padding: 2px 10px;
 }
 
 .enrollment-students-table th,
 .enrollment-students-table td {
-  padding: 6px 8px;
+  padding: 8px 12px;
   text-align: left;
   border-bottom: 1px solid #e5e7eb;
   word-wrap: break-word;
@@ -52,12 +41,12 @@
 .enrollment-students-table th {
   background: #f9fafb;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: #374151;
 }
 
 .enrollment-students-table td {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: #1f2937;
 }
 
