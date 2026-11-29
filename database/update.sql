@@ -34,19 +34,22 @@ CREATE TABLE IF NOT EXISTS standardized_patients (
     is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
-INSERT IGNORE INTO equipment (name, equipment_type) VALUES
-    ('SimMan15', 'manikin'),
-    ('SimMan16', 'manikin'),
-    ('SimMan17', 'manikin'),
-    ('SimMan22', 'manikin'),
-    ('NursingAnnNancy', 'manikin'),
-    ('NursingAnnMancy', 'manikin'),
-    ('SimBaby', 'manikin'),
-    ('Adult Hal', 'manikin'),
-    ('Pediatric Hal', 'manikin'),
-    ('Victoria', 'manikin'),
-    ('SuperTory', 'manikin'),
-    ('NewBorn', 'manikin');
+INSERT IGNORE INTO equipment (name, equipment_type, location) VALUES
+    ('SimMan15', 'manikin', 'Moulage Room'),
+    ('SimMan16', 'manikin', 'Moulage Room'),
+    ('SimMan17', 'manikin', 'Moulage Room'),
+    ('SimMan22', 'manikin', 'Moulage Room'),
+    ('NursingAnnNancy', 'manikin', 'Moulage Room'),
+    ('NursingAnnMancy', 'manikin', 'Moulage Room'),
+    ('SimBaby', 'manikin', 'Moulage Room'),
+    ('Adult Hal', 'manikin', 'Moulage Room'),
+    ('Pediatric Hal', 'manikin', 'Moulage Room'),
+    ('Victoria', 'manikin', 'Moulage Room'),
+    ('SuperTory', 'manikin', 'Moulage Room'),
+    ('NewBorn', 'manikin', 'Moulage Room');
+
+-- Sets the location on manikins that have none yet; rows with a location are left alone.
+UPDATE equipment SET location = 'Moulage Room' WHERE equipment_type = 'manikin' AND location IS NULL;
 
 CREATE TABLE IF NOT EXISTS session_detail_equipment (
     id INT AUTO_INCREMENT PRIMARY KEY,

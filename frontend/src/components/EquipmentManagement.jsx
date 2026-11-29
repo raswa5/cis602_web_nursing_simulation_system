@@ -250,7 +250,7 @@ function EquipmentManagement() {
                   <td className="col-actions">
                     <div className="row-actions">
                       {row.kind === 'equipment' && (
-                        <button className="btn-secondary" onClick={() => openMaintenance(row.source)} aria-label={`Maintenance for ${row.name}`}>
+                        <button className="btn-secondary-small" onClick={() => openMaintenance(row.source)} aria-label={`Maintenance for ${row.name}`}>
                           Maintenance
                         </button>
                       )}
