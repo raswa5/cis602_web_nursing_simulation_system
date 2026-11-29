@@ -646,8 +646,6 @@ function SessionManagement() {
               </div>
 
               <form onSubmit={handleFormSubmit} className="modal-body">
-                {formError && <div className="error-message">{formError}</div>}
-
                 <div className="form-group">
                   <label htmlFor="session_id">Session Template *</label>
                   <select
@@ -853,6 +851,8 @@ function SessionManagement() {
                     </div>
                   )}
                 </div>
+
+                {formError && <div className="error-message">{formError}</div>}
 
                 <div className="modal-actions">
                   <button
