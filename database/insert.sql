@@ -26,6 +26,21 @@ INSERT INTO rooms (room_name, room_type, capacity, location, description) VALUES
 ('Moulage Room', 'other', 10, 'Clinical Science Building, Floor 2', 'Room for moulage and special effects makeup'),
 ('Storage Room', 'other', 8, 'Clinical Science Building, Floor 2', 'Storage for simulation equipment and supplies');
 
+-- Insert equipment (manikins); bookable per session
+INSERT INTO equipment (name, equipment_type) VALUES
+('SimMan15', 'manikin'),
+('SimMan16', 'manikin'),
+('SimMan17', 'manikin'),
+('SimMan22', 'manikin'),
+('NursingAnnNancy', 'manikin'),
+('NursingAnnMancy', 'manikin'),
+('SimBaby', 'manikin'),
+('Adult Hal', 'manikin'),
+('Pediatric Hal', 'manikin'),
+('Victoria', 'manikin'),
+('SuperTory', 'manikin'),
+('NewBorn', 'manikin');
+
 -- Insert session templates (with required_room_types)
 INSERT INTO sessions (name, description, category, color, typical_duration, recommended_max_students, student_schedulable, faculty_schedulable, required_room_types) VALUES
 -- Clinical Simulations (Faculty only - FALSE student, TRUE faculty) - require sim_lab

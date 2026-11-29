@@ -13,14 +13,16 @@ import { Pencil, Trash } from './Icon';
 import { formatDate, formatTime } from '../utils/dateTime';
 
 const EQUIPMENT_TYPES = [
-  { value: 'manikin', label: 'Manikin' },
-  { value: 'iv_pump', label: 'IV pump' },
+  { value: 'manikin', label: 'Manikins' },
+  { value: 'task_trainer', label: 'Task trainers' },
+  { value: 'screen_simulator', label: 'Screen-based simulators' },
+  { value: 'patient_monitor_ehr', label: 'Simulated patient monitors and EHR systems' },
+  { value: 'medical_emergency', label: 'Medical devices and emergency equipment' },
   { value: 'other', label: 'Other' }
 ];
 const equipmentTypeLabel = (value) => EQUIPMENT_TYPES.find((t) => t.value === value)?.label || 'Other';
 
-const EMPTY_EQUIPMENT_FORM = { name: '', equipment_type: 'manikin', location: '', notes: '', is_active: true };
-const EMPTY_PATIENT_FORM = { name: '', notes: '', is_active: true };
+const EMPTY_ITEM_FORM = { kind: 'equipment', name: '', equipment_type: 'manikin', location: '', notes: '', is_active: true };
 const EMPTY_MAINTENANCE_FORM = { start_at: '', end_at: '', reason: '' };
 
 // MySQL DATETIME 'YYYY-MM-DD HH:MM:SS' to '9:00 AM' on a readable date.
@@ -32,13 +34,10 @@ function EquipmentManagement() {
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [equipmentFilter, setEquipmentFilter] = useState('all');
-  const [patientFilter, setPatientFilter] = useState('all');
+  const [filter, setFilter] = useState('all'); // 'all' | 'equipment' | 'patient'
 
-  const [equipmentModal, setEquipmentModal] = useState(null); // null, or { item } where item may be null for create
-  const [equipmentForm, setEquipmentForm] = useState(EMPTY_EQUIPMENT_FORM);
-  const [patientModal, setPatientModal] = useState(null);
-  const [patientForm, setPatientForm] = useState(EMPTY_PATIENT_FORM);
+  const [itemModal, setItemModal] = useState(null); // null, or { row } where row is null for Add
+  const [itemForm, setItemForm] = useState(EMPTY_ITEM_FORM);
 
   const [maintenanceItem, setMaintenanceItem] = useState(null);
   const [maintenanceWindows, setMaintenanceWindows] = useState([]);
@@ -64,93 +63,76 @@ function EquipmentManagement() {
     loadAll();
   }, [loadAll]);
 
-  const visibleEquipment = equipment.filter((item) => equipmentFilter === 'all' || item.equipment_type === equipmentFilter);
-  const visiblePatients = patients.filter((p) => {
-    if (patientFilter === 'active') return p.is_active;
-    if (patientFilter === 'inactive') return !p.is_active;
-    return true;
-  });
+  const rows = [
+    ...equipment.map((e) => ({
+      kind: 'equipment', id: e.equipment_id, name: e.name, typeLabel: equipmentTypeLabel(e.equipment_type),
+      location: e.location, notes: e.notes, is_active: Boolean(e.is_active), source: e
+    })),
+    ...patients.map((p) => ({
+      kind: 'patient', id: p.sp_id, name: p.name, typeLabel: 'Standardized patient',
+      location: null, notes: p.notes, is_active: Boolean(p.is_active), source: p
+    }))
+  ].sort((a, b) => a.typeLabel.localeCompare(b.typeLabel) || a.name.localeCompare(b.name));
+  const visibleRows = rows.filter((r) => filter === 'all' || r.kind === filter);
 
-  const openEquipmentModal = (item = null) => {
-    setEquipmentForm(item
-      ? { name: item.name, equipment_type: item.equipment_type, location: item.location || '', notes: item.notes || '', is_active: Boolean(item.is_active) }
-      : EMPTY_EQUIPMENT_FORM);
-    setEquipmentModal({ item });
+  const openItemModal = (row = null) => {
+    setItemForm(row
+      ? {
+        kind: row.kind,
+        name: row.name,
+        equipment_type: row.kind === 'equipment' ? row.source.equipment_type : 'manikin',
+        location: row.location || '',
+        notes: row.notes || '',
+        is_active: row.is_active
+      }
+      : { ...EMPTY_ITEM_FORM, kind: filter === 'patient' ? 'patient' : 'equipment' });
+    setItemModal({ row });
   };
 
-  const openPatientModal = (patient = null) => {
-    setPatientForm(patient
-      ? { name: patient.name, notes: patient.notes || '', is_active: Boolean(patient.is_active) }
-      : EMPTY_PATIENT_FORM);
-    setPatientModal({ patient });
-  };
-
-  const handleEquipmentSubmit = async (e) => {
+  const handleItemSubmit = async (e) => {
     e.preventDefault();
-    if (!equipmentForm.name.trim()) {
+    if (!itemForm.name.trim()) {
       toast.error('Please enter a name');
       return;
     }
-    const editing = equipmentModal.item;
+    const editing = itemModal.row;
+    const isEquipment = itemForm.kind === 'equipment';
+    const label = isEquipment ? 'Equipment' : 'Standardized patient';
     try {
       const token = await currentUser.getIdToken();
-      const payload = {
-        name: equipmentForm.name.trim(),
-        equipment_type: equipmentForm.equipment_type,
-        location: equipmentForm.location.trim() || null,
-        notes: equipmentForm.notes.trim() || null
-      };
-      if (editing) payload.is_active = equipmentForm.is_active;
-      await saveEquipment(payload, token, editing?.equipment_id);
-      toast.success(`Equipment ${editing ? 'updated' : 'created'}`);
-      setEquipmentModal(null);
+      if (isEquipment) {
+        const payload = {
+          name: itemForm.name.trim(),
+          equipment_type: itemForm.equipment_type,
+          location: itemForm.location.trim() || null,
+          notes: itemForm.notes.trim() || null
+        };
+        if (editing) payload.is_active = itemForm.is_active;
+        await saveEquipment(payload, token, editing?.id);
+      } else {
+        const payload = { name: itemForm.name.trim(), notes: itemForm.notes.trim() || null };
+        if (editing) payload.is_active = itemForm.is_active;
+        await saveStandardizedPatient(payload, token, editing?.id);
+      }
+      toast.success(`${label} ${editing ? 'updated' : 'added'}`);
+      setItemModal(null);
       loadAll();
     } catch (err) {
-      toast.error(`Failed to ${editing ? 'update' : 'create'} equipment: ${err.message}`);
+      toast.error(`Failed to ${editing ? 'update' : 'add'} ${label.toLowerCase()}: ${err.message}`);
     }
   };
 
-  const handleEquipmentDelete = async (item) => {
-    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
+  const handleDelete = async (row) => {
+    if (!window.confirm(`Delete "${row.name}"? This cannot be undone.`)) return;
+    const isEquipment = row.kind === 'equipment';
     try {
       const token = await currentUser.getIdToken();
-      await deleteEquipment(item.equipment_id, token);
-      toast.success('Equipment deleted');
+      if (isEquipment) await deleteEquipment(row.id, token);
+      else await deleteStandardizedPatient(row.id, token);
+      toast.success(`${isEquipment ? 'Equipment' : 'Standardized patient'} deleted`);
       loadAll();
     } catch (err) {
-      toast.error(`Failed to delete equipment: ${err.message}`);
-    }
-  };
-
-  const handlePatientSubmit = async (e) => {
-    e.preventDefault();
-    if (!patientForm.name.trim()) {
-      toast.error('Please enter a name');
-      return;
-    }
-    const editing = patientModal.patient;
-    try {
-      const token = await currentUser.getIdToken();
-      const payload = { name: patientForm.name.trim(), notes: patientForm.notes.trim() || null };
-      if (editing) payload.is_active = patientForm.is_active;
-      await saveStandardizedPatient(payload, token, editing?.sp_id);
-      toast.success(`Standardized patient ${editing ? 'updated' : 'created'}`);
-      setPatientModal(null);
-      loadAll();
-    } catch (err) {
-      toast.error(`Failed to ${editing ? 'update' : 'create'} standardized patient: ${err.message}`);
-    }
-  };
-
-  const handlePatientDelete = async (patient) => {
-    if (!window.confirm(`Delete "${patient.name}"? This cannot be undone.`)) return;
-    try {
-      const token = await currentUser.getIdToken();
-      await deleteStandardizedPatient(patient.sp_id, token);
-      toast.success('Standardized patient deleted');
-      loadAll();
-    } catch (err) {
-      toast.error(`Failed to delete standardized patient: ${err.message}`);
+      toast.error(`Failed to delete ${row.name}: ${err.message}`);
     }
   };
 
@@ -223,22 +205,19 @@ function EquipmentManagement() {
         <div className="filters-wrapper">
           <div className="filters-content">
             <div className="filter-row">
-              <button className={`filter-btn ${equipmentFilter === 'all' ? 'active' : ''}`} onClick={() => setEquipmentFilter('all')}>
-                All ({equipment.length})
-              </button>
-              {EQUIPMENT_TYPES.filter(({ value }) => equipment.some((e) => e.equipment_type === value)).map(({ value, label }) => (
-                <button
-                  key={value}
-                  className={`filter-btn ${equipmentFilter === value ? 'active' : ''}`}
-                  onClick={() => setEquipmentFilter(value)}
-                >
-                  {label} ({equipment.filter((e) => e.equipment_type === value).length})
+              {[
+                { value: 'all', label: 'All', count: rows.length },
+                { value: 'equipment', label: 'Equipment', count: equipment.length },
+                { value: 'patient', label: 'Standardized patients', count: patients.length }
+              ].map(({ value, label, count }) => (
+                <button key={value} className={`filter-btn ${filter === value ? 'active' : ''}`} onClick={() => setFilter(value)}>
+                  {label} ({count})
                 </button>
               ))}
             </div>
           </div>
-          <button className="btn-primary" onClick={() => openEquipmentModal()}>
-            Create Equipment
+          <button className="btn-primary" onClick={() => openItemModal()}>
+            Add
           </button>
         </div>
       </div>
@@ -249,7 +228,7 @@ function EquipmentManagement() {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Type</th>
+                <th>Kind</th>
                 <th>Location</th>
                 <th>Notes</th>
                 <th>Status</th>
@@ -257,22 +236,28 @@ function EquipmentManagement() {
               </tr>
             </thead>
             <tbody>
-              {visibleEquipment.map((item) => (
-                <tr key={item.equipment_id}>
-                  <td><strong>{item.name}</strong></td>
-                  <td>{equipmentTypeLabel(item.equipment_type)}</td>
-                  <td>{item.location || <span className="text-muted">Not set</span>}</td>
-                  <td>{item.notes || <span className="text-muted">None</span>}</td>
-                  <td>{item.is_active ? 'Active' : 'Inactive'}</td>
+              {visibleRows.map((row) => (
+                <tr key={`${row.kind}-${row.id}`}>
+                  <td><strong>{row.name}</strong></td>
+                  <td>{row.typeLabel}</td>
+                  <td>
+                    {row.kind === 'equipment'
+                      ? (row.location || <span className="text-muted">Not set</span>)
+                      : <span className="text-muted">Not applicable</span>}
+                  </td>
+                  <td>{row.notes || <span className="text-muted">None</span>}</td>
+                  <td>{row.is_active ? 'Active' : 'Inactive'}</td>
                   <td className="col-actions">
                     <div className="row-actions">
-                      <button className="btn-secondary" onClick={() => openMaintenance(item)} aria-label={`Maintenance for ${item.name}`}>
-                        Maintenance
-                      </button>
-                      <button className="icon-btn icon-btn-edit" onClick={() => openEquipmentModal(item)} title="Edit equipment" aria-label={`Edit ${item.name}`}>
+                      {row.kind === 'equipment' && (
+                        <button className="btn-secondary" onClick={() => openMaintenance(row.source)} aria-label={`Maintenance for ${row.name}`}>
+                          Maintenance
+                        </button>
+                      )}
+                      <button className="icon-btn icon-btn-edit" onClick={() => openItemModal(row)} title="Edit" aria-label={`Edit ${row.name}`}>
                         <Pencil />
                       </button>
-                      <button className="icon-btn icon-btn-danger" onClick={() => handleEquipmentDelete(item)} title="Delete equipment" aria-label={`Delete ${item.name}`}>
+                      <button className="icon-btn icon-btn-danger" onClick={() => handleDelete(row)} title="Delete" aria-label={`Delete ${row.name}`}>
                         <Trash />
                       </button>
                     </div>
@@ -284,129 +269,85 @@ function EquipmentManagement() {
         </div>
       </div>
 
-      <div className="page-header">
-        <h2>Standardized Patients</h2>
-        <p>Patients who are assigned to sessions. They do not sign in.</p>
-      </div>
-
-      <div className="filters-box">
-        <div className="filters-wrapper">
-          <div className="filters-content">
-            <div className="filter-row">
-              {[
-                { value: 'all', label: 'All', count: patients.length },
-                { value: 'active', label: 'Active', count: patients.filter((p) => p.is_active).length },
-                { value: 'inactive', label: 'Inactive', count: patients.filter((p) => !p.is_active).length }
-              ].map(({ value, label, count }) => (
-                <button key={value} className={`filter-btn ${patientFilter === value ? 'active' : ''}`} onClick={() => setPatientFilter(value)}>
-                  {label} ({count})
-                </button>
-              ))}
-            </div>
-          </div>
-          <button className="btn-primary" onClick={() => openPatientModal()}>
-            Create Standardized Patient
-          </button>
-        </div>
-      </div>
-
-      <div className="content-card">
-        <div className="table-container">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Notes</th>
-                <th>Status</th>
-                <th className="col-actions">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visiblePatients.map((patient) => (
-                <tr key={patient.sp_id}>
-                  <td><strong>{patient.name}</strong></td>
-                  <td>{patient.notes || <span className="text-muted">None</span>}</td>
-                  <td>{patient.is_active ? 'Active' : 'Inactive'}</td>
-                  <td className="col-actions">
-                    <div className="row-actions">
-                      <button className="icon-btn icon-btn-edit" onClick={() => openPatientModal(patient)} title="Edit standardized patient" aria-label={`Edit ${patient.name}`}>
-                        <Pencil />
-                      </button>
-                      <button className="icon-btn icon-btn-danger" onClick={() => handlePatientDelete(patient)} title="Delete standardized patient" aria-label={`Delete ${patient.name}`}>
-                        <Trash />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {equipmentModal && (
-        <div className="modal-overlay" onClick={() => setEquipmentModal(null)}>
+      {itemModal && (
+        <div className="modal-overlay" onClick={() => setItemModal(null)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>{equipmentModal.item ? 'Edit Equipment' : 'Create Equipment'}</h3>
-              <button className="modal-close" onClick={() => setEquipmentModal(null)}>Close</button>
+              <h3>{itemModal.row ? 'Edit Item' : 'Add Equipment or Standardized Patient'}</h3>
+              <button className="modal-close" onClick={() => setItemModal(null)}>Close</button>
             </div>
-            <form onSubmit={handleEquipmentSubmit} className="modal-body">
+            <form onSubmit={handleItemSubmit} className="modal-body">
               <div className="form-group">
-                <label htmlFor="equipment_name">Name *</label>
-                <input
-                  type="text"
-                  id="equipment_name"
-                  value={equipmentForm.name}
-                  onChange={(e) => setEquipmentForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder="e.g., Manikin 1"
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="equipment_type">Type *</label>
+                <label htmlFor="item_kind">What to add *</label>
                 <select
-                  id="equipment_type"
-                  value={equipmentForm.equipment_type}
-                  onChange={(e) => setEquipmentForm((f) => ({ ...f, equipment_type: e.target.value }))}
+                  id="item_kind"
+                  value={itemForm.kind}
+                  disabled={Boolean(itemModal.row)}
+                  onChange={(e) => setItemForm((f) => ({ ...f, kind: e.target.value }))}
                 >
-                  {EQUIPMENT_TYPES.map(({ value, label }) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
+                  <option value="equipment">Equipment (manikin, IV pump, other)</option>
+                  <option value="patient">Standardized patient</option>
                 </select>
               </div>
               <div className="form-group">
-                <label htmlFor="equipment_location">Location</label>
+                <label htmlFor="item_name">Name *</label>
                 <input
                   type="text"
-                  id="equipment_location"
-                  value={equipmentForm.location}
-                  onChange={(e) => setEquipmentForm((f) => ({ ...f, location: e.target.value }))}
-                  placeholder="e.g., Sim Lab A cabinet"
+                  id="item_name"
+                  value={itemForm.name}
+                  onChange={(e) => setItemForm((f) => ({ ...f, name: e.target.value }))}
+                  placeholder={itemForm.kind === 'equipment' ? 'e.g., SimMan 3G' : 'e.g., Maria Lopez'}
+                  required
                 />
               </div>
+              {itemForm.kind === 'equipment' && (
+                <>
+                  <div className="form-group">
+                    <label htmlFor="item_type">Type *</label>
+                    <select
+                      id="item_type"
+                      value={itemForm.equipment_type}
+                      onChange={(e) => setItemForm((f) => ({ ...f, equipment_type: e.target.value }))}
+                    >
+                      {EQUIPMENT_TYPES.map(({ value, label }) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="item_location">Location</label>
+                    <input
+                      type="text"
+                      id="item_location"
+                      value={itemForm.location}
+                      onChange={(e) => setItemForm((f) => ({ ...f, location: e.target.value }))}
+                      placeholder="e.g., Sim Lab A cabinet"
+                    />
+                  </div>
+                </>
+              )}
               <div className="form-group">
-                <label htmlFor="equipment_notes">Notes</label>
+                <label htmlFor="item_notes">Notes</label>
                 <textarea
-                  id="equipment_notes"
-                  value={equipmentForm.notes}
-                  onChange={(e) => setEquipmentForm((f) => ({ ...f, notes: e.target.value }))}
+                  id="item_notes"
+                  value={itemForm.notes}
+                  onChange={(e) => setItemForm((f) => ({ ...f, notes: e.target.value }))}
                   rows="3"
                 />
               </div>
-              {equipmentModal.item && (
+              {itemModal.row && (
                 <label className="checkbox-option">
                   <input
                     type="checkbox"
-                    checked={equipmentForm.is_active}
-                    onChange={(e) => setEquipmentForm((f) => ({ ...f, is_active: e.target.checked }))}
+                    checked={itemForm.is_active}
+                    onChange={(e) => setItemForm((f) => ({ ...f, is_active: e.target.checked }))}
                   />
                   Active (inactive items cannot be booked)
                 </label>
               )}
               <div className="modal-actions">
-                <button type="button" className="btn-secondary" onClick={() => setEquipmentModal(null)}>Cancel</button>
-                <button type="submit" className="btn-primary">{equipmentModal.item ? 'Save Changes' : 'Create Equipment'}</button>
+                <button type="button" className="btn-secondary" onClick={() => setItemModal(null)}>Cancel</button>
+                <button type="submit" className="btn-primary">{itemModal.row ? 'Save Changes' : 'Add'}</button>
               </div>
             </form>
           </div>
@@ -475,52 +416,6 @@ function EquipmentManagement() {
                 </div>
               </form>
             </div>
-          </div>
-        </div>
-      )}
-
-      {patientModal && (
-        <div className="modal-overlay" onClick={() => setPatientModal(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>{patientModal.patient ? 'Edit Standardized Patient' : 'Create Standardized Patient'}</h3>
-              <button className="modal-close" onClick={() => setPatientModal(null)}>Close</button>
-            </div>
-            <form onSubmit={handlePatientSubmit} className="modal-body">
-              <div className="form-group">
-                <label htmlFor="patient_name">Name *</label>
-                <input
-                  type="text"
-                  id="patient_name"
-                  value={patientForm.name}
-                  onChange={(e) => setPatientForm((f) => ({ ...f, name: e.target.value }))}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="patient_notes">Notes</label>
-                <textarea
-                  id="patient_notes"
-                  value={patientForm.notes}
-                  onChange={(e) => setPatientForm((f) => ({ ...f, notes: e.target.value }))}
-                  rows="3"
-                />
-              </div>
-              {patientModal.patient && (
-                <label className="checkbox-option">
-                  <input
-                    type="checkbox"
-                    checked={patientForm.is_active}
-                    onChange={(e) => setPatientForm((f) => ({ ...f, is_active: e.target.checked }))}
-                  />
-                  Active (inactive patients cannot be booked)
-                </label>
-              )}
-              <div className="modal-actions">
-                <button type="button" className="btn-secondary" onClick={() => setPatientModal(null)}>Cancel</button>
-                <button type="submit" className="btn-primary">{patientModal.patient ? 'Save Changes' : 'Create Standardized Patient'}</button>
-              </div>
-            </form>
           </div>
         </div>
       )}

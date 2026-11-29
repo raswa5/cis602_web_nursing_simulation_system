@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS session_feedback (
 CREATE TABLE IF NOT EXISTS equipment (
     equipment_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
-    equipment_type ENUM('manikin', 'iv_pump', 'other') NOT NULL DEFAULT 'other',
+    equipment_type ENUM('manikin', 'task_trainer', 'screen_simulator', 'patient_monitor_ehr', 'medical_emergency', 'other') NOT NULL DEFAULT 'other',
     location VARCHAR(100) DEFAULT NULL,
     notes VARCHAR(500) DEFAULT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE

@@ -6,7 +6,7 @@ const db = require('../config/db');
 const { authenticateUser, requireRole } = require('../middleware/auth');
 
 // Must match the equipment.equipment_type ENUM in database/create.sql.
-const EQUIPMENT_TYPES = ['manikin', 'iv_pump', 'other'];
+const EQUIPMENT_TYPES = ['manikin', 'task_trainer', 'screen_simulator', 'patient_monitor_ehr', 'medical_emergency', 'other'];
 
 // Accepts 'YYYY-MM-DD HH:MM' or the datetime-local form 'YYYY-MM-DDTHH:MM', with optional seconds.
 const parseDateTime = (value) => {

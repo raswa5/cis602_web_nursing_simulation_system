@@ -5,11 +5,16 @@
 CREATE TABLE IF NOT EXISTS equipment (
     equipment_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
-    equipment_type ENUM('manikin', 'iv_pump', 'other') NOT NULL DEFAULT 'other',
+    equipment_type ENUM('manikin', 'task_trainer', 'screen_simulator', 'patient_monitor_ehr', 'medical_emergency', 'other') NOT NULL DEFAULT 'other',
     location VARCHAR(100) DEFAULT NULL,
     notes VARCHAR(500) DEFAULT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
+
+-- Existing tables keep their old enum, so widen it, move iv_pump rows, then narrow it again.
+ALTER TABLE equipment MODIFY equipment_type ENUM('manikin', 'task_trainer', 'screen_simulator', 'patient_monitor_ehr', 'medical_emergency', 'iv_pump', 'other') NOT NULL DEFAULT 'other';
+UPDATE equipment SET equipment_type = 'medical_emergency' WHERE equipment_type = 'iv_pump';
+ALTER TABLE equipment MODIFY equipment_type ENUM('manikin', 'task_trainer', 'screen_simulator', 'patient_monitor_ehr', 'medical_emergency', 'other') NOT NULL DEFAULT 'other';
 
 CREATE TABLE IF NOT EXISTS equipment_maintenance (
     maintenance_id INT AUTO_INCREMENT PRIMARY KEY,
