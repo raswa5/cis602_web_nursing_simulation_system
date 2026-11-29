@@ -516,7 +516,7 @@ function DashboardPage() {
 
               <div className="attendance-add" style={{ marginBottom: '15px', display: 'flex', gap: '10px', alignItems: 'center' }}>
                 <label htmlFor="add-student-select">Add attendee:</label>
-                <select id="add-student-select" className="student-select" style={{ flex: 1, padding: '8px' }}>
+                <select id="add-student-select" className="student-select" style={{ flex: 1, padding: '8px 36px 8px 8px' }}>
                   <option value="">-- Select student --</option>
                   {studentOptions.map(s => (
                     <option key={s.user_id} value={s.user_id}>{s.name}</option>
