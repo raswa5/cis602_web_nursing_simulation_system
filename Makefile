@@ -1,4 +1,4 @@
-.PHONY: help setup up down logs ps infra clean uninstall lock admin check-styles backup backup-config ensure-backup update-data require-env
+.PHONY: help setup up up-frontend up-backend down logs ps infra clean uninstall lock admin check-styles backup backup-config ensure-backup update-data require-env
 
 SHELL := /bin/bash
 COMPOSE := docker compose
@@ -6,6 +6,8 @@ COMPOSE := docker compose
 help:
 	@echo "make setup   Create .env from .env.example with random secrets, then ask about backups"
 	@echo "make up      Build and start the full stack (http://localhost:3000)"
+	@echo "make up-frontend  Rebuild and restart only the frontend"
+	@echo "make up-backend   Rebuild and restart only the backend"
 	@echo "make down    Stop all containers (data is kept)"
 	@echo "make logs    Follow logs from all services"
 	@echo "make ps      Show container status"
@@ -44,6 +46,12 @@ require-env:
 up: require-env ensure-backup check-styles
 	$(COMPOSE) up -d --build
 	@echo "Frontend: http://localhost:3000  Backend: http://localhost:4000"
+
+up-frontend: require-env check-styles
+	$(COMPOSE) up -d --build frontend
+
+up-backend: require-env
+	$(COMPOSE) up -d --build backend
 
 backup: .env
 	$(COMPOSE) run --rm backup once
