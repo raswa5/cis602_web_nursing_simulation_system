@@ -9,7 +9,7 @@ import {
 import './RoomManagement.css';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
-import { Pencil, Trash } from './Icon';
+import { Pencil, Trash, Wrench } from './Icon';
 import { formatDate, formatTime } from '../utils/dateTime';
 
 const EQUIPMENT_TYPES = [
@@ -250,8 +250,8 @@ function EquipmentManagement() {
                   <td className="col-actions">
                     <div className="row-actions">
                       {row.kind === 'equipment' && (
-                        <button className="btn-secondary-small" onClick={() => openMaintenance(row.source)} aria-label={`Maintenance for ${row.name}`}>
-                          Maintenance
+                        <button className="icon-btn" onClick={() => openMaintenance(row.source)} title="Maintenance" aria-label={`Maintenance for ${row.name}`}>
+                          <Wrench />
                         </button>
                       )}
                       <button className="icon-btn icon-btn-edit" onClick={() => openItemModal(row)} title="Edit" aria-label={`Edit ${row.name}`}>

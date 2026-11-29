@@ -15,7 +15,7 @@ help:
 	@echo "make backup  Take a database backup now"
 	@echo "make backup-config  Change the backup folder, interval and retention"
 	@echo "make clean   DELETE all data and re-seed from database/*.sql"
-	@echo "make update-data  Run database/update.sql against the running database"
+	@echo "make update-data  Run database/update.sql against the running database (no restart)"
 	@echo "make uninstall  DELETE containers, data, images and .env (back to before make setup)"
 	@echo "make lock    Regenerate package-lock.json files (test environment only, never in production)"
 	@echo "make admin   Create an application admin account (prompts for details)"
@@ -94,7 +94,6 @@ update-data:
 	@test -f database/update.sql || { echo "database/update.sql not found."; exit 1; }
 	$(COMPOSE) exec -T app-db sh -c 'exec mysql -uroot -p"$$MYSQL_ROOT_PASSWORD" "$$MYSQL_DATABASE"' < database/update.sql
 	@echo "Applied database/update.sql."
-	$(COMPOSE) up -d --build
 
 uninstall:
 	@read -p "This deletes ALL containers, database and login data, images and .env. Type 'yes' to continue: " ans; \
