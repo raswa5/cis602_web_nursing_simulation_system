@@ -104,7 +104,7 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 | `make logs`  | Follow logs |
 | `make admin` | Create an admin account |
 | `make clean` | **Delete all data** and re-seed from `database/*.sql` |
-| `make update-data` | Run `database/update.sql` against the running database, without restarting containers. It only seeds data, so new tables must already exist (`create.sql` on a fresh volume). Write statements that are safe to repeat (`INSERT IGNORE`, or a `WHERE` that matches only rows still to change) |
+| `make update-data` | Run `database/update.sql` against the running database, without restarting containers. It only seeds data, so new tables must already exist (`create.sql` on a fresh volume). Write statements that are safe to repeat (`INSERT IGNORE`, or a `WHERE` that matches only rows still to change). The current file seeds equipment and past VR sessions (1 Sep to 15 Nov 2026, for semester 1 and 2 students); the VR seed is skipped if VR sessions already exist in that range |
 | `make uninstall` | **Delete everything**: containers, database and login data, built images, and `.env`. Backup files are kept. Returns to the state before `make setup` (source code is kept) |
 | `make backup` | Take a database backup now (MySQL and SuperTokens) |
 | `make backup-config` | Change the backup folder, interval and retention |
