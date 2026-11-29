@@ -26,21 +26,80 @@ const roomConflictMessage = (c) =>
   `${c.room_name} is already booked from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)} for "${c.session_name}". Choose another room or time.`;
 const instructorConflictMessage = (c) =>
   `${c.instructor_name} is already teaching "${c.session_name}" from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)}. Choose another instructor or time.`;
+const equipmentConflictMessage = (c) =>
+  `${c.equipment_name} is already booked from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)} for "${c.session_name}". Choose other equipment or a time.`;
+const maintenanceConflictMessage = (c) =>
+  `${c.equipment_name} is in maintenance${c.reason ? ` (${c.reason})` : ''} during this time. Choose other equipment or a time.`;
+const patientConflictMessage = (c) =>
+  `${c.sp_name} is already booked from ${fmtTime(c.start_time)} to ${fmtTime(c.end_time)} for "${c.session_name}". Choose another standardized patient or time.`;
 
-// Locks rooms (lowest id first), then the instructor. Run the conflict check after this, inside the transaction.
-async function lockBookingResources(tx, roomIds, userId) {
-  const ids = [...new Set(roomIds)].sort((a, b) => a - b);
-  if (ids.length > 0) {
-    await tx.query('SELECT room_id FROM rooms WHERE room_id IN (?) ORDER BY room_id FOR UPDATE', [ids]);
+const invalidResourceListResponse = { error: 'Invalid resource list', message: 'Equipment and standardized patients must be lists of ids.' };
+const resourceBookingForbidden = { error: 'Not allowed', message: 'Only faculty and admins can book equipment and standardized patients.' };
+
+// Returns the unique positive integer ids (empty when omitted), or null if the value is not a valid list.
+const parseIdList = (value) => {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) return null;
+  const ids = value.map(Number);
+  if (ids.some((id) => !Number.isInteger(id) || id <= 0)) return null;
+  return [...new Set(ids)];
+};
+
+const canBookResources = (user) => user.role === 'admin' || user.role === 'faculty';
+
+// Returns an error body if any equipment or patient is unknown or inactive, otherwise null.
+async function findInvalidResource(equipmentIds, spIds) {
+  if (equipmentIds.length > 0) {
+    const rows = await db.query('SELECT equipment_id FROM equipment WHERE equipment_id IN (?) AND is_active = TRUE', [equipmentIds]);
+    if (rows.length !== equipmentIds.length) {
+      return { error: 'Invalid equipment', message: 'Choose only active equipment.' };
+    }
   }
+  if (spIds.length > 0) {
+    const rows = await db.query('SELECT sp_id FROM standardized_patients WHERE sp_id IN (?) AND is_active = TRUE', [spIds]);
+    if (rows.length !== spIds.length) {
+      return { error: 'Invalid standardized patient', message: 'Choose only active standardized patients.' };
+    }
+  }
+  return null;
+}
+
+// Locks in a fixed order (rooms, equipment, patients, instructor) so concurrent bookings cannot deadlock.
+// Run the conflict check after this, inside the transaction.
+async function lockBookingResources(tx, { roomIds = [], equipmentIds = [], spIds = [], userId }) {
+  const lockRows = async (sql, ids) => {
+    const unique = [...new Set(ids)].sort((a, b) => a - b);
+    if (unique.length > 0) await tx.query(sql, [unique]);
+  };
+  await lockRows('SELECT room_id FROM rooms WHERE room_id IN (?) ORDER BY room_id FOR UPDATE', roomIds);
+  await lockRows('SELECT equipment_id FROM equipment WHERE equipment_id IN (?) ORDER BY equipment_id FOR UPDATE', equipmentIds);
+  await lockRows('SELECT sp_id FROM standardized_patients WHERE sp_id IN (?) ORDER BY sp_id FOR UPDATE', spIds);
   if (userId) {
     await tx.query('SELECT user_id FROM users WHERE user_id = ? FOR UPDATE', [userId]);
   }
 }
 
-// Returns a 409 response body if any room or the instructor is double-booked, otherwise null.
+// Equipment and standardized patients booked for one scheduled session.
+async function loadBookedResources(sessionDetailId) {
+  const equipment = await db.query(`
+    SELECT e.equipment_id, e.name, e.equipment_type
+    FROM session_detail_equipment sde
+    JOIN equipment e ON sde.equipment_id = e.equipment_id
+    WHERE sde.session_detail_id = ?
+    ORDER BY e.name`, [sessionDetailId]);
+  const standardized_patients = await db.query(`
+    SELECT sp.sp_id, sp.name
+    FROM session_detail_standardized_patients sdp
+    JOIN standardized_patients sp ON sdp.sp_id = sp.sp_id
+    WHERE sdp.session_detail_id = ?
+    ORDER BY sp.name`, [sessionDetailId]);
+  return { equipment: equipment || [], standardized_patients: standardized_patients || [] };
+}
+
+// Returns a 409 response body if any room, the instructor, equipment or a patient is double-booked
+// (or equipment is in maintenance), otherwise null.
 // excludeId skips the session being edited; non-cancelled sessions on the same date count as busy.
-async function findConflict({ query, rooms, userId, date, start, end, excludeId = 0 }) {
+async function findConflict({ query, rooms, userId, equipmentIds = [], spIds = [], date, start, end, excludeId = 0 }) {
   const overlap = `sd.session_date = ? AND sd.status != 'cancelled' AND sd.session_detail_id != ?
     AND sd.start_time < ? AND sd.end_time > ?`;
   const slot = [date, excludeId, end, start];
@@ -66,6 +125,38 @@ async function findConflict({ query, rooms, userId, date, start, end, excludeId 
       WHERE sd.user_id = ? AND ${overlap}
       LIMIT 1`, [userId, ...slot]);
     if (hit) return { error: 'Instructor conflict detected', message: instructorConflictMessage(hit), conflictingSession: hit };
+  }
+
+  for (const equipmentId of equipmentIds) {
+    const [hit] = await query(`
+      SELECT s.name AS session_name, sd.start_time, sd.end_time, e.name AS equipment_name
+      FROM session_detail_equipment sde
+      JOIN session_details sd ON sde.session_detail_id = sd.session_detail_id
+      JOIN sessions s ON sd.session_id = s.session_id
+      JOIN equipment e ON sde.equipment_id = e.equipment_id
+      WHERE sde.equipment_id = ? AND ${overlap}
+      LIMIT 1`, [equipmentId, ...slot]);
+    if (hit) return { error: 'Equipment conflict detected', message: equipmentConflictMessage(hit), conflictingSession: hit };
+
+    const [maintenance] = await query(`
+      SELECT e.name AS equipment_name, em.reason
+      FROM equipment_maintenance em
+      JOIN equipment e ON em.equipment_id = e.equipment_id
+      WHERE em.equipment_id = ? AND TIMESTAMP(?, ?) < em.end_at AND TIMESTAMP(?, ?) > em.start_at
+      LIMIT 1`, [equipmentId, date, start, date, end]);
+    if (maintenance) return { error: 'Equipment conflict detected', message: maintenanceConflictMessage(maintenance) };
+  }
+
+  for (const spId of spIds) {
+    const [hit] = await query(`
+      SELECT s.name AS session_name, sd.start_time, sd.end_time, sp.name AS sp_name
+      FROM session_detail_standardized_patients sdp
+      JOIN session_details sd ON sdp.session_detail_id = sd.session_detail_id
+      JOIN sessions s ON sd.session_id = s.session_id
+      JOIN standardized_patients sp ON sdp.sp_id = sp.sp_id
+      WHERE sdp.sp_id = ? AND ${overlap}
+      LIMIT 1`, [spId, ...slot]);
+    if (hit) return { error: 'Standardized patient conflict detected', message: patientConflictMessage(hit), conflictingSession: hit };
   }
 
   return null;
@@ -131,6 +222,7 @@ router.get('/', authenticateUser, async (req, res) => {
       `, [sd.session_detail_id]);
 
       sd.rooms = rooms || [];
+      Object.assign(sd, await loadBookedResources(sd.session_detail_id));
     }
 
     res.json(sessionDetails || []);
@@ -150,7 +242,9 @@ router.post('/', authenticateUser, async (req, res) => {
       max_students,
       status,
       instructor_id,
-      rooms // Array of {room_id, room_purpose}
+      rooms, // Array of {room_id, room_purpose}
+      equipment, // Optional array of equipment_id (faculty/admin only)
+      standardized_patients // Optional array of sp_id (faculty/admin only)
     } = req.body;
 
     const creator_user_id = req.user?.user_id;
@@ -167,6 +261,17 @@ router.post('/', authenticateUser, async (req, res) => {
       return res.status(400).json({ error: 'Each room must have room_id and room_purpose' });
     }
 
+    const equipmentIds = parseIdList(equipment);
+    const spIds = parseIdList(standardized_patients);
+    if (equipmentIds === null || spIds === null) {
+      return res.status(400).json(invalidResourceListResponse);
+    }
+    if ((equipmentIds.length || spIds.length) && !canBookResources(req.user)) {
+      return res.status(403).json(resourceBookingForbidden);
+    }
+    const invalidResource = await findInvalidResource(equipmentIds, spIds);
+    if (invalidResource) return res.status(400).json(invalidResource);
+
     // Defaults to the creator unless a faculty instructor is chosen.
     let session_user_id = creator_user_id;
     if (instructor_id) {
@@ -177,9 +282,12 @@ router.post('/', authenticateUser, async (req, res) => {
     const tx = await db.beginTransaction();
 
     try {
-      await lockBookingResources(tx, rooms.map((r) => r.room_id), session_user_id);
+      await lockBookingResources(tx, {
+        roomIds: rooms.map((r) => r.room_id), equipmentIds, spIds, userId: session_user_id
+      });
       const conflict = await findConflict({
-        query: tx.query, rooms, userId: session_user_id, date: session_date, start: start_time, end: end_time
+        query: tx.query, rooms, userId: session_user_id, equipmentIds, spIds,
+        date: session_date, start: start_time, end: end_time
       });
       if (conflict) {
         await tx.rollback();
@@ -200,6 +308,20 @@ router.post('/', authenticateUser, async (req, res) => {
         await tx.query(
           `INSERT INTO session_detail_rooms (session_detail_id, room_id, room_purpose) VALUES (?, ?, ?)`,
           [insertedId, room.room_id, room.room_purpose]
+        );
+      }
+
+      for (const equipmentId of equipmentIds) {
+        await tx.query(
+          'INSERT INTO session_detail_equipment (session_detail_id, equipment_id) VALUES (?, ?)',
+          [insertedId, equipmentId]
+        );
+      }
+
+      for (const spId of spIds) {
+        await tx.query(
+          'INSERT INTO session_detail_standardized_patients (session_detail_id, sp_id) VALUES (?, ?)',
+          [insertedId, spId]
         );
       }
 
@@ -248,6 +370,7 @@ router.post('/', authenticateUser, async (req, res) => {
       `, [insertedId]);
 
       createdDetail.rooms = createdRooms || [];
+      Object.assign(createdDetail, await loadBookedResources(insertedId));
 
       res.status(201).json(createdDetail);
     } catch (err) {
@@ -270,7 +393,9 @@ router.put('/:id', authenticateUser, async (req, res) => {
       max_students,
       status,
       instructor_id,
-      rooms // Optional: array of {room_id, room_purpose}
+      rooms, // Optional: array of {room_id, room_purpose}
+      equipment, // Optional: array of equipment_id (faculty/admin only)
+      standardized_patients // Optional: array of sp_id (faculty/admin only)
     } = req.body;
 
     const currentSession = await db.query('SELECT * FROM session_details WHERE session_detail_id = ?', [id]);
@@ -300,9 +425,21 @@ router.put('/:id', authenticateUser, async (req, res) => {
       if (!newUserId) return res.status(400).json(invalidInstructorResponse);
     }
 
+    const equipmentIds = parseIdList(equipment);
+    const spIds = parseIdList(standardized_patients);
+    if (equipmentIds === null || spIds === null) {
+      return res.status(400).json(invalidResourceListResponse);
+    }
+    if ((equipmentIds.length || spIds.length) && !canBookResources(req.user)) {
+      return res.status(403).json(resourceBookingForbidden);
+    }
+    const invalidResource = await findInvalidResource(equipmentIds, spIds);
+    if (invalidResource) return res.status(400).json(invalidResource);
+    const resourcesProvided = equipment !== undefined || standardized_patients !== undefined;
+
     // Moving a cancelled session back to an active status must not double-book it.
     const reactivating = current.status === 'cancelled' && newStatus !== 'cancelled';
-    const scheduleChanged = Boolean(session_date || start_time || end_time || rooms || instructor_id !== undefined);
+    const scheduleChanged = Boolean(session_date || start_time || end_time || rooms || instructor_id !== undefined || resourcesProvided);
     const needsConflictCheck = newStatus !== 'cancelled' && (scheduleChanged || reactivating);
 
     const tx = await db.beginTransaction();
@@ -313,9 +450,24 @@ router.put('/:id', authenticateUser, async (req, res) => {
           'SELECT room_id, room_purpose FROM session_detail_rooms WHERE session_detail_id = ?',
           [id]
         );
-        await lockBookingResources(tx, roomsToCheck.map((r) => r.room_id), newUserId);
+        const equipmentToCheck = equipment !== undefined ? equipmentIds : (await tx.query(
+          'SELECT equipment_id FROM session_detail_equipment WHERE session_detail_id = ?',
+          [id]
+        )).map((r) => r.equipment_id);
+        const spToCheck = standardized_patients !== undefined ? spIds : (await tx.query(
+          'SELECT sp_id FROM session_detail_standardized_patients WHERE session_detail_id = ?',
+          [id]
+        )).map((r) => r.sp_id);
+
+        await lockBookingResources(tx, {
+          roomIds: roomsToCheck.map((r) => r.room_id),
+          equipmentIds: equipmentToCheck,
+          spIds: spToCheck,
+          userId: newUserId
+        });
         const conflict = await findConflict({
           query: tx.query, rooms: roomsToCheck, userId: newUserId,
+          equipmentIds: equipmentToCheck, spIds: spToCheck,
           date: newDate, start: newStartTime, end: newEndTime, excludeId: id
         });
         if (conflict) {
@@ -350,6 +502,27 @@ router.put('/:id', authenticateUser, async (req, res) => {
           await tx.query(
             `INSERT INTO session_detail_rooms (session_detail_id, room_id, room_purpose) VALUES (?, ?, ?)`,
             [id, room.room_id, room.room_purpose]
+          );
+        }
+      }
+
+      // Replace equipment and patient bookings wholesale when their arrays are provided.
+      if (equipment !== undefined) {
+        await tx.query('DELETE FROM session_detail_equipment WHERE session_detail_id = ?', [id]);
+        for (const equipmentId of equipmentIds) {
+          await tx.query(
+            'INSERT INTO session_detail_equipment (session_detail_id, equipment_id) VALUES (?, ?)',
+            [id, equipmentId]
+          );
+        }
+      }
+
+      if (standardized_patients !== undefined) {
+        await tx.query('DELETE FROM session_detail_standardized_patients WHERE session_detail_id = ?', [id]);
+        for (const spId of spIds) {
+          await tx.query(
+            'INSERT INTO session_detail_standardized_patients (session_detail_id, sp_id) VALUES (?, ?)',
+            [id, spId]
           );
         }
       }
@@ -391,6 +564,7 @@ router.put('/:id', authenticateUser, async (req, res) => {
       `, [id]);
 
       updatedDetail.rooms = updatedRooms || [];
+      Object.assign(updatedDetail, await loadBookedResources(id));
 
       if (newStatus !== current.status) {
         console.log(`Session status updated: ${id} (${current.status} -> ${newStatus}) by ${req.user.user_id}`);

@@ -17,6 +17,7 @@ import SessionCalendar from './components/SessionCalendar';
 import SessionManagement from './components/SessionManagement';
 import UserManagement from './components/UserManagement';
 import RoomManagement from './components/RoomManagement';
+import EquipmentManagement from './components/EquipmentManagement';
 import StudentManagement from './components/StudentManagement';
 import LoadingSpinner from './components/LoadingSpinner';
 import SessionTemplatesPage from './pages/SessionTemplatesPage';
@@ -102,6 +103,7 @@ function App() {
           <Route path="/feedback" element={page(<FeedbackPage />, STAFF)} />
           <Route path="/manage-users" element={page(<UserManagement />, ADMIN)} />
           <Route path="/manage-rooms" element={page(<RoomManagement />, ADMIN)} />
+          <Route path="/manage-equipment" element={page(<EquipmentManagement />, ADMIN)} />
 
           <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
 

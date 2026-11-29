@@ -62,6 +62,20 @@ export const getRooms = (token) => get('/rooms', token);
 export const saveRoom = (room, token, roomId) => (roomId ? send('PUT', `/rooms/${roomId}`, room, token) : send('POST', '/rooms', room, token));
 export const deleteRoom = (roomId, token) => send('DELETE', `/rooms/${roomId}`, undefined, token);
 
+export const getEquipment = (token) => get('/equipment', token);
+export const saveEquipment = (item, token, equipmentId) =>
+  equipmentId ? send('PUT', `/equipment/${equipmentId}`, item, token) : send('POST', '/equipment', item, token);
+export const deleteEquipment = (equipmentId, token) => send('DELETE', `/equipment/${equipmentId}`, undefined, token);
+export const getEquipmentMaintenance = (equipmentId, token) => get(`/equipment/${equipmentId}/maintenance`, token);
+export const addEquipmentMaintenance = (equipmentId, window, token) => send('POST', `/equipment/${equipmentId}/maintenance`, window, token);
+export const deleteEquipmentMaintenance = (equipmentId, maintenanceId, token) =>
+  send('DELETE', `/equipment/${equipmentId}/maintenance/${maintenanceId}`, undefined, token);
+
+export const getStandardizedPatients = (token) => get('/standardized-patients', token);
+export const saveStandardizedPatient = (patient, token, spId) =>
+  spId ? send('PUT', `/standardized-patients/${spId}`, patient, token) : send('POST', '/standardized-patients', patient, token);
+export const deleteStandardizedPatient = (spId, token) => send('DELETE', `/standardized-patients/${spId}`, undefined, token);
+
 export const getSessionTemplates = (token) => get('/session-templates', token);
 export const createSessionTemplate = (template, token) => send('POST', '/session-templates', template, token);
 export const updateSessionTemplate = (id, template, token) => send('PUT', `/session-templates/${id}`, template, token);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getSessionDetails, deleteSessionDetail, getSessionDetailEnrollments, getSessionTemplates, createSessionDetail, updateSessionDetail, getRooms, getFaculty } from '../services/api';
+import { getSessionDetails, deleteSessionDetail, getSessionDetailEnrollments, getSessionTemplates, createSessionDetail, updateSessionDetail, getRooms, getFaculty, getEquipment, getStandardizedPatients } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
@@ -37,6 +37,10 @@ function SessionManagement() {
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [rooms, setRooms] = useState([]);
   const [faculty, setFaculty] = useState([]);
+  const [equipmentList, setEquipmentList] = useState([]);
+  const [patientList, setPatientList] = useState([]);
+  const [selectedEquipmentIds, setSelectedEquipmentIds] = useState([]);
+  const [selectedPatientIds, setSelectedPatientIds] = useState([]);
   const [formError, setFormError] = useState('');
   const [formLoading, setFormLoading] = useState(false);
 
@@ -91,6 +95,17 @@ function SessionManagement() {
     }
   }, [currentUser]);
 
+  const loadEquipmentAndPatients = useCallback(async () => {
+    try {
+      const token = await currentUser.getIdToken();
+      const [equipment, patients] = await Promise.all([getEquipment(token), getStandardizedPatients(token)]);
+      setEquipmentList(equipment.filter(e => e.is_active));
+      setPatientList(patients.filter(p => p.is_active));
+    } catch (err) {
+      console.error('Error loading equipment and patients:', err);
+    }
+  }, [currentUser]);
+
   useEffect(() => {
     loadSessions();
   }, [loadSessions]);
@@ -101,8 +116,9 @@ function SessionManagement() {
       loadRooms();
       // Only admins pick an instructor; faculty are always their own.
       if (userProfile?.role === 'admin') loadFaculty();
+      if (userProfile?.role !== 'student') loadEquipmentAndPatients();
     }
-  }, [showModal, loadSessionTemplates, loadRooms, loadFaculty, userProfile]);
+  }, [showModal, loadSessionTemplates, loadRooms, loadFaculty, loadEquipmentAndPatients, userProfile]);
 
   const matchesStatusFilter = (s) => statusFilter === 'all' || s.status === statusFilter;
 
@@ -166,6 +182,8 @@ function SessionManagement() {
     });
     setSelectedRooms({});
     setExtraRoomTypes([]);
+    setSelectedEquipmentIds([]);
+    setSelectedPatientIds([]);
     setSelectedTemplate(null);
     setShowModal(true);
   };
@@ -189,6 +207,8 @@ function SessionManagement() {
     });
     setSelectedRooms(roomsByPurpose);
     setExtraRoomTypes(Object.keys(roomsByPurpose));
+    setSelectedEquipmentIds((session.equipment || []).map(e => e.equipment_id));
+    setSelectedPatientIds((session.standardized_patients || []).map(p => p.sp_id));
     setShowModal(true);
   };
 
@@ -236,6 +256,10 @@ function SessionManagement() {
     if (!checked) {
       setSelectedRooms(({ [type]: _removed, ...rest }) => rest);
     }
+  };
+
+  const toggleId = (setIds, id, checked) => {
+    setIds(prev => (checked ? [...prev, id] : prev.filter(x => x !== id)));
   };
 
   const getRoomsByType = (type) => {
@@ -326,6 +350,10 @@ function SessionManagement() {
         instructor_id: formData.instructor_id || undefined,
         rooms: roomsArray
       };
+      if (userProfile?.role !== 'student') {
+        submissionData.equipment = selectedEquipmentIds;
+        submissionData.standardized_patients = selectedPatientIds;
+      }
 
       if (editingSession) {
         await updateSessionDetail(editingSession.session_detail_id, submissionData, token);
@@ -721,6 +749,44 @@ function SessionManagement() {
                     ))}
                   </div>
                 </div>
+
+                {userProfile?.role !== 'student' && (
+                  <>
+                    <div className="form-group">
+                      <label>Equipment</label>
+                      <div className="checkbox-list">
+                        {equipmentList.length === 0 && <span>No active equipment yet</span>}
+                        {equipmentList.map(item => (
+                          <label className="checkbox-option" key={item.equipment_id}>
+                            <input
+                              type="checkbox"
+                              checked={selectedEquipmentIds.includes(item.equipment_id)}
+                              onChange={(e) => toggleId(setSelectedEquipmentIds, item.equipment_id, e.target.checked)}
+                            />
+                            <span>{item.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <label>Standardized patients</label>
+                      <div className="checkbox-list">
+                        {patientList.length === 0 && <span>No active standardized patients yet</span>}
+                        {patientList.map(patient => (
+                          <label className="checkbox-option" key={patient.sp_id}>
+                            <input
+                              type="checkbox"
+                              checked={selectedPatientIds.includes(patient.sp_id)}
+                              onChange={(e) => toggleId(setSelectedPatientIds, patient.sp_id, e.target.checked)}
+                            />
+                            <span>{patient.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <div className="form-row">
                   {userProfile?.role === 'faculty' ? (
