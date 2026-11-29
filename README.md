@@ -104,7 +104,7 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 | `make logs`  | Follow logs |
 | `make admin` | Create an admin account |
 | `make clean` | **Delete all data** and re-seed from `database/*.sql` |
-| `make update-data` | Run `database/update.sql` against the running database, without restarting containers. Put any SQL you want applied there and run the target. The file is not tracked, so it runs in full each time: write statements that are safe to repeat (`IF NOT EXISTS`, `INSERT IGNORE`, or a `WHERE` that matches only rows still to change) |
+| `make update-data` | Run `database/update.sql` against the running database, without restarting containers. It only seeds data, so new tables must already exist (`create.sql` on a fresh volume). Write statements that are safe to repeat (`INSERT IGNORE`, or a `WHERE` that matches only rows still to change) |
 | `make uninstall` | **Delete everything**: containers, database and login data, built images, and `.env`. Backup files are kept. Returns to the state before `make setup` (source code is kept) |
 | `make backup` | Take a database backup now (MySQL and SuperTokens) |
 | `make backup-config` | Change the backup folder, interval and retention |
@@ -165,6 +165,6 @@ change the version, test, commit, deploy.
 | Backend logs `Waiting for MySQL` | Normal on first start while seed data loads |
 | Port already in use | Something else is on 3000, 3307, 3567 or 4000; stop it |
 | Frontend calls an old API URL | `API_DOMAIN` is baked in at build time; run `make up` again |
-| Changed `database/*.sql` but nothing changed | `create.sql` and `insert.sql` run only on an empty volume (`make clean`). To change existing data, put the SQL in `database/update.sql` and run `make update-data` |
+| Changed `database/*.sql` but nothing changed | `create.sql` and `insert.sql` run only on an empty volume (`make clean`). To change existing data, put the SQL in `database/update.sql` and run `make update-data`. New tables or columns need their own `CREATE TABLE` or `ALTER TABLE` run first |
 
 Email is optional: without `EMAIL_USER`/`EMAIL_PASS`, emails are skipped and logged.
