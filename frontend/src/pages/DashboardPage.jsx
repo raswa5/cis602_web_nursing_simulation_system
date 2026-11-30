@@ -202,7 +202,6 @@ function DashboardPage() {
       setAttendanceRecords(enrollments.map(e => ({
         enrollment_id: e.enrollment_id,
         student_name: e.student_name,
-        student_email: e.student_email,
         attendance: 'present'
       })));
       
@@ -517,10 +516,10 @@ function DashboardPage() {
 
               <div className="attendance-add" style={{ marginBottom: '15px', display: 'flex', gap: '10px', alignItems: 'center' }}>
                 <label htmlFor="add-student-select">Add attendee:</label>
-                <select id="add-student-select" className="student-select" style={{ flex: 1, padding: '8px' }}>
+                <select id="add-student-select" className="student-select" style={{ flex: 1, padding: '8px 36px 8px 8px' }}>
                   <option value="">-- Select student --</option>
                   {studentOptions.map(s => (
-                    <option key={s.user_id} value={s.user_id}>{s.name} ({s.email})</option>
+                    <option key={s.user_id} value={s.user_id}>{s.name}</option>
                   ))}
                 </select>
                 <button
@@ -537,7 +536,7 @@ function DashboardPage() {
                     }
                     const student = studentOptions.find(s => s.user_id === userId);
                     if (!student) return;
-                    setAttendanceRecords(prev => [...prev, { user_id: student.user_id, student_name: student.name, student_email: student.email, attendance: 'present' }]);
+                    setAttendanceRecords(prev => [...prev, { user_id: student.user_id, student_name: student.name, attendance: 'present' }]);
                     sel.value = '';
                   }}
                 >
@@ -550,7 +549,6 @@ function DashboardPage() {
                   <thead>
                     <tr>
                       <th>Student Name</th>
-                      <th>Email</th>
                       <th>Attendance</th>
                       <th></th>
                     </tr>
@@ -562,7 +560,6 @@ function DashboardPage() {
                       return (
                         <tr key={key}>
                           <td>{record.student_name}</td>
-                          <td>{record.student_email}</td>
                           <td>
                             <div className="attendance-options">
                               <label className="attendance-radio">

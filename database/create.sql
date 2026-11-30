@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
     department VARCHAR(100) DEFAULT 'Nursing',
     -- Program semester for students (1-4); NULL for faculty and admins.
     semester TINYINT UNSIGNED NULL CHECK (semester BETWEEN 1 AND 4),
+    -- Section within the semester (1-8); NULL for faculty and admins.
+    section TINYINT UNSIGNED NULL CHECK (section BETWEEN 1 AND 8),
     must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
     temp_password_expires_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -90,6 +92,58 @@ CREATE TABLE IF NOT EXISTS session_feedback (
     submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     viewed_at TIMESTAMP NULL,
     FOREIGN KEY (enrollment_id) REFERENCES session_enrollments(enrollment_id) ON DELETE CASCADE
+);
+
+-- Bookable equipment; each row is one physical item (e.g. "Manikin HAL-1").
+CREATE TABLE IF NOT EXISTS equipment (
+    equipment_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    equipment_type ENUM('manikin', 'task_trainer', 'screen_simulator', 'patient_monitor_ehr', 'medical_emergency', 'other') NOT NULL DEFAULT 'other',
+    location VARCHAR(100) DEFAULT NULL,
+    notes VARCHAR(500) DEFAULT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- Blocks an equipment item from being booked (repairs, calibration); times are server local.
+CREATE TABLE IF NOT EXISTS equipment_maintenance (
+    maintenance_id INT AUTO_INCREMENT PRIMARY KEY,
+    equipment_id INT NOT NULL,
+    start_at DATETIME NOT NULL,
+    end_at DATETIME NOT NULL,
+    reason VARCHAR(200) DEFAULT NULL,
+    FOREIGN KEY (equipment_id) REFERENCES equipment(equipment_id) ON DELETE CASCADE,
+    KEY idx_equipment_maintenance_equipment (equipment_id),
+    CHECK (end_at > start_at)
+);
+
+-- Standardized patients are people without accounts; admins manage them and they never sign in.
+CREATE TABLE IF NOT EXISTS standardized_patients (
+    sp_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    notes VARCHAR(500) DEFAULT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- Equipment booked for a scheduled session (optional per session).
+CREATE TABLE IF NOT EXISTS session_detail_equipment (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    session_detail_id INT NOT NULL,
+    equipment_id INT NOT NULL,
+    FOREIGN KEY (session_detail_id) REFERENCES session_details(session_detail_id) ON DELETE CASCADE,
+    FOREIGN KEY (equipment_id) REFERENCES equipment(equipment_id) ON DELETE RESTRICT,
+    UNIQUE KEY unique_session_equipment (session_detail_id, equipment_id),
+    KEY idx_session_detail_equipment_item (equipment_id)
+);
+
+-- Standardized patients booked for a scheduled session (optional per session).
+CREATE TABLE IF NOT EXISTS session_detail_standardized_patients (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    session_detail_id INT NOT NULL,
+    sp_id INT NOT NULL,
+    FOREIGN KEY (session_detail_id) REFERENCES session_details(session_detail_id) ON DELETE CASCADE,
+    FOREIGN KEY (sp_id) REFERENCES standardized_patients(sp_id) ON DELETE RESTRICT,
+    UNIQUE KEY unique_session_patient (session_detail_id, sp_id),
+    KEY idx_session_detail_patient (sp_id)
 );
 
 -- Indexes for the calendar, per-instructor and status filters.

@@ -145,8 +145,10 @@ function SessionTemplatesPage() {
 
   const categories = [...new Set(templates.map(t => t.category))].sort();
   const getCategoryCount = (category) => templates.filter(t => matchesAudience(t) && t.category === category).length;
-  const studentSchedulableCount = templates.filter(t => t.student_schedulable).length;
-  const facultySchedulableCount = templates.filter(t => t.faculty_schedulable).length;
+  const inSelectedCategory = (t) => filterCategory === 'all' || t.category === filterCategory;
+  const allCount = templates.filter(inSelectedCategory).length;
+  const studentSchedulableCount = templates.filter(t => t.student_schedulable && inSelectedCategory(t)).length;
+  const facultySchedulableCount = templates.filter(t => t.faculty_schedulable && inSelectedCategory(t)).length;
 
   if (loading) {
     return <div className="page-container"><LoadingSpinner message="Loading templates..." /></div>;
@@ -178,7 +180,7 @@ function SessionTemplatesPage() {
                   className={`filter-btn ${audience === 'all' ? 'active' : ''}`}
                   onClick={() => setAudience('all')}
                 >
-                  All ({templates.length})
+                  All ({allCount})
                 </button>
                 <button
                   className={`filter-btn ${audience === 'student' ? 'active' : ''}`}

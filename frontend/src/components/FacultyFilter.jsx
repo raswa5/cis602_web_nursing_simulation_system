@@ -8,7 +8,7 @@ function FacultyFilter({ faculty, value, onChange }) {
       <select value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="all">All instructors</option>
         {faculty.map((f) => (
-          <option key={f.user_id} value={f.name}>{f.name}</option>
+          <option key={f.user_id} value={f.user_id}>{f.name}</option>
         ))}
       </select>
     </label>

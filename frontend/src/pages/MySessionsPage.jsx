@@ -184,7 +184,7 @@ function MySessionsPage() {
   const filterByFaculty = (list) =>
     userProfile?.role !== 'admin' || facultyFilter === 'all'
       ? list
-      : list.filter(session => session.instructor_name === facultyFilter);
+      : list.filter(session => session.instructor_id === facultyFilter);
 
   if (loading) {
     return (

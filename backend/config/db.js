@@ -46,14 +46,17 @@ db.beginTransaction = async () => {
 
 const REQUIRED_TABLES = [
   'users', 'rooms', 'sessions', 'session_details',
-  'session_detail_rooms', 'session_enrollments', 'session_feedback'
+  'session_detail_rooms', 'session_enrollments', 'session_feedback',
+  'equipment', 'equipment_maintenance', 'standardized_patients',
+  'session_detail_equipment', 'session_detail_standardized_patients'
 ];
 
 // create.sql only runs on an empty volume, so columns added later are applied here.
 const COLUMN_MIGRATIONS = [
   ['users', 'must_change_password', 'BOOLEAN NOT NULL DEFAULT FALSE'],
   ['users', 'temp_password_expires_at', 'TIMESTAMP NULL'],
-  ['users', 'semester', 'TINYINT UNSIGNED NULL CHECK (semester BETWEEN 1 AND 4) AFTER department']
+  ['users', 'semester', 'TINYINT UNSIGNED NULL CHECK (semester BETWEEN 1 AND 4) AFTER department'],
+  ['users', 'section', 'TINYINT UNSIGNED NULL CHECK (section BETWEEN 1 AND 8) AFTER semester']
 ];
 
 // MySQL can take a while to run init scripts on first boot, so retry before giving up.

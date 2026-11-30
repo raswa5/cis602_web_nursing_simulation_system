@@ -5,6 +5,26 @@ const router = express.Router();
 const db = require('../config/db');
 const { authenticateUser } = require('../middleware/auth');
 
+const STRING_FIELDS = ['name', 'description', 'category', 'color', 'required_room_types'];
+const NUMBER_FIELDS = ['typical_duration', 'recommended_max_students'];
+
+const findTypeError = (body) => {
+  for (const field of STRING_FIELDS) {
+    if (body[field] !== undefined && body[field] !== null && typeof body[field] !== 'string') {
+      return `${field} must be text`;
+    }
+  }
+  for (const field of NUMBER_FIELDS) {
+    if (body[field] !== undefined && body[field] !== null && !Number.isInteger(body[field])) {
+      return `${field} must be a whole number`;
+    }
+  }
+  if (body.student_schedulable !== undefined && typeof body.student_schedulable !== 'boolean') {
+    return 'student_schedulable must be true or false';
+  }
+  return null;
+};
+
 // Students only see templates with student_schedulable = TRUE.
 router.get('/', authenticateUser, async (req, res) => {
   try {
@@ -63,6 +83,10 @@ router.post('/', authenticateUser, async (req, res) => {
     if (!name) {
       return res.status(400).json({ error: 'Session name is required' });
     }
+    const typeError = findTypeError(req.body);
+    if (typeError) {
+      return res.status(400).json({ error: 'Invalid template', message: typeError });
+    }
 
     const result = await db.query(
       `
@@ -114,6 +138,11 @@ router.put('/:id', authenticateUser, async (req, res) => {
       student_schedulable,
       required_room_types
     } = req.body;
+
+    const typeError = findTypeError(req.body);
+    if (typeError) {
+      return res.status(400).json({ error: 'Invalid template', message: typeError });
+    }
 
     const updates = [];
     const values = [];

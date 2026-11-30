@@ -103,8 +103,35 @@ In **Manage Users**, click **Upload Users (JSON)** (use **Download template** fo
 | `make ps`    | Container status and health |
 | `make logs`  | Follow logs |
 | `make admin` | Create an admin account |
-| `make reset` | **Delete all data** and re-seed from `database/*.sql` |
+| `make clean` | **Delete all data** and re-seed from `database/*.sql` |
+| `make update-data` | Run `database/update.sql` against the running database, without restarting containers. It only seeds data, so new tables must already exist (`create.sql` on a fresh volume). Write statements that are safe to repeat (`INSERT IGNORE`, or a `WHERE` that matches only rows still to change). The current file seeds equipment and past VR sessions (1 Sep to 15 Nov 2026, owned by semester 1 and 2 students); the VR seed first removes any faculty-owned VR sessions in that range from earlier runs, and is skipped if student-owned ones already exist |
+| `make uninstall` | **Delete everything**: containers, database and login data, built images, and `.env`. Backup files are kept. Returns to the state before `make setup` (source code is kept) |
+| `make backup` | Take a database backup now (MySQL and SuperTokens) |
+| `make backup-config` | Change the backup folder, interval and retention |
 | `make lock`  | Regenerate lockfiles (test environment only, see below) |
+
+## Backups
+
+`make setup` asks where backups should be saved (default `~/backups`, for example `/home/app/backups` on the VM, outside the repo), how often to make them (default every 24 hours) and how long to keep them (default 14 days). A single `backup` container runs `backup/backup.py`, which dumps both databases:
+
+- the application database (`app-db/` in the backup folder), which holds names, emails, enrollments, attendance and feedback, but no passwords
+- the sign-in database (`supertokens/`), which holds password hashes and login sessions
+
+The `.env` file is not backed up. Keep a copy of your `.env` somewhere safe yourself, because a restore needs the same secrets (`DB_PASSWORD`, `SUPERTOKENS_API_KEY`) and `make uninstall` deletes `.env`. Change any setting later with `make backup-config`; it applies after `make up`.
+
+Both backups contain personal data, and the sign-in backup also has password hashes. Store the folder on an encrypted, access-controlled disk. The backup containers run as the user who ran `make setup` (`BACKUP_UID` and `BACKUP_GID` in `.env`), so you can read the files without `sudo`. Backups made before this change are owned by root; fix them once with `sudo chown -R "$USER" "<backup folder>"`.
+
+To restore (this overwrites the current data). Replace `<backup folder>` with your folder from `.env` (`BACKUP_DIR`):
+
+```sh
+# Application database
+gunzip -c "<backup folder>/app-db/<file>.sql.gz" | docker compose exec -T app-db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"'
+
+# Sign-in database (restore into the existing supertokens database)
+gunzip -c "<backup folder>/supertokens/<file>.sql.gz" | docker compose exec -T supertokens-db sh -c 'psql -U supertokens -d supertokens'
+```
+
+Restore both, then run `make up`.
 
 ## Updating dependencies
 
@@ -125,8 +152,8 @@ change the version, test, commit, deploy.
 1. In `.env`: set `API_DOMAIN`, `WEBSITE_DOMAIN` and `CLIENT_ORIGIN` to the public HTTPS URLs.
 2. Put a reverse proxy with TLS (nginx, Caddy, or university IT's load balancer) in front of ports 3000 and 4000.
 3. Create the first admin with `make admin`.
-4. Back up the Docker volumes `cis602_web_nursing_simulation_system_mysql-data` and `cis602_web_nursing_simulation_system_supertokens-data`.
-5. Never run `make lock` or `make reset` in production.
+4. Keep the backup folder on a separate, encrypted disk or copy it off-site regularly. `make backup` takes a backup on demand. Also back up the Docker volumes `cis602_web_nursing_simulation_system_mysql-data` and `cis602_web_nursing_simulation_system_supertokens-data` if IT has a volume-level backup.
+5. Never run `make lock` or `make clean` in production.
 
 ## Troubleshooting
 
@@ -138,6 +165,6 @@ change the version, test, commit, deploy.
 | Backend logs `Waiting for MySQL` | Normal on first start while seed data loads |
 | Port already in use | Something else is on 3000, 3307, 3567 or 4000; stop it |
 | Frontend calls an old API URL | `API_DOMAIN` is baked in at build time; run `make up` again |
-| Changed `database/*.sql` but nothing changed | SQL runs only on an empty volume; `make reset` |
+| Changed `database/*.sql` but nothing changed | `create.sql` and `insert.sql` run only on an empty volume (`make clean`). To change existing data, put the SQL in `database/update.sql` and run `make update-data`. New tables or columns need their own `CREATE TABLE` or `ALTER TABLE` run first |
 
 Email is optional: without `EMAIL_USER`/`EMAIL_PASS`, emails are skipped and logged.

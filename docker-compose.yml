@@ -8,6 +8,7 @@ x-logging: &logging
 
 services:
   app-db:
+    container_name: nursing-app-db
     image: mysql:8.0.36
     restart: unless-stopped
     logging: *logging
@@ -31,6 +32,7 @@ services:
       retries: 30
 
   supertokens-db:
+    container_name: nursing-supertokens-db
     image: postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
     restart: unless-stopped
     logging: *logging
@@ -46,6 +48,7 @@ services:
       retries: 20
 
   supertokens:
+    container_name: nursing-supertokens
     # Core 11.3 is the first release supporting CDI 5.4, required by supertokens-node 24.x.
     image: registry.supertokens.io/supertokens/supertokens-postgresql:11.3
     restart: unless-stopped
@@ -67,14 +70,31 @@ services:
       retries: 20
 
   backend:
+    container_name: nursing-backend
     build: ./backend
     restart: unless-stopped
     logging: *logging
-    env_file: .env
     environment:
+      NODE_ENV: production
+      PORT: ${PORT:-4000}
+      APP_NAME: ${APP_NAME:-Nursing Simulation System}
       DB_HOST: app-db
       DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-CIS602NURSSIM}
+      DB_USER: ${DB_USER:-nursing_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       SUPERTOKENS_CONNECTION_URI: http://supertokens:3567
+      SUPERTOKENS_API_KEY: ${SUPERTOKENS_API_KEY:?Set SUPERTOKENS_API_KEY in .env}
+      API_DOMAIN: ${API_DOMAIN:-http://localhost:4000}
+      WEBSITE_DOMAIN: ${WEBSITE_DOMAIN:-http://localhost:3000}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:3000}
+      TEMP_PASSWORD_DAYS: ${TEMP_PASSWORD_DAYS:-7}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-}
+      EMAIL_SECURE: ${EMAIL_SECURE:-}
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASS: ${EMAIL_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
       TZ: ${TZ:-America/Chicago}
       # Set ALLOWED_EMAIL_DOMAINS= (empty) in .env to allow any domain.
       ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS-cis602.edu}
@@ -91,6 +111,7 @@ services:
       start_period: 60s
 
   frontend:
+    container_name: nursing-frontend
     build:
       context: ./frontend
       args:
@@ -99,6 +120,28 @@ services:
     logging: *logging
     ports:
       - "127.0.0.1:3000:80"
+
+  # Scheduled database dumps; see backup/backup.py.
+  backup:
+    container_name: nursing-backup
+    build: ./backup
+    restart: unless-stopped
+    logging: *logging
+    user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
+    environment:
+      MYSQL_PWD: ${DB_ROOT_PASSWORD}
+      PGPASSWORD: ${SUPERTOKENS_DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-CIS602NURSSIM}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      TZ: ${TZ:-America/Chicago}
+    volumes:
+      - ${BACKUP_DIR:-${HOME}/backups}:/backups
+    depends_on:
+      app-db:
+        condition: service_healthy
+      supertokens-db:
+        condition: service_healthy
 
 volumes:
   mysql-data:

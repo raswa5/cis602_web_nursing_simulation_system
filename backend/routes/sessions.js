@@ -41,7 +41,6 @@ router.get('/calendar', authenticateUser, async (req, res) => {
     sql += ' ORDER BY sd.session_date ASC, sd.start_time ASC';
 
     const rows = await db.query(sql, params);
-    console.log(`User ${req.user.user_id} viewed calendar`);
     res.json(rows || []);
   } catch (error) {
     console.error('Calendar fetch error:', error);
@@ -121,6 +120,7 @@ router.get('/my-teaching-sessions', authenticateUser, async (req, res) => {
         sd.max_students,
         sd.status,
         sd.user_id,
+        sd.user_id AS instructor_id,
         u.name AS instructor_name,
         u.role AS instructor_role,
         COUNT(DISTINCT e.enrollment_id) as enrolled_count,

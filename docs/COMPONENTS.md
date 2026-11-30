@@ -136,6 +136,6 @@ All ports are bound to `127.0.0.1` on the server. `TZ` (default `America/Chicago
 
 | File | Role |
 |---|---|
-| `Makefile` | `setup`, `up`, `down`, `logs`, `ps`, `infra`, `reset`, `lock`, `admin`, `check-styles` (details in the README). |
+| `Makefile` | `setup`, `up`, `down`, `logs`, `ps`, `infra`, `clean`, `lock`, `admin`, `check-styles` (details in the README). |
 | `frontend/scripts/check-styles.pl` | Run by `make up` and `make check-styles`: fails on unbalanced CSS braces or a class defined in more than one stylesheet. |
 | `.env.example` | Template for `.env`: database and SuperTokens secrets, URLs, `TZ`, `ALLOWED_EMAIL_DOMAINS`, email settings. |

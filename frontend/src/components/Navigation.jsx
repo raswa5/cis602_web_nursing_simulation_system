@@ -108,6 +108,12 @@ function Navigation() {
             </Link>
           )}
 
+          {isAdmin && (
+            <Link to="/manage-equipment" className={`nav-link ${isActive('/manage-equipment')}`}>
+              Equipment
+            </Link>
+          )}
+
         </div>
 
         <div className="nav-user" ref={menuRef}>

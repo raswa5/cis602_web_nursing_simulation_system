@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getSessionDetails, deleteSessionDetail, getSessionDetailEnrollments, getSessionTemplates, createSessionDetail, updateSessionDetail, getRooms, getFaculty } from '../services/api';
+import { getSessionDetails, deleteSessionDetail, getSessionDetailEnrollments, getSessionTemplates, createSessionDetail, updateSessionDetail, getRooms, getFaculty, getEquipment, getStandardizedPatients } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from './LoadingSpinner';
 import LoadError from './LoadError';
@@ -27,7 +27,7 @@ function SessionManagement() {
     session_date: '',
     start_time: '',
     end_time: '',
-    instructor_name: '',
+    instructor_id: '',
     max_students: 12,
     status: 'scheduled'
   });
@@ -37,6 +37,10 @@ function SessionManagement() {
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [rooms, setRooms] = useState([]);
   const [faculty, setFaculty] = useState([]);
+  const [equipmentList, setEquipmentList] = useState([]);
+  const [patientList, setPatientList] = useState([]);
+  const [selectedEquipmentIds, setSelectedEquipmentIds] = useState([]);
+  const [selectedPatientIds, setSelectedPatientIds] = useState([]);
   const [formError, setFormError] = useState('');
   const [formLoading, setFormLoading] = useState(false);
 
@@ -91,6 +95,17 @@ function SessionManagement() {
     }
   }, [currentUser]);
 
+  const loadEquipmentAndPatients = useCallback(async () => {
+    try {
+      const token = await currentUser.getIdToken();
+      const [equipment, patients] = await Promise.all([getEquipment(token), getStandardizedPatients(token)]);
+      setEquipmentList(equipment.filter(e => e.is_active));
+      setPatientList(patients.filter(p => p.is_active));
+    } catch (err) {
+      console.error('Error loading equipment and patients:', err);
+    }
+  }, [currentUser]);
+
   useEffect(() => {
     loadSessions();
   }, [loadSessions]);
@@ -101,25 +116,32 @@ function SessionManagement() {
       loadRooms();
       // Only admins pick an instructor; faculty are always their own.
       if (userProfile?.role === 'admin') loadFaculty();
+      if (userProfile?.role !== 'student') loadEquipmentAndPatients();
     }
-  }, [showModal, loadSessionTemplates, loadRooms, loadFaculty, userProfile]);
+  }, [showModal, loadSessionTemplates, loadRooms, loadFaculty, loadEquipmentAndPatients, userProfile]);
+
+  const matchesStatusFilter = (s) => statusFilter === 'all' || s.status === statusFilter;
+
+  const getAllSessionsCount = () => {
+    return sessions.filter(matchesStatusFilter).length;
+  };
 
   const getMySessionsCount = () => {
-    return sessions.filter(s => s.instructor_name === userProfile.name).length;
+    return sessions.filter(s => s.user_id === userProfile.user_id && matchesStatusFilter(s)).length;
   };
 
   const getStudentSessionsCount = () => {
-    return sessions.filter(s => s.instructor_role === 'student').length;
+    return sessions.filter(s => s.instructor_role === 'student' && matchesStatusFilter(s)).length;
   };
 
   const getFacultySessionsCount = () => {
-    return sessions.filter(s => s.instructor_role === 'faculty').length;
+    return sessions.filter(s => s.instructor_role === 'faculty' && matchesStatusFilter(s)).length;
   };
 
   const getStatusCount = (status) => {
     let filteredSessions = sessions;
     if (userProfile?.role === 'faculty' && ownershipFilter === 'my-sessions') {
-      filteredSessions = filteredSessions.filter(s => s.instructor_name === userProfile.name);
+      filteredSessions = filteredSessions.filter(s => s.user_id === userProfile.user_id);
     } else if (ownershipFilter === 'student-sessions') {
       filteredSessions = filteredSessions.filter(s => s.instructor_role === 'student');
     } else if (ownershipFilter === 'faculty-sessions') {
@@ -134,7 +156,7 @@ function SessionManagement() {
   const getFilteredSessions = () => {
     let filtered = sessions;
     if (userProfile?.role === 'faculty' && ownershipFilter === 'my-sessions') {
-      filtered = filtered.filter(session => session.instructor_name === userProfile.name);
+      filtered = filtered.filter(session => session.user_id === userProfile.user_id);
     } else if (ownershipFilter === 'student-sessions') {
       filtered = filtered.filter(session => session.instructor_role === 'student');
     } else if (ownershipFilter === 'faculty-sessions') {
@@ -149,18 +171,19 @@ function SessionManagement() {
   const handleCreateNew = () => {
     setEditingSession(null);
     setFormError('');
-    const currentInstructor = userProfile?.role === 'faculty' ? userProfile.name : '';
     setFormData({
       session_id: '',
       session_date: '',
       start_time: '',
       end_time: '',
-      instructor_name: currentInstructor,
+      instructor_id: '',
       max_students: 12,
       status: 'scheduled'
     });
     setSelectedRooms({});
     setExtraRoomTypes([]);
+    setSelectedEquipmentIds([]);
+    setSelectedPatientIds([]);
     setSelectedTemplate(null);
     setShowModal(true);
   };
@@ -173,7 +196,7 @@ function SessionManagement() {
       session_date: session.session_date?.split('T')[0] || '',
       start_time: session.start_time || '',
       end_time: session.end_time || '',
-      instructor_name: session.instructor_name || '',
+      instructor_id: session.instructor_role === 'faculty' ? session.user_id : '',
       max_students: session.max_students || 12,
       status: session.status || 'scheduled'
     });
@@ -184,6 +207,8 @@ function SessionManagement() {
     });
     setSelectedRooms(roomsByPurpose);
     setExtraRoomTypes(Object.keys(roomsByPurpose));
+    setSelectedEquipmentIds((session.equipment || []).map(e => e.equipment_id));
+    setSelectedPatientIds((session.standardized_patients || []).map(p => p.sp_id));
     setShowModal(true);
   };
 
@@ -231,6 +256,10 @@ function SessionManagement() {
     if (!checked) {
       setSelectedRooms(({ [type]: _removed, ...rest }) => rest);
     }
+  };
+
+  const toggleId = (setIds, id, checked) => {
+    setIds(prev => (checked ? [...prev, id] : prev.filter(x => x !== id)));
   };
 
   const getRoomsByType = (type) => {
@@ -318,8 +347,13 @@ function SessionManagement() {
       const submissionData = {
         ...formData,
         session_id: parseInt(formData.session_id),
+        instructor_id: formData.instructor_id || undefined,
         rooms: roomsArray
       };
+      if (userProfile?.role !== 'student') {
+        submissionData.equipment = selectedEquipmentIds;
+        submissionData.standardized_patients = selectedPatientIds;
+      }
 
       if (editingSession) {
         await updateSessionDetail(editingSession.session_detail_id, submissionData, token);
@@ -428,7 +462,7 @@ function SessionManagement() {
                   className={`filter-btn ${ownershipFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setOwnershipFilter('all')}
                 >
-                  All Sessions ({getStatusCount('all')})
+                  All Sessions ({getAllSessionsCount()})
                 </button>
                 {userProfile?.role === 'faculty' && (
                   <>
@@ -536,8 +570,8 @@ function SessionManagement() {
                         <td className="col-actions">
                           <div className="row-actions">
                             {(userProfile?.role === 'admin' ||
-                              (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
-                              (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (
+                              (userProfile?.role === 'faculty' && session.user_id === userProfile.user_id) ||
+                              (userProfile?.role === 'student' && session.user_id === userProfile.user_id)) && (
                               <button
                                 className="icon-btn"
                                 onClick={() => handleViewEnrollments(session)}
@@ -549,8 +583,8 @@ function SessionManagement() {
                               </button>
                             )}
                             {(userProfile?.role === 'admin' ||
-                              (userProfile?.role === 'faculty' && session.instructor_name === userProfile.name) ||
-                              (userProfile?.role === 'student' && session.instructor_name === userProfile.name)) && (
+                              (userProfile?.role === 'faculty' && session.user_id === userProfile.user_id) ||
+                              (userProfile?.role === 'student' && session.user_id === userProfile.user_id)) && (
                               <button
                                 className="icon-btn icon-btn-edit"
                                 onClick={() => handleEdit(session)}
@@ -562,7 +596,7 @@ function SessionManagement() {
                             )}
                             {(userProfile?.role === 'faculty' ||
                               userProfile?.role === 'student') &&
-                              session.instructor_name === userProfile.name &&
+                              session.user_id === userProfile.user_id &&
                               (session.status === 'scheduled' || session.status === 'in-progress') && (
                               <button
                                 className="icon-btn icon-btn-warning"
@@ -612,8 +646,6 @@ function SessionManagement() {
               </div>
 
               <form onSubmit={handleFormSubmit} className="modal-body">
-                {formError && <div className="error-message">{formError}</div>}
-
                 <div className="form-group">
                   <label htmlFor="session_id">Session Template *</label>
                   <select
@@ -716,31 +748,69 @@ function SessionManagement() {
                   </div>
                 </div>
 
+                {userProfile?.role !== 'student' && (
+                  <>
+                    <div className="form-group">
+                      <label>Equipment</label>
+                      <div className="checkbox-list">
+                        {equipmentList.length === 0 && <span>No active equipment yet</span>}
+                        {equipmentList.map(item => (
+                          <label className="checkbox-option" key={item.equipment_id}>
+                            <input
+                              type="checkbox"
+                              checked={selectedEquipmentIds.includes(item.equipment_id)}
+                              onChange={(e) => toggleId(setSelectedEquipmentIds, item.equipment_id, e.target.checked)}
+                            />
+                            <span>{item.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <label>Standardized patients</label>
+                      <div className="checkbox-list">
+                        {patientList.length === 0 && <span>No active standardized patients yet</span>}
+                        {patientList.map(patient => (
+                          <label className="checkbox-option" key={patient.sp_id}>
+                            <input
+                              type="checkbox"
+                              checked={selectedPatientIds.includes(patient.sp_id)}
+                              onChange={(e) => toggleId(setSelectedPatientIds, patient.sp_id, e.target.checked)}
+                            />
+                            <span>{patient.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+
                 <div className="form-row">
                   {userProfile?.role === 'faculty' ? (
                     <div className="form-group">
-                      <label htmlFor="instructor_name">Instructor</label>
+                      <label htmlFor="instructor_id">Instructor</label>
                       <input
                         type="text"
-                        id="instructor_name"
-                        name="instructor_name"
-                        value={formData.instructor_name}
+                        id="instructor_id"
+                        name="instructor_id"
+                        value={userProfile?.name || ''}
                         readOnly
                         title="You are automatically assigned as the instructor"
                       />
                     </div>
                   ) : (
                     <div className="form-group">
-                      <label htmlFor="instructor_name">Instructor/Faculty</label>
+                      <label htmlFor="instructor_id">Instructor/Faculty</label>
                       <select
-                        id="instructor_name"
-                        name="instructor_name"
-                        value={formData.instructor_name}
+                        id="instructor_id"
+                        name="instructor_id"
+                        value={formData.instructor_id}
                         onChange={handleFormChange}
                       >
                         <option value="">Select a faculty member...</option>
                         {faculty.map(facultyMember => (
-                          <option key={facultyMember.user_id} value={facultyMember.name}>
+                          <option key={facultyMember.user_id} value={facultyMember.user_id}>
                             {facultyMember.name}
                           </option>
                         ))}
@@ -782,6 +852,8 @@ function SessionManagement() {
                   )}
                 </div>
 
+                {formError && <div className="error-message">{formError}</div>}
+
                 <div className="modal-actions">
                   <button
                     type="button"
@@ -805,7 +877,7 @@ function SessionManagement() {
 
         {showEnrollments && (
           <div className="modal-overlay">
-            <div className="modal-content">
+            <div className="modal-content modal-wide">
               <div className="modal-header">
                 <h3>Enrolled Students</h3>
                 <button 

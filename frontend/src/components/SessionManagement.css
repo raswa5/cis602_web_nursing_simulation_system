@@ -5,45 +5,33 @@
 
 .enrollment-students-table {
   overflow-x: auto;
-  margin-top: 16px;
+  margin-top: 8px;
   height: 100%;
 }
 
 .enrollment-students-table table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
 }
 
-/* Column widths for students table */
-.enrollment-students-table th:nth-child(1), 
-.enrollment-students-table td:nth-child(1) {
-  width: 25%;
-}
-
-.enrollment-students-table th:nth-child(2), 
-.enrollment-students-table td:nth-child(2) {
-  width: 35%;
-}
-
-.enrollment-students-table th:nth-child(3), 
-.enrollment-students-table td:nth-child(3) {
-  width: 20%;
-}
-
-.enrollment-students-table th:nth-child(4), 
-.enrollment-students-table td:nth-child(4) {
-  width: 10%;
-}
-
-.enrollment-students-table th:nth-child(5), 
+.enrollment-students-table th:nth-child(2),
+.enrollment-students-table td:nth-child(2),
+.enrollment-students-table th:nth-child(3),
+.enrollment-students-table td:nth-child(3),
+.enrollment-students-table th:nth-child(4),
+.enrollment-students-table td:nth-child(4),
+.enrollment-students-table th:nth-child(5),
 .enrollment-students-table td:nth-child(5) {
-  width: 10%;
+  white-space: nowrap;
+}
+
+.enrollment-students-table .attendance-badge {
+  padding: 2px 10px;
 }
 
 .enrollment-students-table th,
 .enrollment-students-table td {
-  padding: 16px 12px;
+  padding: 8px 12px;
   text-align: left;
   border-bottom: 1px solid #e5e7eb;
   word-wrap: break-word;
@@ -53,12 +41,12 @@
 .enrollment-students-table th {
   background: #f9fafb;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: #374151;
 }
 
 .enrollment-students-table td {
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: #1f2937;
 }
 

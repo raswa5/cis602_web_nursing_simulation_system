@@ -11,10 +11,11 @@ const MAX_BULK_USERS = 500;
 const BULK_ROLES = ['student', 'faculty'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SEMESTERS = [1, 2, 3, 4];
+const SECTIONS = [1, 2, 3, 4, 5, 6, 7, 8];
 const TEMPLATE = {
   students: [
-    { name: 'Jane Doe', email: 'jane.doe@cis602.edu', department: 'Nursing', semester: 1 },
-    { name: 'Sam Lee', email: 'sam.lee@cis602.edu', department: 'Nursing', semester: 3 }
+    { name: 'Jane Doe', email: 'jane.doe@cis602.edu', department: 'Nursing', semester: 1, section: 2 },
+    { name: 'Sam Lee', email: 'sam.lee@cis602.edu', department: 'Nursing', semester: 3, section: 5 }
   ],
   faculty: [
     { name: 'Dr. John Smith', email: 'john.smith@cis602.edu', department: 'Nursing' }
@@ -38,6 +39,10 @@ const validateRow = (row) => {
   const semester = row?.semester;
   if (semester !== undefined && semester !== null && semester !== '' && !SEMESTERS.includes(Number(semester))) {
     return 'Semester must be 1, 2, 3 or 4';
+  }
+  const section = row?.section;
+  if (section !== undefined && section !== null && section !== '' && !SECTIONS.includes(Number(section))) {
+    return 'Section must be 1 to 8';
   }
   return null;
 };
@@ -321,6 +326,7 @@ function UserManagement() {
                   <th className="col-email">Email</th>
                   <th className="col-role">Role</th>
                   <th>Semester</th>
+                  <th>Section</th>
                   <th className="col-actions">Actions</th>
                 </tr>
               </thead>
@@ -342,6 +348,11 @@ function UserManagement() {
                   <td>
                     {user.role === 'student'
                       ? (user.semester ?? <span className="text-muted">Not set</span>)
+                      : ''}
+                  </td>
+                  <td>
+                    {user.role === 'student'
+                      ? (user.section ?? <span className="text-muted">Not set</span>)
                       : ''}
                   </td>
                   <td className="col-actions">
@@ -510,7 +521,7 @@ function UserManagement() {
               <div className="table-container upload-table">
                 <table className="data-table">
                   <thead>
-                    <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Semester</th><th>Status</th></tr>
+                    <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Semester</th><th>Section</th><th>Status</th></tr>
                   </thead>
                   <tbody>
                     {uploadPreview.rows.map(({ row, error }, i) => (
@@ -521,6 +532,7 @@ function UserManagement() {
                         <td>{String(row?.role ?? '')}</td>
                         <td>{String(row?.department ?? 'Nursing')}</td>
                         <td>{String(row?.semester ?? '')}</td>
+                        <td>{String(row?.section ?? '')}</td>
                         <td>{error || 'OK'}</td>
                       </tr>
                     ))}

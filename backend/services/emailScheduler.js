@@ -8,7 +8,7 @@ const {
 
 const APP_NAME = process.env.APP_NAME || 'Nursing Simulation System';
 
-// Timers are in-memory only; pending reminders are lost if the server restarts.
+// Timers live in memory, so pending reminders are lost on restart.
 const scheduleReminderEmails = (enrollmentData) => {
   const sessionStart = new Date(enrollmentData.session_start);
 

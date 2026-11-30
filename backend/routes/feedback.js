@@ -5,6 +5,8 @@ const router = express.Router();
 const db = require('../config/db');
 const { authenticateUser } = require('../middleware/auth');
 
+const MAX_COMMENT_LENGTH = 1000;
+
 router.post('/', authenticateUser, async (req, res) => {
   try {
     const { enrollment_id, rating, comments } = req.body;
@@ -15,12 +17,24 @@ router.post('/', authenticateUser, async (req, res) => {
       return res.status(403).json({ error: 'Only students can submit feedback' });
     }
 
-    if (!enrollment_id || !rating) {
+    if (!enrollment_id || rating === undefined || rating === null) {
       return res.status(400).json({ error: 'enrollment_id and rating are required' });
     }
 
-    if (rating < 1 || rating > 5) {
-      return res.status(400).json({ error: 'Rating must be between 1 and 5' });
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ error: 'Rating must be a whole number between 1 and 5' });
+    }
+
+    if (comments !== undefined && comments !== null) {
+      if (typeof comments !== 'string') {
+        return res.status(400).json({ error: 'Comments must be text' });
+      }
+      if (comments.length > MAX_COMMENT_LENGTH) {
+        return res.status(400).json({
+          error: 'Comments too long',
+          message: `Comments must be ${MAX_COMMENT_LENGTH} characters or fewer.`
+        });
+      }
     }
 
     // Enrollment must belong to the caller and the session must be completed.
@@ -60,7 +74,6 @@ router.post('/', authenticateUser, async (req, res) => {
       [enrollment_id]
     );
 
-    console.log('Feedback submitted by student:', user_id, 'for enrollment:', enrollment_id, 'rating:', rating);
     res.status(201).json({
       message: 'Feedback submitted successfully',
       feedback_id: result.insertId
@@ -121,14 +134,17 @@ router.get('/session/:session_detail_id', authenticateUser, async (req, res) => 
       ORDER BY f.submitted_at DESC
     `, [session_detail_id]);
 
-    const unreadCount = feedback?.filter(f => !f.viewed_at).length || 0;
-    console.log(`User ${user_id} viewed feedback`);
+    // Session owners may be students, so student identities are only shown to staff.
+    const isStaff = user_role === 'admin' || user_role === 'faculty';
+    const visibleFeedback = (feedback || []).map((f) => (
+      isStaff ? f : { ...f, student_name: null, student_id: null }
+    ));
 
     res.json({
       session_title: session.title,
       session_date: session.session_date,
       instructor_name: session.instructor_name,
-      feedback: feedback || []
+      feedback: visibleFeedback
     });
 
   } catch (error) {

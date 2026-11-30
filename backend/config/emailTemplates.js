@@ -3,8 +3,15 @@
 const APP_NAME = process.env.APP_NAME || 'Nursing Simulation System';
 const WEBSITE_URL = process.env.WEBSITE_DOMAIN || 'http://localhost:3000';
 
-const getEnrollmentConfirmationTemplate = (data) => {
-  const subject = `Enrollment Confirmed: ${data.sessionTitle}`;
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const escapeFields = (data) =>
+  Object.fromEntries(Object.entries(data).map(([k, v]) => [k, typeof v === 'string' ? escapeHtml(v) : v]));
+
+const getEnrollmentConfirmationTemplate = (rawData) => {
+  const subject = `Enrollment Confirmed: ${rawData.sessionTitle}`;
+  const data = escapeFields(rawData);
 
   const html = `
     <!DOCTYPE html>
@@ -68,8 +75,9 @@ const getEnrollmentConfirmationTemplate = (data) => {
   return { subject, html };
 };
 
-const get24HourReminderTemplate = (data) => {
-  const subject = `24-Hour Reminder: ${data.sessionTitle} Tomorrow`;
+const get24HourReminderTemplate = (rawData) => {
+  const subject = `24-Hour Reminder: ${rawData.sessionTitle} Tomorrow`;
+  const data = escapeFields(rawData);
 
   const html = `
     <!DOCTYPE html>
@@ -134,8 +142,9 @@ const get24HourReminderTemplate = (data) => {
   return { subject, html };
 };
 
-const get1HourReminderTemplate = (data) => {
-  const subject = `Final Reminder: ${data.sessionTitle} in 1 Hour!`;
+const get1HourReminderTemplate = (rawData) => {
+  const subject = `Final Reminder: ${rawData.sessionTitle} in 1 Hour!`;
+  const data = escapeFields(rawData);
 
   const html = `
     <!DOCTYPE html>
@@ -201,9 +210,6 @@ const get1HourReminderTemplate = (data) => {
 
   return { subject, html };
 };
-
-const escapeHtml = (value) =>
-  String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const getTempPasswordEmailTemplate = ({ name, email, role, tempPassword, expiresAt }) => {
   const subject = `Your ${APP_NAME} account`;

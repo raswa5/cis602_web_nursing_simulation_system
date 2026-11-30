@@ -248,10 +248,10 @@
 
 .filter-select select {
   min-width: 200px;
-  padding: 8px 12px;
+  padding: 8px 36px 8px 12px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-small);
-  background: var(--white);
+  background-color: var(--white);
   color: var(--text-dark);
   font-size: var(--font-size-small);
 }
@@ -745,12 +745,16 @@
 .form-group textarea {
   width: 100%;
   padding: 10px 12px;
-  background: var(--white);
+  background-color: var(--white);
   border: 1px solid #d1d5db;
   border-radius: var(--radius-small);
   color: var(--text-dark);
   font-size: 15px;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-group select {
+  padding-right: 36px;
 }
 
 .form-group input:focus,
@@ -765,7 +769,7 @@
 .form-group select:disabled,
 .form-group textarea:disabled,
 .form-group input[readonly] {
-  background: var(--bg-muted);
+  background-color: var(--bg-muted);
   color: var(--text-light);
   cursor: not-allowed;
 }

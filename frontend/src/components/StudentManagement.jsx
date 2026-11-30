@@ -156,8 +156,13 @@ function StudentManagement() {
   };
 
   const stats = getStats();
-  const activeCount = students.filter(s => s.total_enrollments > 0).length;
-  const inactiveCount = students.filter(s => s.total_enrollments === 0).length;
+  const semesterStudents = students.filter(s => {
+    if (semesterFilter === 'all') return true;
+    if (semesterFilter === 'none') return s.semester == null;
+    return String(s.semester) === semesterFilter;
+  });
+  const activeCount = semesterStudents.filter(s => s.total_enrollments > 0).length;
+  const inactiveCount = semesterStudents.filter(s => s.total_enrollments === 0).length;
 
   if (loading) {
     return (
@@ -211,7 +216,7 @@ function StudentManagement() {
               className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
               onClick={() => setStatusFilter('all')}
             >
-              All ({students.length})
+              All ({semesterStudents.length})
             </button>
             <button
               className={`filter-btn ${statusFilter === 'active' ? 'active' : ''}`}

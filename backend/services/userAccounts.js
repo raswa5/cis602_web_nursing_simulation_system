@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const supertokens = require('supertokens-node');
 const EmailPassword = require('supertokens-node/recipe/emailpassword');
+const Session = require('supertokens-node/recipe/session');
 const db = require('../config/db');
 const { sendEmail } = require('../config/email');
 const { getTempPasswordEmailTemplate } = require('../config/emailTemplates');
@@ -12,6 +13,7 @@ const TEMP_PASSWORD_DAYS = Number(process.env.TEMP_PASSWORD_DAYS) || 7;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_LEN = 100;
 const SEMESTERS = [1, 2, 3, 4];
+const SECTIONS = [1, 2, 3, 4, 5, 6, 7, 8];
 // Empty means any domain is allowed.
 const ALLOWED_EMAIL_DOMAINS = (process.env.ALLOWED_EMAIL_DOMAINS || '')
   .split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
@@ -33,12 +35,19 @@ function parseSemester(value) {
   return SEMESTERS.includes(n) ? n : undefined;
 }
 
+// Same rules as parseSemester, for the 1-8 section within a semester.
+function parseSection(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  return SECTIONS.includes(n) ? n : undefined;
+}
+
 // users.user_id is CHAR(8): 3-letter role prefix + 5 random digits.
 function randomUserId(role) {
   return `${ROLE_PREFIX[role]}${crypto.randomInt(0, 100000).toString().padStart(5, '0')}`;
 }
 
-// The suffix guarantees SuperTokens' letter+digit password rule.
+// The suffix satisfies SuperTokens' letter-plus-digit password rule.
 function generateTempPassword() {
   return `${crypto.randomBytes(9).toString('base64url')}a1`;
 }
@@ -59,17 +68,27 @@ function normalizeUser(input, allowedRoles) {
   const semester = parseSemester(input?.semester);
   if (semester === undefined) return { error: `semester must be one of: ${SEMESTERS.join(', ')}` };
 
-  return { user: { name, email, role, department, semester: role === 'student' ? semester : null } };
+  const section = parseSection(input?.section);
+  if (section === undefined) return { error: `section must be one of: ${SECTIONS.join(', ')}` };
+
+  const isStudent = role === 'student';
+  return {
+    user: {
+      name, email, role, department,
+      semester: isStudent ? semester : null,
+      section: isStudent ? section : null
+    }
+  };
 }
 
-async function insertUserRow({ authUserId, name, email, role, department, semester = null, tempPasswordExpiresAt = null }) {
+async function insertUserRow({ authUserId, name, email, role, department, semester = null, section = null, tempPasswordExpiresAt = null }) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const userId = randomUserId(role);
     try {
       await db.query(
-        `INSERT INTO users (user_id, auth_user_id, name, email, role, department, semester, must_change_password, temp_password_expires_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [userId, authUserId, name, email, role, department, semester, Boolean(tempPasswordExpiresAt), tempPasswordExpiresAt]
+        `INSERT INTO users (user_id, auth_user_id, name, email, role, department, semester, section, must_change_password, temp_password_expires_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [userId, authUserId, name, email, role, department, semester, section, Boolean(tempPasswordExpiresAt), tempPasswordExpiresAt]
       );
       return userId;
     } catch (err) {
@@ -81,16 +100,16 @@ async function insertUserRow({ authUserId, name, email, role, department, semest
   throw new Error('Could not allocate a unique user_id');
 }
 
-// Creates the SuperTokens login and the users row; removes the login if the row cannot be written.
-async function createAccount({ name, email, role, department, semester = null, password, tempPasswordExpiresAt = null }) {
+// Removes the login again if the users row cannot be written.
+async function createAccount({ name, email, role, department, semester = null, section = null, password, tempPasswordExpiresAt = null }) {
   const signUp = await EmailPassword.signUp('public', email, password);
   if (signUp.status !== 'OK') return { status: 'EMAIL_EXISTS' };
 
   try {
     const userId = await insertUserRow({
-      authUserId: signUp.user.id, name, email, role, department, semester, tempPasswordExpiresAt
+      authUserId: signUp.user.id, name, email, role, department, semester, section, tempPasswordExpiresAt
     });
-    return { status: 'OK', user: { user_id: userId, name, email, role, department, semester } };
+    return { status: 'OK', user: { user_id: userId, name, email, role, department, semester, section } };
   } catch (err) {
     await supertokens.deleteUser(signUp.user.id).catch((e) =>
       console.error('Failed to remove orphaned SuperTokens user:', e.message)
@@ -109,7 +128,7 @@ async function sendTempPasswordEmail({ name, email, role, tempPassword, expiresA
   return result.success;
 }
 
-// The temp password is returned only when the email could not be sent, so an admin can hand it over.
+// Returned only when the email fails, so an admin can pass it on.
 async function createUserWithTempPassword(user) {
   const tempPassword = generateTempPassword();
   const expiresAt = tempPasswordExpiry();
@@ -124,15 +143,26 @@ async function resetToTempPassword(userRow) {
   const tempPassword = generateTempPassword();
   const expiresAt = tempPasswordExpiry();
 
+  let authUserId = userRow.auth_user_id;
   const update = await EmailPassword.updateEmailOrPassword({
-    recipeUserId: supertokens.convertToRecipeUserId(userRow.auth_user_id),
+    recipeUserId: supertokens.convertToRecipeUserId(authUserId),
     password: tempPassword
   });
-  if (update.status !== 'OK') throw new Error(`Password reset failed: ${update.status}`);
+  if (update.status === 'UNKNOWN_USER_ID_ERROR') {
+    // Placeholder accounts (no sign-in yet) get a sign-in created here.
+    const signUp = await EmailPassword.signUp('public', userRow.email, tempPassword);
+    if (signUp.status !== 'OK') throw new Error(`Could not create sign-in: ${signUp.status}`);
+    authUserId = signUp.user.id;
+  } else if (update.status !== 'OK') {
+    throw new Error(`Password reset failed: ${update.status}`);
+  }
+
+  // Log out any device still holding the old password's session.
+  await Session.revokeAllSessionsForUser(authUserId);
 
   await db.query(
-    'UPDATE users SET must_change_password = TRUE, temp_password_expires_at = ? WHERE user_id = ?',
-    [expiresAt, userRow.user_id]
+    'UPDATE users SET auth_user_id = ?, must_change_password = TRUE, temp_password_expires_at = ? WHERE user_id = ?',
+    [authUserId, expiresAt, userRow.user_id]
   );
 
   const emailSent = await sendTempPasswordEmail({ ...userRow, tempPassword, expiresAt });
